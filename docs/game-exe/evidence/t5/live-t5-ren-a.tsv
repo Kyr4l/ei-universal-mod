@@ -1,0 +1,2 @@
+page	item	what to read	address or field	when	expected	notes
+renderer	AutomaticQuantization ever on?	read the int g_0x79BCF4 (AppSettings +0x84)	g_0x79BCF4	after start, before a zone load	0 (the complection quantisation of MobFile_Load never runs)	non-zero = placed objects of one model share at most 4 CRenderScenes; also check the registry key AutomaticQuantization under the game settings

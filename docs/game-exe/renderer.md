@@ -90,7 +90,7 @@ Addresses are VAs in game.exe; offsets are bytes; "stack n" = matrix stack n of 
    "Can't create HW IDirect3DDevice"; the bit depth tested is the back buffer's (`+0x18 -> +0x1C`) when a primary exists, else the
    requested bpp; a failed `SetViewport` or state-block begin / end is only `FatalErrorHr` (it throws only when FatalError returns 0);
    the 8 stage-texture cache slots `+0x12C` are zeroed and `+0x150` (the constant diffuse of `DrawMeshBatch` flag 4) = 0xFF000000.
-   Every failure throws a `GameException` that `InitRenderer` catches, `FatalError`s and swallows (`notes-renderer-init.md`): the device
+   Every failure throws a `GameException` that `InitRenderer` catches, `FatalError`s and swallows ([notes/renderer-init.md](notes/renderer-init.md)): the device
    pointer `g_0x7AF080` stays null and the game crashes at 0x456D8D when `addon.dll` silences `FatalError`.
 4. The stacks of `g_0x7AF068` are filled (2.3), the pipeline gets `SetProjection` (vt[4]), `SetWindowSize(w, h)` (vt[1]) and
    `SetFog(FogDensity 0x79BED4, FarClipDistance 0x79BE54)` (vt[5]); the render states of 2.4 are set; the frame stats are reset; the default
@@ -138,7 +138,7 @@ P = perspective(fov of `g_0x79B2A8` or the given one, rect aspect, near, far), V
 
 The DLL (md5 a4da0fa6a7ad140ebad827a2e065ff1a, loaded from the game folder; the Russian and the western installs carry the same
 file) exports only `GetTLPipeline` 0x1000F200, which returns the static object 0x100204C0. Its vtable 0x1001F220 has **45 slots**;
-the game calls 15 of them (the table above). Names and one-line algorithms: `_cpr/claude-re/dll/3dfpfpu-names.tsv`; typed decompiles
+the game calls 15 of them (the table above). Names and one-line algorithms: [data/3dfpfpu-functions.tsv](data/3dfpfpu-functions.tsv); typed decompiles
 `dll/dec2/3dfpfpu/` (Ghidra project `_cpr/claude-re/ghidra-dll/3dfpfpu`, script `tools/gh_dll.py`). The object: `+4` the sun light
 (refcounted), `+0x1C..+0x28` the ambient rgb (the lighting floor), `+0x2C / +0x30` half the window height / width, `+0x34 / +0x38`
 fog start / end, `+0x3C` `255 / (end - start)`, `+0x40..+0x7C` the projection (as passed by slot 4).
@@ -173,7 +173,7 @@ fog start / end, `+0x3C` `255 / (end - start)`, `+0x40..+0x7C` the projection (a
 ### 2.2b Inside 2DintMMX.dll (reverse 2026-11-07) [V unless marked]
 
 The 2D helper (md5 501aa7a4b57887915f6e34e7ef753c8b, same file in both installs) exports only `GetGraphicsProcessor` 0x100036E0: a static
-object 0x10012FA0 with a **13-slot** vtable 0x10012140 (names: `_cpr/claude-re/dll/2dintmmx-names.tsv`, decompiles `dll/dec2/2dintmmx/`).
+object 0x10012FA0 with a **13-slot** vtable 0x10012140 (names: [data/2dintmmx-functions.tsv](data/2dintmmx-functions.tsv), decompiles `dll/dec2/2dintmmx/`).
 The game holds it twice: `CD3DLibrary +0x10` / `g_0x7AF06C` (textures, shadows) and `CDXDirectDraw +0x4C` (pictures).
 
 | slot | what it does |
@@ -794,7 +794,7 @@ a level change. `UpdateBuffSounds` 0x5112A0 / `BuffSound_Start` 0x5114D0: a loop
 | `adb-format.md` | header `f32[3] ?` | the root-position / model-offset scale at height 0, the reference, at height 1 (`GetModelLerp` 0x518D30) |
 | `figure-format.md` | header `unknown2` "render flags: 17..25 ... probably the render flags (blending, two-sided)" | the **material kind** looked up with `CWorldClient::FindMaterial(kind)` (`AttachPart` 0x51B050); `textureNumber` is the texture kind for `CWorldClient::FindTexture` |
 | `figure-format.md` | "`.fig` header 36 bytes" | 40 bytes (10 dwords); the bounds start at 0x28 and the vertex blocks at 0x168 (checked on vanilla files) |
-| `notes-renderer-init.md` | "CRenderDevice ... pick the HW/SW device" | only `IID_IDirect3DHALDevice` is accepted (the TnL HAL is skipped, a software device never) |
+| [notes/renderer-init.md](notes/renderer-init.md) | "CRenderDevice ... pick the HW/SW device" | only `IID_IDirect3DHALDevice` is accepted (the TnL HAL is skipped, a software device never) |
 | `shadows.md` (older section) | "`g_0x7AF230..238` sun vector" | confirmed zero (`StaticInit_SunDirFallback` 0x51A2A0): the light vector is built from the light manager and the sun object |
 | `functions.tsv` | `CStateBlockSet::Record / Capture / CRenderBatch::*` | the "default effects" (9 render-state sets compiled into D3D state blocks) registered by id; see 2.4 |
 | `renderer.md` 3.5 step 5 (deep read 2026-11-06) | "flag 1 -> screen rect (`Mesh_ComputeBounds2D_B`)", "flag 8 -> `SPECULARENABLE` around the call" | the unclipped path uses `Mesh_ComputeBounds2D_C` 0x4E8900 (B only after clipping); `DrawMeshBatch` never reads flag 8: `CRenderScene::DrawMesh / DrawMesh2` toggle SPECULARENABLE themselves |

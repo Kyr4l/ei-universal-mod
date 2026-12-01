@@ -196,7 +196,7 @@ forgotten at the next save or load (their `zs.` flag is cleared, so a later visi
 keeps the units exactly as they are, while a `<zone>.sav` written on a zone change first goes through `ResetUnitEffects`, which
 **refills the limb HP** of every living unit (`UnitStats_FillParts` 0x525AF0: body parts with state > 1 get HP = max, crippled parts
 stay) and recomputes its stats (`CUnitServer` slot 19, refreshMax 0): the units of a zone you leave are rested when you come back.
-It does not touch spells (corrected 2026-11-06, `full/t5-bugs.md` 7).
+It does not touch spells (corrected 2026-11-06, [evidence/t5-bug-checks.md](evidence/t5-bug-checks.md) 7).
 
 `Session_ReadMissionSave` 0x579E60: `MpFile::ReadContainer`, version < 0x52 `CCamera::Read`, < 0x47 the UI stream, then
 `CWorldServer::LoadSave(stream, 0)`. The version written is `g_0x790260` (0x74); the reader takes the compressed path when the
@@ -692,7 +692,7 @@ Nothing is open. The last T5 items were settled on 2026-11-06: the `LoadSave` st
 (4.10), `Quest +0x10` (data-sound.md 4.1: never read, 0 in all shipped quests), the loot owner check (4.15, bugs.md #4), the
 mercenary dialogs (4.13) and why `bz7g` is kept (2.5).
 
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 - Zone record kinds come from the `#zone` type word (`MapInfo_Load` 0x45EA20: "game" 0, "edge" 1, "brief" 2) [V]. Zone kind 3 (record
   kind 2) = the 20 "brief" zones of map.txt / map-lmp.txt: bz1g..bz7g, bz8k..bz11k, bz13h..bz18h and bz1mpg..bz4mpg (the villages /

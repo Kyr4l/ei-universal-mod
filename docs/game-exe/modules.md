@@ -83,8 +83,8 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 | 0x0040C060 | 515 | DwordVector_ctorN8 | STL: vector<node*>(n) bucket vector ctor with the pool chunk refill inlined (g_0x79B224 lists, chunk_alloc); HashTable_Resize_40BC30 = rehash of the archive's written-object id set (Archive_Open / HashSetU32_Insert) |
 | 0x0040EFB0 | 506 | CCamera::PlayCamFile | (time): flag 0x20 playback of the keyframes +0x2F0: finds the segment (current index +0x304, time offset +0x300), lerps the position +0x1C and slerps the quaternion +0x34; past the last key copies it and clears flag 0x20; main cal... |
 | 0x0040D9B0 | 404 | Terrain_SampleHeightBox | (centre xy*, unused, unused, step, halfW, halfH, out avg, out min, out max): CWorldClient::GetHeight on a grid of points centre +- half extents at the given step (inside the terrain g_0x7AF738 +0x10C/+0x110), returns the average /... |
+| 0x0040C2A0 | 398 | StlString_AppendRange | (first, last): STLport string append, not assign: n = last-first; n == -1 or size + n past max -> throws length_error (logic_error ctor 0x40C440, vt 0x73B984, ThrowInfo 0x749CE8); if it fits in capacity copies the range after fini... |
 | 0x0040CC30 | 387 | CObject3D::UpdateWorldTransform | CObject3D slot 15: calls slot 14 (world rot) then world pos (+0x28) = parent pos + local pos (+0x1c) rotated by the parent quat (arg = parent's 7 floats: pos? no: arg[0..3] quat, used as rotation); helpers 0x401DE0 vec3 set, 0x40C... |
-| 0x0040C2A0 | 374 | StlString_AppendRange | (first, last): STLport string append, not assign: n = last-first; n == -1 or size + n past max -> throws length_error (logic_error ctor 0x40C440, vt 0x73B984, ThrowInfo 0x749CE8); if it fits in capacity copies the range after fini... |
 
 ## 0x411000 - 0x414000: CCamera helpers (LookFromTo, SetDirection, AddShake), STLport deque<0x24>, Net_TickAll, ServerInfo / JoinMessage / ChatMessage / NamedEventMessage, LobbyServer::ctor
 
@@ -709,7 +709,7 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x501000 - 0x50A000: renderer: I3DFigure / C3DFigureImpl (scene, figure drawing)
 
-140 functions, group `renderer`.
+138 functions, group `renderer`.
 
 | addr | size | name | purpose |
 |---|---|---|---|
@@ -1183,12 +1183,12 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 | 0x005E2990 | 79 | CUIMessageLog::Tick | slot 24 (called every frame by CInterface::ProcessPendingScreens on +0x1C): erases the lines older than 20000 ms (node +0x10 vs timeGetTime) |
 | 0x005E29E0 | 69 | CUIMessageLog::BlitSurfaces | slot 22: places each line surface at (10, 10 + 16 * i), blits it (surface vt[0]) and then the base CUIWidget::BlitSurfaces (the input line). Was Layout |
 | 0x005E2480 | 67 | List24_Clear_5E2480 | STL: std::list clear into 0x18-byte pool; 1 unwind funclet(s) (0x728da6) |
-| 0x005E24D0 | 65 | RetStub_5E24D0 | empty function (ret): no-op destructor of a stack object jumped to by the unwind funclet 0x728D83 of List18_Ctor (state 0 -> -1). The gap block (65 bytes) holds this stub, the registered List24_InsertBefore_5E24E0 and the new ret ... |
 | 0x005E24E0 | 41 | List24_InsertBefore_5E24E0 | STL: allocate and link a 0x18-byte node; callers Timer_Schedule |
 | 0x005E2620 | 41 | Quat_StaticInit_Identity4 | static initializer (pointer 0x783740): g_0x7C7B98 = {1.0, 0, 0, 0}; the only reference to it in the exe (xq refs) |
 | 0x005E25B0 | 40 | List24_EraseNode_5E25B0 | STL: unlink node to 0x18-byte pool; callers CFlyingHitPoints::Draw |
 | 0x005E25E0 | 32 | StaticInit_NoopGuarded_f5E25E0 | compiler: per-TU initialiser of a header static object with an empty ctor and an empty dtor (0x4013D0 is a bare ret): sets bit 0 of the shared guard g_0x7CAEE4 and registers the dtor with atexit; no effect (163 copies in the exe) |
 | 0x005E2600 | 31 | StaticInit_Vec3Zero_g7C7BA8 | per-TU static const zero vector g_0x7C7BA8 = (0, 0, 0) (3 floats, a math header constant copied into every TU next to its 1.0f / identity-quaternion copies); unreferenced (every use was folded by the compiler) |
+| 0x005E28C0 | 30 | CUIMessageLog::DeletingDtor | scalar deleting destructor of vt 0x7400DC |
 
 ## 0x5E3000 - 0x5E7000: chat/console panels (CUIMessageLog edit, CUIConsole), software cursor (CSoftCursor), ScreenFade, CI3DFigure
 
@@ -1297,7 +1297,7 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x60E000 - 0x645000: UI: camp/inventory/trade/spell+item constructor, hero stats, main menu, save/load, lobby, battle HUD, credits
 
-640 functions, group `ui`.
+637 functions, group `ui`.
 
 | addr | size | name | purpose |
 |---|---|---|---|
@@ -1528,7 +1528,7 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x6B4000 - 0x6C3000: CMusicSystem / CSoundManager / mp3 (Miles)
 
-235 functions, group `sound`.
+234 functions, group `sound`.
 
 | addr | size | name | purpose |
 |---|---|---|---|
@@ -1549,11 +1549,11 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x6C3000 - 0x6CC000: CTerrain: Load (.mp header, materials, tile types, textures + lightmap pages, UV tables), sector LRU cache (GetSector), per-vertex sun / dynamic lighting with shadow ray tracing, water waves + animated tiles, rendering passes, lights link lists, height / material queries, ray to ground, ambient sounds, modified-sector writer
 
-114 functions, group `world`.
+111 functions, group `world`.
 
 | addr | size | name | purpose |
 |---|---|---|---|
-| 0x006C68B0 | 3328 | CTerrain::Load | (mapPath, worldKey, isDungeon) -> bool: Unload; reader +0x15C vt[1] opens the archive (fail -> 0, silent); +0xFC = path without extension; +0xF8 = the first '*.mp' entry of the archive (ListFiles 0x674AC0) up to its first '.'; rea... |
+| 0x006C68B0 | 3641 | CTerrain::Load | (mapPath, worldKey, isDungeon) -> bool: Unload; reader +0x15C vt[1] opens the archive (fail -> 0, silent); +0xFC = path without extension; +0xF8 = the first '*.mp' entry of the archive (ListFiles 0x674AC0) up to its first '.'; rea... |
 | 0x006C98F0 | 2164 | CTerrain::SetVisibleQuad | (float[8] quad): visible rows / column ranges from the grid corners inside the 4 edge lines of a ground quadrilateral (each inside corner marks its 4 sectors); DEAD: only called by the unreferenced wrapper 0x6CA170 (not in the dat... |
 | 0x006CB390 | 2159 | CTerrain::UpdateAmbientSounds | (flag 8, every tick from CTerrain::Tick): listener P / forward (sound mgr g_0x7AF784 +0x250 / +0x25C); 3x3 sectors around it: dominant tile type = argmax hist(+0x374)[t] * table 0x7969D0 weight (+8; redirect +0xC), proximity p = (... |
 | 0x006C31C0 | 1261 | TerrainSector_LightVertexDynamic | (sector, pos, record, terrain, isWaterLayer): c = cached sun colour +0x37..; for every light of the record's link list +0x50: L = light pos - pos, atten = 1 (ground under water: max(0, 1 - material +0x14 * depth^2 * Lz^2 / 15)), o... |
@@ -1570,7 +1570,7 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x6CC000 - 0x6E0000: terrain prints (foot/blood/fire decals), terrain tile helpers, CBitmapDib (BMP/mip loading), database.res loaders (CDatabase/CDatabase2/CDatabaseTables)
 
-370 functions, group `renderer`.
+368 functions, group `renderer`.
 
 | addr | size | name | purpose |
 |---|---|---|---|
@@ -1591,7 +1591,7 @@ Generated from `functions.tsv` / `modules.tsv`. For every module: the theme and 
 
 ## 0x6E0000 - 0x73B000: MSVC runtime (CRT)
 
-2419 functions, group `crt`.
+2418 functions, group `crt`.
 
 | addr | size | name | purpose |
 |---|---|---|---|

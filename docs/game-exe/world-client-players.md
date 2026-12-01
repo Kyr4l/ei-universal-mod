@@ -449,7 +449,7 @@ in this round.
 
 ## 9. What is not known
 
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 * Senders: `0x0C` is written by `0x66EAC0` (`SendMsg0C_ItemValues`: the item CList, id `+0xc` and `+0x28` per item, then -1), a body
   Ghidra never made a function (registered as 1 byte; the body is the gap block 0x66EAC1, real size 120, ret 4 at 0x66EB35); an

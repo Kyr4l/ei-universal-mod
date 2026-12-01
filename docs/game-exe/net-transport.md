@@ -570,7 +570,7 @@ message box + exit) and `GameException::ctorFormat` 0x4801D0 (vtable 0x73CAB0) a
 
 ## 6. What is not known
 
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 - The master request is 4 bytes: `u32 NetClient +0x25b8` (the address-book dword, also passed to `Lobby_StartServerOrClient` as its last
   argument), written by the `CConnectProgressWin` ctor into the `TcpStream` send buffer; the TCP target is the master name

@@ -1,6 +1,6 @@
 # WorldScript (GS) function table and engine behaviour
 
-Source: game.exe (Russian build, md5 6b6db6a4...) `g_0x78BCA0`, 225 records of 16 bytes {name*, id, signature*, params*}, dumped by `_cpr/claude-re/full/tools/gsfuncs.py`. The id is the switch case in `SSCScript::Run` (0x4B6760, commands), `SSCCmd::EvalFloat` (0x4B41E0, functions returning F), `SSCCmd::EvalObject` (0x4B56C0, O) and `SSCCmd::EvalGroup` (0x4B5B00, G). Params: f float, s string, o object, g group; a leading capital in the signature is the return type (F float, S string, O object, G group); commands have no return type.
+Source: game.exe (Russian build, md5 6b6db6a4...) `g_0x78BCA0`, 225 records of 16 bytes {name*, id, signature*, params*}, dumped by `tools/gsfuncs.py`. The id is the switch case in `SSCScript::Run` (0x4B6760, commands), `SSCCmd::EvalFloat` (0x4B41E0, functions returning F), `SSCCmd::EvalObject` (0x4B56C0, O) and `SSCCmd::EvalGroup` (0x4B5B00, G). Params: f float, s string, o object, g group; a leading capital in the signature is the return type (F float, S string, O object, G group); commands have no return type.
 
 This page was rewritten from the decompiles (`_cpr/claude-re/dec2/`) plus the disassembly of the switch tables; the handler addresses are the real case labels read from the jump tables, so they can be opened directly in a disassembler. User-facing syntax and examples stay in [scripting.md](../scripting.md) (the vendor reference); where the code disagrees with that page it is listed in section 6.
 
@@ -574,7 +574,7 @@ Honest list of what the code read here does not settle:
 - **Separators**: commas separate arguments and declarations only. Statements and the conditions of an `if` are written one after the other; a `,` between them is a compile error (3 / 9), which, in a `.mob`, silently drops everything from that point on (script-vm.md 4).
 - **For / ForIf** bodies cannot use the parameters of the enclosing `Script` (compile error 7); use a `GlobalVars` variable instead.
 - **PlayMusic** works only while that player's client music system is in zone mode; the client appends `.mp3` to the name and plays it as a forced track.
-- **CopyStats / CopyItems**: a party name without `::` or an unknown party resolves to the default `""` party, not to null (verified 2026-11-06, `full/t5-bugs.md` 11), so they act on that party; only after a script removed the `""` party does `CParty::FindHeroById(this = 0)` crash. `AddUnitToParty` / `RemoveUnitFromParty` silently do nothing when nothing resolves.
+- **CopyStats / CopyItems**: a party name without `::` or an unknown party resolves to the default `""` party, not to null (verified 2026-11-06, [evidence/t5-bug-checks.md](evidence/t5-bug-checks.md) 11), so they act on that party; only after a script removed the `""` party does `CParty::FindHeroById(this = 0)` crash. `AddUnitToParty` / `RemoveUnitFromParty` silently do nothing when nothing resolves.
 
 ## 7. Corrections to earlier notes
 

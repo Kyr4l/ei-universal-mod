@@ -46,7 +46,7 @@ Tags: **[V]** read directly in the decompile, **[I]** inferred from several func
 | Thing | Value |
 |---|---|
 | the VM / compiler object | `GSWorld`, 0x1F8 bytes, vtable 0x73D394 (= the vtable of its first member, a `CArray<GSLightRecord>`) [V]. `g_0x7C27D4` = `CWorldServer +0x12874` (zone script, saved), `g_0x7C29CC` = `+0x12A6C` (console `@` / `#` / `$` lines, `SpawnPartyHeroes`, `OnNamedEvent`, `World_ScriptSpawnFlash`, `CTrapObject::Update`) |
-| function table | `g_0x78BCA0`: 225 x 0x10 `{char* name, int id, char* signature, char* params}`, null-name terminated; dump in `_cpr/claude-re/full/gsfuncs.tsv` |
+| function table | `g_0x78BCA0`: 225 x 0x10 `{char* name, int id, char* signature, char* params}`, null-name terminated; dump in [data/script-function-table.tsv](data/script-function-table.tsv) |
 | token id | the table id; 0x7A number literal, 0x7B string literal, 0 identifier; punctuation `(` 0x6D `)` 0x6E `,` 0x71 `=` 0x72 `:` 0x73; keywords `if` 0x6F `then` 0x70 `WorldScript` 0x74 `Script` 0x75 `DeclareScript` 0x76 `GlobalVars` 0x77 |
 | type codes | in `SSCVars` / bindings: 1 float, 2 string, 3 object, 4 group [V]; in the assignment command 0x78: 0 float, 1 string, 2 object, 3 group [V] |
 | signature letters | lower case = parameter (`f s o g`; `O` = an output object that must be a GlobalVars object: `For`, `ForIf`, `Every`, `Any`, `Sum`); a leading capital `F S O G` = return type of a value function [V] |

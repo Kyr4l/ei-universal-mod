@@ -574,7 +574,7 @@ flag / slot, the 5 mob slots (`UnitLogic::Write` 0x45D760), wait, active, both s
 (`MoveRequest`, stance, `alarmMask` / side / player via net section 0xb, the detection factors via 0xc, the battle button via 0xd).
 
 ## 10. What is not known
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 * `brain +0x44 / +0x48 / +0x4c` and `AiSpellInfos +0x28 maxLevel`: written, saved and loaded only (`Brain::Write` / `Read`; +0x4c also decayed by
   `Brain::Tick`); no reader [V, whole-exe disassembly index 2026-11-06; `maxLevel` is only a running maximum inside `AiSpellInfos_Build` and is not saved]. `FollowLimit` (AiInfo +0x20 = 0x7C5418): no instruction in the exe
@@ -586,7 +586,7 @@ Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`)
   `UnitLogic::ctor` default 75 and no chunk writes it, so every alarm fires 75 ticks after it is raised whatever the editor says [V].
   In the data (scan of the 99 campaign maps, 2026-11-03): 39,715 of the 39,765 Wait values are the default -1; only 50 were set by
   the designers (15 x18, 10 x11, 150 x7, 30 x7, 5 x2, 500, 60, 120, 0.5, 0.25), and those are the ones the engine ignores.
-  (live check in `live-checklist.tsv`).
+  (live check in [evidence/live-checklist.tsv](evidence/live-checklist.tsv)).
 * `HeardSounds_AppendAlarm` writes an uninitialised stack position into the record: a code observation, harmless (flagged records never use
   the position) [untestable: no behaviour depends on it].
 * The player mode `CPlayerServer +0x5120`: world-client-players.md 7. The UMAg presets (script 0xC8, re-read in `SSCScript::Run`: 0 = Fear(1) +
@@ -620,16 +620,16 @@ Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`)
 14. `docs/game-exe/pathfinding.md` 5.5: "`AiLogicPlayer::Update` ... `IsNearLeader`" -> the function is `Brain::AreFollowersClose` (true when every follower
     of this unit is near); the distances 9 / 6.6 m are right.
 15. `docs/game-exe/gs-functions.md` UMFear: "flag != 0 is the always afraid variant" -> player-fear (6.10).
-16. `full/structs.tsv`: `CUnitServer +0x980 brain` is embedded (0x190 bytes), not a pointer; `+0x174` is used as a byte "fighting" flag by the AI; `CUnit +0x24c`
+16. `structs.tsv`: `CUnitServer +0x980 brain` is embedded (0x190 bytes), not a pointer; `+0x174` is used as a byte "fighting" flag by the AI; `CUnit +0x24c`
     is the owning player, `+0x248` the attackable-sides mask.
 
-Deep-read round 2026-11-06 (log `_cpr/claude-re/full/t5-read-ai-combat.tsv`):
+Deep-read round 2026-11-06 (log [evidence/t5/t5-read-ai-combat.tsv](evidence/t5/t5-read-ai-combat.tsv)):
 
 17. This page 6.8 (`AiLogicFear::Update`): "a point 5 m away from the origin with jitter" -> 5 m from the **unit**, straight away from the origin, plus
     a uniform x / y jitter; "not moving" = neither the current nor the queued unit order is a move.
 18. This page 6.8 (`Evaluate`) and 8.4: "`FindPath(budget 3 d + 10, slope 3)` cost" -> the third argument is `FindPath`'s minDist (3 m), and the cost
     is the mover's `+0x84` corridor cost from `SmoothPathStart` (0 for paths of fewer than 3 cells), not the Dijkstra path cost.
-19. `full/structs.tsv` `AiLogicFear +0x24 kiteSpotValid = 1.0` -> the kiting spot's z, doubling as the validity flag.
+19. `structs.tsv` `AiLogicFear +0x24 kiteSpotValid = 1.0` -> the kiting spot's z, doubling as the validity flag.
 20. `functions.tsv` (t7 g10): `CUnitServer::IsQuickItemId` 0x54B820 "quick item of subtype 5 / 8" -> true only for subtype 8 (potions /
     scrolls): the code tests "5 or 8" and then "8" again, so a wand (subtype 5) DOES switch the brain to kind 4 (the QueueCastOn row) [V].
     `AiLogicPlayer::Reset` 0x551EC0 is the slot 2 of `AiLogicTamed` (vt 0x73F0C4: the Player dtor in place, then rebuilt as Tamed);

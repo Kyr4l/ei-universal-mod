@@ -535,7 +535,7 @@ materials, adds every figure as a part, binds the old animation system and parks
 
 ## 9. What is not known
 
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 * `UnitStats +0x48` (Skills Peripheral, proto +0x94) **is read**: `StimulusMap::SeeUnits` 0x5CA5A0 uses it as the peripheral vision
   range (observer `CUnitServer +0x228` = stats +0x48) [V]. `CItemWeapon +0x4C` (hit[7]) and `UnitStats +0x8C` (Tuning Actions, proto
@@ -572,8 +572,8 @@ Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`)
 1. `docs/game-exe/flows.md` "Server unit tick": Think/TickState run for states {0,1,2,6}, not "0..2 / 8"; `CUnitServer::CancelAction` 0x549690 is
    `CancelAction` (aborts the current attack/cast), `CUnitServer::PlayOneShotAnim` 0x548DE0 is `PlayOneShotAnim`, `StartCasting` is `PlayLoopAnim`,
    `TickAttackAnim` is `TickAction`, `StartAttackAnim2` is `StartAction`, `CUnitServer::OnDamaged` 0x553AC0 is `OnDamaged` (runs on every damaging hit).
-2. `full/structs.tsv` `CUnitServer +0x164`: "3 attacking 4 casting 5 strike" -> 3 one-shot animation, 4 looping animation, 5 action wind-up.
-3. `full/structs.tsv` `UnitStats +0x700 hpFraction` -> experience accumulator; `+0x2C moveSpeedBase` / `+0x30 actionPoints` -> action
+2. `structs.tsv` `CUnitServer +0x164`: "3 attacking 4 casting 5 strike" -> 3 one-shot animation, 4 looping animation, 5 action wind-up.
+3. `structs.tsv` `UnitStats +0x700 hpFraction` -> experience accumulator; `+0x2C moveSpeedBase` / `+0x30 actionPoints` -> action
    speed base / action speed (the attack period divisor); `+0x58/+0x5C crippleRatio` -> leg / arm factor; `+0x2F0 scale` -> torso HP fraction;
    `CUnit +0x34F` / `CUnitServer +0x28C bodyClass` -> natural attack kind; `CItemWeapon +0x4C..+0x58 range*` -> +0x50 damage min, +0x54 damage
    spread, +0x58 attack range.
@@ -586,18 +586,18 @@ Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`)
    `+0x16C/+0x174`.
 7. `AttackParams_NaturalSkills` 0x52E0D0 writes the natural attack/defence skills into the attack-params array, not unit ids.
 
-Deep-read round 2026-11-06 (log `_cpr/claude-re/full/t5-read-ai-combat.tsv`):
+Deep-read round 2026-11-06 (log [evidence/t5/t5-read-ai-combat.tsv](evidence/t5/t5-read-ai-combat.tsv)):
 
 8. This page 3.3: the spell action duration "D = `round(castActions x 15 / actionSpeed)`" -> D is what `BuildSpellAnimQueue` returns for that cast
    time: the clip length when the clip is longer, else the time to the clip's action frame plus the padding (section 7).
-9. This page 3.1 and `full/functions.tsv` (`ExecuteInteraction`: "talk (0x18A95): world dialog start", params "0 use, 1/2 science / stealing") ->
+9. This page 3.1 and `functions.tsv` (`ExecuteInteraction`: "talk (0x18A95): world dialog start", params "0 use, 1/2 science / stealing") ->
    0x18A95 loots and **removes** the body, 0 = use an item with the science skill, 1 = steal, 2 = tame, and the tame branch is unreachable (3.3).
 10. This page 2.2: "`ApplyPendingStance` returns 1 while the transition runs" -> it returns 1 for every applied change; attack orders change stance
     without the transition clip.
 11. This page 4.4: the death kind "natural kind of a unit" -> only humanoid attackers (kind 0x32) give their weapon / natural kind; monsters and
     objects give `+0x18 + 0x10`; and kill experience online goes to every player's first hero (`Lobby_IsAlive`), not to the killer's player.
-12. `full/functions.tsv`: `CFakeUnit::Read` 0x531A80 / `CFakeUnit::Write` 0x5321C0 are `CUnit::Read / Write` (slots 9 / 10 of both vtables).
-13. `full/structs.tsv` `UnitStats +0x4C` "cos 45" (functions.tsv purpose of 0x5136D0) -> `cos 90 deg` = 0.
+12. `functions.tsv`: `CFakeUnit::Read` 0x531A80 / `CFakeUnit::Write` 0x5321C0 are `CUnit::Read / Write` (slots 9 / 10 of both vtables).
+13. `structs.tsv` `UnitStats +0x4C` "cos 45" (functions.tsv purpose of 0x5136D0) -> `cos 90 deg` = 0.
 
 ## 11. Function index
 

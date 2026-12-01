@@ -1,4 +1,4 @@
-# game.exe classes (draft from the full reverse, phase 1; source of truth: _cpr/claude-re/full/functions.tsv + classes.tsv)
+# game.exe classes (draft from the full reverse, phase 1; source of truth: functions.tsv + data/vtables.tsv)
 
 Generated 2026-10-17 from `_cpr/claude-re/full/hierarchy.md`. Addresses are for the Russian game.exe (EIStarter OBT-1).
 

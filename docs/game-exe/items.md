@@ -472,11 +472,11 @@ A missing entry leaves name and description empty (no fallback text); the catego
 
 ## 9. Corrections to earlier notes
 
-1. `full/structs.tsv` `CItem`: `+0x20/+0x24` are durability cur / max, `+0x28/+0x2c` mana (energy) cur / max, `+0x30` mana
+1. `structs.tsv` `CItem`: `+0x20/+0x24` are durability cur / max, `+0x28/+0x2c` mana (energy) cur / max, `+0x30` mana
    regen, `+0x34` weight, `+0x38` price, `+0x3c` size, `+0x40` slots, `+0x44` spell, `+0x48` count, `+0x1c` the party link (not a
    prototype ref). `CItem::Update` regenerates mana, not durability. `CItem::GetFloat38` (slot 16) returns the price, not the
    weight; `SetSubItem44` moves the spell's price, not weight.
-2. `full/structs.tsv` `WeaponProto +0x50 damageMin / +0x54 damageSpread`: those are `CItemWeapon` fields; the proto's `+0x50`
+2. `structs.tsv` `WeaponProto +0x50 damageMin / +0x54 damageSpread`: those are `CItemWeapon` fields; the proto's `+0x50`
    is a runtime CStringArray. The proto damage is `+0x90 / +0x94`. `docs/game-exe/hierarchy.md` "+0x20/+0x24 count, +0x28/+0x2c
    durability": same correction.
 3. `docs/game-exe/item-tables.md` / um-engine `item_proto.cpp`: `ItemId_GetDamageMin` 0x6A2A50 and `ItemId_GetDamageMax` 0x6A2AE0
@@ -487,7 +487,7 @@ A missing entry leaves name and description empty (no fallback text); the catego
    (confirmed: `+0x730 / +0x740 / +0x750 / +0x760`). The game-side names in functions.tsv were swapped: `HeroRecord::AddInventoryItem`
    (+0x730) is `AddWeapon`, `AddWeapon` (+0x740) is `AddQuickItem`, `AddQuickItem` (+0x760) is `AddSpellItem`; `CUnit::GetWeaponSlotItem`
    0x531920 reads the **quick** slots and `CUnit::GetWeaponSlotItem` 0x5318B0 the weapon slots; `CUnit +0x460` are the spell containers.
-5. `full/functions.tsv` `CItemArmor::GetArmorTier` 0x6A31A0: types 0..2 (helmet, plate, legs) are tier **2**, 3..6 tier 1 (the old
+5. `functions.tsv` `CItemArmor::GetArmorTier` 0x6A31A0: types 0..2 (helmet, plate, legs) are tier **2**, 3..6 tier 1 (the old
    purpose had it reversed; combat.md 6 "at its tier" is unaffected).
 6. `docs/game-memory.md` camp section: "Deconstruction = CCampItemConstr::CreateItem 0x6129C0" is right in effect; the function
    is the deconstruction (`Deconstruct`), the construction is `CCampScreen::RefreshItemComponents` 0x612600 (`TryConstruct`). The blueprint's `+0x54`
@@ -516,7 +516,7 @@ A missing entry leaves name and description empty (no fallback text); the catego
     not generated at all (earlier: "while the summed complexity stays under the limit").
 16. This page section 1: `CItem +0x40` (slots) is an **int**, not a float: `ApplyProto` 0x6A604C adds proto `+0x44` and material
     `+0x1C` as integers and `InitFromProto` copies the dword (scr-a round, machine-checked 2026-11-06).
-17. `full/structs.tsv` `ShopStock +0` "world: the CWorld the stock builds items in": it is the stock **party** (`CParty`
+17. `structs.tsv` `ShopStock +0` "world: the CWorld the stock builds items in": it is the stock **party** (`CParty`
     `+0x3c` for the item stock, `+0xac` for the spell stock), set by `ShopStock::ctor` 0x4A66C0 (was `GSPlayerLayer::ctor`) and
     its inlined copy in `CGSPlayer::ctor`; the vt[16] / [18] / [22] calls are CParty slots [V, T7 g06 2026-11-07].
 18. This page section 7.1 (T7 g07): the table lacked kind 0x3008 (`spell <SPELL>` / `item_spell`); "a missing section leaves name

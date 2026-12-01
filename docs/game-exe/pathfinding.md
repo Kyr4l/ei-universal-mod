@@ -3,7 +3,7 @@
 Written 2026-10-25 from the typed Ghidra decompiles of the Russian `EIStarter OBT-1/Engine/game.exe` (module 0x5AD000-0x5C8000 plus the
 callers in CUnit 0x52E000, CUnitServer 0x545000, the AI 0x5C8000-0x5D8000 and the net handlers 0x66xxxx). It goes deeper than
 `docs/pathfinding.md` (the 2026-10-20 overview) and corrects it in four places (see "Corrections" at the end). The navmesh that is
-*stored* in a zone's `.mob` is `docs/file-formats/aigraph.md`; how it is *generated* is `_cpr/claude-re/navmesh/NAVMESH-RE.md`
+*stored* in a zone's `.mob` is `docs/file-formats/aigraph.md`; how it is *generated* is [notes/navmesh-generation.md](notes/navmesh-generation.md)
 (verified again here where it overlaps).
 
 Tags: **[V]** read directly in the decompile, **[I]** inferred from several functions (strong), **[?]** guess / not resolved.
@@ -461,7 +461,7 @@ into the client unit's request (and, with the debug flag `0x79BE70`, rebuilds th
 
 ## 7. What is not known
 
-Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`):
+Settled in the T3 pass (2026-11-02; log in [evidence/t3-settled.tsv](evidence/t3-settled.tsv)):
 
 * `Vec2Q64` is absolute: `(v + 32) * 60.234375` to u16 covers v in [-32, 1056) in steps of 1/60.23 (`65535 / 60.234375 = 1088`); the
   +32 is a shift, not a +-32 range. The request position is in tile units (metres * 2), so it covers -16..528 m, the same as `Pos3D`'s
@@ -492,10 +492,10 @@ Settled in the T3 pass (2026-11-02; log in `_cpr/claude-re/full/t3-settled.tsv`)
 1. `docs/pathfinding.md`: "`+0x6D` no path / partial" is right, but the mover's `+0x68` is the **max path length** (order z), not a speed; the mover is three objects (above).
 2. `DispatchQueuedOrder` kind 2 is **turn in place**, not "direct move"; `QueueOrderMoveTo2` queues a turn.
 3. `docs/game-memory.md`: order `z = 1000000` = max path length; the "x 10 = m/s" for `+0x2B8` is approximate (speed unit = tiles per tick).
-4. `full/structs.tsv` `CMover` (size 0xA4) merged the server move state (0x88) with the curve (0xA4); `batch-pathfinding-structs.tsv` separates them.
+4. `structs.tsv` `CMover` (size 0xA4) merged the server move state (0x88) with the curve (0xA4); `batch-pathfinding-structs.tsv` separates them.
 5. Moving units are invisible to the planner; only standing units (and the units' own removal) matter, which explains units "walking through" each other until they collide and wait.
 
-Deep-read round 2026-11-06 (log `_cpr/claude-re/full/t5-read-ai-combat.tsv`):
+Deep-read round 2026-11-06 (log [evidence/t5/t5-read-ai-combat.tsv](evidence/t5/t5-read-ai-combat.tsv)):
 
 6. This page 4.3 (`FindFreeCellNear`): "searches along the 8 rotated directions ... the tile centre nudged 0.49 toward the goal" -> the candidates are
    `goalTile - round(d x w)` (first back toward the unit, then +-45, +-90, +-135, 180 deg), and the result sits 0.01 tile inside the candidate's edge

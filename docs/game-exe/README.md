@@ -292,7 +292,7 @@ Generated tables (from `_cpr/claude-re/full/`, the working database of the rever
   and per module the largest functions with purposes (`tools/modules_doc.py`).
 - [flows.md](flows.md): pruned call trees from the key entry points (main loop, session, zone load, render, unit tick, orders,
   network receive, script tick, save / load), two levels deep (`tools/flows.py`).
-- [gs-functions.md](gs-functions.md) section 4 and `_cpr/claude-re/full/gsfuncs.tsv`: the 225-entry script function table dumped
+- [gs-functions.md](gs-functions.md) section 4 and [data/script-function-table.tsv](data/script-function-table.tsv): the 225-entry script function table dumped
   from the exe by `tools/gsfuncs.py`.
 
 Hand-written pages: the 14 subsystem pages listed in the table above plus net-transport.md; [findings.md](findings.md) (the
@@ -342,10 +342,10 @@ quad helpers and the RIPEMD-128 / big-number code. A re-implementation can skip 
 ## Known gaps
 
 State on 2026-11-06, after the offline pass that closed the pages' "What is not known" lists and the live sessions that
-settled every row of `_cpr/claude-re/full/live-checklist.tsv` (the results are tagged `[V live ...]` on the pages). What is left
+settled every row of [evidence/live-checklist.tsv](evidence/live-checklist.tsv) (the results are tagged `[V live ...]` on the pages). What is left
 is **untestable** (no code path reaches it in the shipped game) or a field that no code reads. The last 55 `[I]` (inferred) claims were
-re-checked against the machine code the same evening with a whole-exe disassembly index (`_cpr/claude-re/full/tools/xindex.py` +
-`xq.py`; log `full/i-claims.tsv`): of the 51 real claims (4 more only quote old claims) 35 were confirmed and 16 corrected (among them `GetBSZValue` works and returns the water surface height, the
+re-checked against the machine code the same evening with a whole-exe disassembly index (`tools/xindex.py` +
+`xq.py`; log [evidence/claim-checks.tsv](evidence/claim-checks.tsv)): of the 51 real claims (4 more only quote old claims) 35 were confirmed and 16 corrected (among them `GetBSZValue` works and returns the water surface height, the
 body-part Weight / Vitality columns, merchant 5 = Rick, the camp's icon caches, the spell id sequence that is always 0, the sound-sequence
 loop bit, and a new 2DintMMX alpha bug, bugs.md 25). The only `[I]` tags left quote old claims in the corrections tables.
 
@@ -418,6 +418,6 @@ bytes outside functions (its note says "trimmed").
 **Complete (2026-11-07, T7 round).** Every function of `functions.tsv` was read from its own code (depth `read` on all rows; 1,696
 of them are dead code, tagged in the purpose). Every byte of `.text` belongs to one of: a function row, an exception-handling block
 in `eh-funclets.tsv`, a block in `not-functions.tsv`, or alignment padding (int3 / nop / filler instructions). The check is
-`_cpr/claude-re/full/tools/gaps.py` followed by `gapleft.py` (0 bytes left). The last open item, the UI y flip in matrix stack 7, is found: the game's own `Mat4_FlipY` plus the EIStarter WideScreen patch (renderer.md 2.3).
+`tools/coverage.py` (0 bytes left). The last open item, the UI y flip in matrix stack 7, is found: the game's own `Mat4_FlipY` plus the EIStarter WideScreen patch (renderer.md 2.3).
 
-Coverage (16163 functions): named 16163.
+Coverage (16151 functions): named 16151.

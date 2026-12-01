@@ -4,7 +4,7 @@ Written 2026-10-28 from the typed Ghidra decompiles of the Russian `EIStarter OB
 CTerrain and the terrain sector, 0x6CC000-0x6E0000 prints / bitmaps / the two small databases, 0x68C000-0x699000 lights, materials,
 textures, registries, 0x4D6000-0x4DA000 clip buffer and sky, 0x4E1000-0x4E3000 fog of war, 0x466000-0x469000 lightning). It is the
 reference for um-engine's lighting / shadow / water replacements and for um-multitool's map rendering. It builds on
-`_cpr/shadows/terrain-light.md` (the 2026-10-24 lighting pass) and `receivers.md` (the shadow receiver mesh) and re-verified their
+[notes/terrain-light.md](notes/terrain-light.md) (the 2026-10-24 lighting pass) and [notes/shadow-receivers.md](notes/shadow-receivers.md) (the shadow receiver mesh) and re-verified their
 claims where this page repeats them; corrections to the older notes are in section 12.
 
 Tags: **[V]** read directly in the decompile, **[I]** inferred from several functions, **[?]** guess / not resolved.
@@ -104,7 +104,7 @@ tile ids are not bounds-checked (an id >= tileTypeCount writes past the map) [V]
 
 Then `CTerrain::LoadTextures(textureCount)` 0x6C5AA0: for `i < count` the texture `"<stem>%3.3i"` (`CTextureManager::FindOrCreateNamed`
 kind 0xB, refcount++), and for `i = count, count + 1` the optional lightmap pages `"<stem>L%2.2i"` (+ `.mmp`) only while the reader
-(vt[21]) finds the file (+0xAE4 counts them; no retail map has them: `_cpr/shadows/terrain-light.md` section 8). Every entry gets a
+(vt[21]) finds the file (+0xAE4 counts them; no retail map has them: [notes/terrain-light.md](notes/terrain-light.md) section 8). Every entry gets a
 `CMaterial` (kind 0x12: diffuse 0.3, alpha 1, ambient 0.7, specular 0.2, emissive 0, power 5; never used by the terrain draw, which
 lights on the CPU) and `CTextureManager::LoadTexture` (section 6). Then the UV tables: 4 rotations x `tilesPerTexture` tiles at
 +0x1C8 and 4 x `tilesPerRow` full-height strips at +0x1D8 (`Terrain_BuildTileUVs` 0x6C7940: 18 floats per tile = `u[9]` then
@@ -240,11 +240,11 @@ triangles (3 when the sector's seam flag +0x174 / +0x178 meets the tile's edge f
 (renderer g_0x7AF080 +0x54 vt[20]), `ctx vt[12]` = `I3DFigureImpl::DrawIndexedTriangles` 0x501BB0 (`DrawIndexedPrimitive`,
 TRIANGLELIST, FVF 0x1C4), SPECULARENABLE = 0. Water sectors first apply the pending material height deltas. The texture stage
 state is the terrain block g_0x7AEDDC (COLOROP MODULATE texture x diffuse, ALPHAOP SELECTARG1 texture): the diffuse alpha (water
-material alpha) does NOT reach the blend through it; see `receivers.md` section 9 for the state blocks.
+material alpha) does NOT reach the blend through it; see [notes/shadow-receivers.md](notes/shadow-receivers.md) section 9 for the state blocks.
 
 ## 4. Lighting
 
-Verified against `_cpr/shadows/terrain-light.md`; the formulas below are the ones in the code.
+Verified against [notes/terrain-light.md](notes/terrain-light.md); the formulas below are the ones in the code.
 
 ### 4.1 The relight pass: `TerrainSector_Relight(sector, sun, terrain, dynamicOnly, x0, y0, x1, y1)` 0x6C3A00 [V]
 
@@ -282,7 +282,7 @@ as the geometry says (a one-cell diagonal step should add `nz/nx` once; shadows 
 2026-11-03: after the x step 0x6C941B.. the code falls into the y-step test at 0x6C9473; only an x step that crosses a sector skips
 the y test for that iteration]. Moot in retail: the flag is never set (see above). Casters: the ground vertex heights only; receivers: ground
 vertices only; the water layer never traces. What um-engine's `SunShadows` (docs/shadows.md) replaces is this plus the caster
-bitmaps of `receivers.md`; the terrain still computes `rec.+0x37` and draws it, the GPU pass darkens on top.
+bitmaps of [notes/shadow-receivers.md](notes/shadow-receivers.md); the terrain still computes `rec.+0x37` and draws it, the GPU pass darkens on top.
 
 ### 4.4 The sun and the day: `CTerrain::SetSunLight(light, ambient)` 0x6C8ED0, `CTerrain::Tick` 0x6CB1E0 [V]
 
@@ -318,7 +318,7 @@ direction, +0xE0 radius (ctor `sqrt(FLT_MAX)`), +0x100 r^2, +0x104 `1/r^2`; `Lum
 light id with the sector rect of `pos +- radius`; `TerrainSector_LinkLight` 0x6CAC10 pushes a 16-byte node on every vertex within
 the 3-D radius; `RelightRect`), moved by `MoveLight` 0x6CA830 (relink over the union rect), removed by `RemoveLight` 0x6CA720; a sector
 built later picks the existing lights up (`RelinkLightsInSector`). Point lights are never shadowed. Creators: hero / quest-item /
-torch / spell / script / map lights (`terrain-light.md` section 6).
+torch / spell / script / map lights ([notes/terrain-light.md](notes/terrain-light.md) section 6).
 
 `CTerrain::GetEdgeFadeAlpha(pos)` 0x6CB020 (flag 4): `W = BorderFogDistance` (g_0x79BD34); the negative parts of
 `(x - W - 1, y - W - 1, sizeX - W - x - 1, sizeY - W - y - 1)` -> `r = sqrt(sum^2)`, `alpha = 255 - round(255 * min(r, W) / W)`; the map
@@ -396,7 +396,7 @@ terrain pass uses `g_0x7AEDDC`, texture alpha). Neither `RenderWater` 0x6C6330, 
 blend state (only SPECULARENABLE around each draw, and the stage-0 texture), so the blend mode is the one left by
 `RenderObjects`: it sets ALPHABLENDENABLE 1 with SRCALPHA / INVSRCALPHA at 0x56B479 before drawing, but an opaque single-pass
 material drawn later through `DrawIndexedWithMaterial` 0x4EB550 writes ALPHABLENDENABLE 0 without restoring it. Which one the water
-gets is a [live] check (`full/live-checklist.tsv`).
+gets is a [live] check ([evidence/live-checklist.tsv](evidence/live-checklist.tsv)).
 
 ## 6. Textures: `CTexture` and `CTextureManager`
 
@@ -560,7 +560,7 @@ maxOpacity`; a ttl <= 0 lets `CWorldClient::Update` delete the print. Every prin
 `CPrintsDb::Load(dataDir)` 0x6D0630 (once from `main` 0x45707D): `<dataDir>database.res` (failure: `FatalError "Can't open database file %s"` naming `databases.res`, a typo) -> `prints.db` (`"Can't open terrain prints database"`),
 Archive tags 1 / 2 / 3 = the `BloodPrints` (0x28-byte records) / `FootPrints` (0x34) / `FirePrints` (0x28) blocks of
 `database-format.md` into the vectors +0 / +0x20 / +0x40 with name -> record hash maps (+0xC / +0x2C / +0x4C). A 0x28 record is
-`{int, std::string terrain type name, +0x10 scale, +0x14 / +0x18 ids, +0x1C..+0x24 night variant}` (receivers.md); the AddTerrainPrint
+`{int, std::string terrain type name, +0x10 scale, +0x14 / +0x18 ids, +0x1C..+0x24 night variant}` ([notes/shadow-receivers.md](notes/shadow-receivers.md)); the AddTerrainPrint
 functions look the terrain tile type up by name (`CTerrain::GetMaterialAt`) for the opacity, lifetime and fade of a print.
 (The old names `CDatabase` / `CPrintManager::~body` meant this class.)
 
@@ -576,7 +576,7 @@ uv, blocks, indices, count, colour, edgeFade << 24, 0, zScale 1.0)` with z-write
 alpha texture x diffuse): the prints are drawn after the units and before the shadows and the water. A print centred on a bridge
 quad gets no terrain mesh, only the bridge parts.
 
-**ClipBuf / ShadowProjector** (global g_0x7AF488, 0x7C bytes; `receivers.md` section 1-3, re-verified): `Build` makes the prism of the
+**ClipBuf / ShadowProjector** (global g_0x7AF488, 0x7C bytes; [notes/shadow-receivers.md](notes/shadow-receivers.md) section 1-3, re-verified): `Build` makes the prism of the
 rectangle along the light (u / v axes +0xC / +0x18 = the rectangle edges with their light component removed, divided by their
 squared length; `cap = -((pos - L * 0.33 a) . L)` at +0x68); `BuildShadowReceiverMesh` slides the rectangle up the light ray to the
 highest vertex of the covered box (1-cell margin, clamped to the map; corners 0, 2, 3 move by `L * dz`, the fourth is `c0 + c2 - c3`,
@@ -694,7 +694,7 @@ folders]. `water` and `lava` have no day folder (count 0: loop only).
 | `functions.tsv` (TerrainSector_ctor / dtor / FreeData / BuildMesh / RenderSectors) | "4 LOD strip groups" at +0x2CC.. | 4 **quarter** groups: `CArray<CByteArray>` at +0x2C4 + q*0x14 (edge flags per pass) and `CArray<Vector10>` at +0x314 + q*0x14 (9 triplets per tile per pass); the LOD is chosen at draw time |
 | `functions.tsv` TerrainSector_BuildMesh / SetTile / Pack / GetMaterialAt | "+0x1A4 texture index" | +0x1A4 holds the 14-bit **tile id**; the texture index is derived (`id / tilesPerTexture`, pages beyond the count) |
 | `functions.tsv` TerrainSector_BuildVertexTileLinks | a sector function | `CTerrain::BuildVertexTileLinks`: `this` is the terrain (called from `CTerrain::Init`), the links live at CTerrain +0x1E8 |
-| `functions.tsv` CFootPrint::Write / Read 0x6CFAC0 / 0x6CFB40, CBloodPrint::Write / Read 0x6CFE10 / 0x6CFE60, CPrintDecal2::Update 0x6CFA20 | vtable 0x73F754 = footprint | 0x73F754 is **CBloodPrint** (ctor 0x6CF660), 0x73F760 CFootPrint, 0x73F76C CFirePrint: the four Read / Write names swap, 0x6CFA20 is `CBloodPrint::Update` (receivers.md had this right) |
+| `functions.tsv` CFootPrint::Write / Read 0x6CFAC0 / 0x6CFB40, CBloodPrint::Write / Read 0x6CFE10 / 0x6CFE60, CPrintDecal2::Update 0x6CFA20 | vtable 0x73F754 = footprint | 0x73F754 is **CBloodPrint** (ctor 0x6CF660), 0x73F760 CFootPrint, 0x73F76C CFirePrint: the four Read / Write names swap, 0x6CFA20 is `CBloodPrint::Update` ([notes/shadow-receivers.md](notes/shadow-receivers.md) had this right) |
 | `functions.tsv` + `findings.md` CTextureManager::TrimCache | "+0xDC size, +0xD8 budget" | +0xD8 = bytes in use, +0xDC = budget (free video memory / 10) |
 | `functions.tsv` CTexture::Load / FillSurface | "picks the .mmp variant" / "loads the .mmp image" | the **BMP** path: `LoadBmpPair` / `LoadFromBmp` read a 24-bit `.bmp` plus an 8-bit alpha `.bmp`; the mmp path is `CTextureManager::LoadTexture` -> `LoadMipChain` |
 | `functions.tsv` CTexture::GetMipOffset | a CTexture method, "level 0 = +0x48" | `MmpHeader::GetMipOffset`: `this` is the MMP header, level 0 starts `hdr[0x48]` (the extra block size) bytes after the 0x4C header |
@@ -704,8 +704,8 @@ folders]. `water` and `lava` have no day folder (count 0: loop only).
 | `functions.tsv` CSkyObject::UpdateTransform / SkyBlend_ctor / SkyHolder_Rebuild | methods of the dome | `CSky::Render` / `CSky::CSky` / `CSky::Recolour`: `this` is the 0x10-byte holder at CWorldClient +0x1AC |
 | `findings.md` (CTerrain layout) | "+0x1fc sector CList (LRU, 0xf0 frames)" | correct, but the stamp counts **ticks** (`CTerrain::Tick`), not rendered frames |
 | `docs/water.md` | "the specular colour from a 512-entry sine table driven by the wind and the phase table" | right; add: the band travels with +0x288 (+0x28C = -0.15 x wind strength per tick) and is drawn only on the positive half of the sine, the x / y drift uses a separate `sin(col pi/4 + t/20)` term, flat (type 4) water never drifts |
-| `_cpr/shadows/terrain-light.md` 1.2 | "+0x2B4 water tile map; +0x2CC.. 4 LOD strip groups" | +0x2B4 = water **material** per tile (int, -1 none); quarters as above |
-| `_cpr/shadows/terrain-light.md` 1.1 | "+0x15C resource reader; +0x1C8 [4] / +0x1D8 [4] ... (0x48 bytes per tile = 9 u,v pairs)" | the 18 floats are `u[9]` then `v[9]`, not interleaved pairs |
+| [notes/terrain-light.md](notes/terrain-light.md) 1.2 | "+0x2B4 water tile map; +0x2CC.. 4 LOD strip groups" | +0x2B4 = water **material** per tile (int, -1 none); quarters as above |
+| [notes/terrain-light.md](notes/terrain-light.md) 1.1 | "+0x15C resource reader; +0x1C8 [4] / +0x1D8 [4] ... (0x48 bytes per tile = 9 u,v pairs)" | the 18 floats are `u[9]` then `v[9]`, not interleaved pairs |
 | this page 2.1 (T5 deep read 2026-11-06) | "keeps the path and the file stem" (stem from the archive) | the stem +0xF8 is the first `*.mp` entry listed **inside** the archive; +0xFC = the path without extension; the animated map +0x14C has `tileTypeCount` entries and the file's tile ids are not bounds-checked |
 | this page 3.4 (sp-ds cross note, checked) | only LOD 1 stitches its seams | LOD 0 also stitches: 7 triangles for tiles with edge flag 1 / 2 when +0x174 / +0x178 is set |
 | this page 5.3 / 5.4 | "every frame", tile cycle "every 3rd frame, 0.8 s at 60 FPS", `angle = wavePhase + wind . (col, row) + phase` | `TerrainSector_Animate` runs once per 55 ms **tick** (from `CTerrain::Tick`), tiles every 3rd tick; the angle adds `fmod(wind . firstWaterVertex, 2 pi)` and `fmod(wavePhase * material amplitude, 2 pi)` (the band speed scales with the material amplitude); the tile start roll is ISAAC; chance table: swamp 5, type 15 9, others 1000 |

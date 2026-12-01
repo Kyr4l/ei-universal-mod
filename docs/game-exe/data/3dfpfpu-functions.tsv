@@ -1,0 +1,47 @@
+addr	name	purpose
+0x1000f200	GetTLPipeline	the only export: returns the static pipeline object g_0x100204C0 (vtable 0x1001F220, 45 slots)
+0x1000f2b0	TLPipeline::ScalarDtor	slot 0: destructor (+ free when flag 1)
+0x1000f1d0	TLPipeline::SetWindowSize	slot 1 (w, h): +0x30 = w * 0.5, +0x2C = h * 0.5 (half sizes for the clip -> screen step)
+0x10001f20	TLPipeline::SetDirectionalLight	slot 2 (CLight*): +4 = the sun light, refcounted (old one released through its vt[4], new one's +4 count incremented); 0 clears
+0x1000f1a0	TLPipeline::SetAmbient	slot 3 (r, g, b floats): +0x1C / +0x20 / +0x24, +0x28 = 0
+0x1000f180	TLPipeline::SetProjection	slot 4 (float[16]): copied to +0x40..+0x7C (the game passes P transposed)
+0x1000f150	TLPipeline::SetFog	slot 5 (start, end): +0x34 = start, +0x38 = end, +0x3C = 255 / (end - start)
+0x1000c620	TLPipeline::ClipToScreen16	slot 31 (xyzw[16-byte stride], n): rhw = 1 / w, x = (x * rhw + 1) * halfW, y = (1 - y * rhw) * halfH, z *= rhw, w := rhw
+0x1000c3f0	TLPipeline::ClipToScreenTL	slot 32 (VertexTL[0x20 stride], n): the same clip -> screen step on finished vertices (CWeather rain / snow)
+0x1000c850	TLPipeline::ApplyVertexFog	slot 35 (VertexTL*, n): eye depth d = P[14] / (z * P[11] - P[10]) (from the screen z); d >= fogStart: f = min(255, (d - start) * scale), specular alpha (+0x14 bits 24..31) = min(old, round(255 - f)): 255 = no fog
+0x1000c6b0	TLPipeline::ClipToScreen16Safe	slot 33 (xyzw[16-byte stride], n): slot 31 two at a time, w == 0 -> rhw = 1e6
+0x1000c480	TLPipeline::ClipToScreenTLSafe	slot 34 (VertexTL[0x20 stride], n): slot 32 two at a time, w == 0 -> rhw = 1e6 (the clipped vertices of DrawMeshBatch / DrawTrianglesTransformed)
+0x1000cbb0	TLPipeline::ClipTriangles	slot 37 (vertices, codes, indices, outIndices, &vertCount, &indexCount): per triangle: its 3 indices copied to the output, ClipTriangle; the counts updated
+0x1000c970	TLPipeline::ClipTriangle	slot 36 (vertices, codes, tri[3] (in / out), &vertCount, &outIndexCount): AND of the 3 codes & 0x3F -> dropped; OR == 0 -> kept; else Sutherland-Hodgman against each crossed plane (0x10 near, 0x20 far, then 1, 2, 4, 8) into the polygon at +8 (count +0x18), new vertices appended at vertCount; the polygon written back as a fan (0, i-1, i)
+0x1000cc80	ClipLerpVertexTL	slot 38 (t, a, b, out; not thiscall): out = a + (b - a) * t for x y z w and u v; diffuse / specular per byte, rounded (the new vertex of a cut edge)
+0x10005ae0	TLPipeline::TransformClipCodes	slot 9 (matrix, SoA blocks of 4 {x[4] y[4] z[4]}, outXYZW[16 B], outCodes[1 B], blocks): clip-space xyzw; codes 1 x<-w, 2 x>w, 4 y<-w, 8 y>w, 0x10 z<0, 0x20 z>w; AND of all != 0 -> 2 (all out); OR != 0 -> 1 (clip space left for the clipper); OR == 0 -> the clip -> screen step done in place, 0
+0x10003220	TLPipeline::TransformProject	slot 14 (matrix, SoA blocks, outXYZW, blocks; not thiscall): rhw = 1 / (row 3 . v), x / y / z = (row . v) * rhw; no clip codes, always 0 (the matrix already holds the viewport: stack 1)
+0x10007b80	TLPipeline::ComputeBounds	slot 7 (BoundsRecord*, SoA blocks of 0x40 {x[4] y[4] z[4] pad}, blocks; not thiscall): min / max per axis; [1..3] = centre (min + max) * 0.5, [4] = radius = |max - centre| (the half diagonal), [5..7] = min - centre, [8..10] = max - centre, flags [0] |= 3 (sphere + box: CullBox)
+0x1000bd00	TLPipeline::ProjectAffine2D	slot 29 (matrix rows 0 / 1, SoA blocks, out float2[], blocks, rect[4]; not thiscall): x = row0 . v + m[3], y = row1 . v + m[7] (no divide); rect = {max x, max y, min x, min y} grown (MorphAndProjectVertices: the shadow caster on the light plane)
+0x1000ba00	TLPipeline::ProjectAffine2DInt	slot 30 (matrix, SoA blocks, out int2[], blocks; not thiscall): x = m[0] x + m[4] y + m[8] z + m[12], y = m[1] .. m[13] (column-major), rounded to ints (DrawProjected64: the 64 x 64 unit shadow bitmap)
+0x1000d910	TLPipeline::LightDiffuse	slot 40 (the one the game calls, RenderLit): sun + point lights, diffuse only: per vertex max(ambient floor, sun N.D, strongest point light) per channel + emissive, packed ARGB (um-engine fp_light.cpp replaces it; it never reads the light's specular colour +0x124)
+0x1000ceb0	TLPipeline::LightDiffuseSpecular	slot 39 (unused): sun + point lights, diffuse and specular outputs (power, eye position, the light specular colour +0x124..+0x12C) [I from the arguments and fields read]
+0x1000def0	TLPipeline::LightSpecular	slot 41 (unused): sun + point lights, specular only [I]
+0x1000e4f0	TLPipeline::LightSunDiffuseSpecular	slot 42 (unused): the sun only, diffuse + specular [I]
+0x1000eb00	TLPipeline::LightSunDiffuse	slot 43 (unused): the sun only: c = min(1, max(ambient floor, N.D * colour) + emissive) per channel, alpha = light +0x120 * 255
+0x1000edf0	TLPipeline::LightSunSpecular	slot 44 (unused): the sun's specular: R = 2 (N.L) N - L, s = R . normalize(eye - p); s > threshold: (1 - power * (1 - s)) * light specular colour +0x124..+0x12C * 255, alpha = the argument byte
+0x10008270	TLPipeline::ComputeBounds16	slot 6 (unused): bounds (sphere with sqrt) over 16-byte xyzw records [I]
+0x10009e40	TLPipeline::PointsToQuads	slot 24 (matrix, points {x y z size}[16 B], out VertexTL[4 per point], outCodes, n): rhw = 1 / w (w == 0 -> 1e6), screen centre, half size s = size * rhw * halfW on both axes (square in pixels); corners (-s,-s) (+s,-s) (+s,+s) (-s,+s), z / rhw shared, colours / uv left to the caller; clip codes per corner from the clip-space corners; AND / OR returned like slot 9 (DrawParticleQuads)
+0x100063b0	TLPipeline::TransformClipCodesV8	slot 8 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]
+0x10004f20	TLPipeline::TransformClipCodesV10	slot 10 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]
+0x10004650	TLPipeline::TransformClipCodesV11	slot 11 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]; differs from slot 9 in 24 of 2254 bytes (constants / strides)
+0x10003d20	TLPipeline::TransformClipCodesV12	slot 12 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]; also copies a colour dword per vertex to output +0x14
+0x100088c0	TLPipeline::TransformClipCodesV21	slot 21 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]
+0x10009570	TLPipeline::TransformClipCodesV23	slot 23 (unused): slot 9's algorithm (clip-space xyzw + codes, the screen step done when all vertices are inside, 0 / 1 / 2) for another output layout [I from the arguments, the halfW / halfH reads and the byte comparison]; differs from slot 9 in 36 of 2254 bytes
+0x10002c20	TLPipeline::TransformProjectV15	slot 15 (unused): slot 14's algorithm (projective transform with the divide, no codes) for another output layout [I]
+0x100025f0	TLPipeline::TransformProjectV16	slot 16 (unused): slot 14's algorithm (projective transform with the divide, no codes) for another output layout [I]; differs from slot 14 in 16 of 1574 bytes
+0x10001f60	TLPipeline::TransformProjectV17	slot 17 (unused): slot 14's algorithm (projective transform with the divide, no codes) for another output layout [I]
+0x100084b0	TLPipeline::TransformProjectV20	slot 20 (unused): slot 14's algorithm (projective transform with the divide, no codes) for another output layout [I]
+0x10009150	TLPipeline::TransformProjectV22	slot 22 (unused): slot 14's algorithm (projective transform with the divide, no codes) for another output layout [I]
+0x10003850	TLPipeline::TransformClipSpaceV13	slot 13 (unused): matrix transform to clip space with the clip codes and no screen step / divide [I]
+0x100072c0	TLPipeline::TransformClipSpaceV18	slot 18 (unused): matrix transform to clip space with the clip codes and no screen step / divide [I]
+0x10006e70	TLPipeline::TransformClipSpaceV19	slot 19 (unused): matrix transform to clip space with the clip codes and no screen step / divide [I]
+0x1000abc0	TLPipeline::TransformClipSpaceV27	slot 27 (unused): matrix transform to clip space with the clip codes and no screen step / divide [I]
+0x1000b2c0	TLPipeline::TransformClipSpaceV28	slot 28 (unused): matrix transform to clip space with the clip codes and no screen step / divide [I]
+0x1000a4a0	TLPipeline::TransformAffineV25	slot 25 (unused): matrix transform without divide or clip codes [I]
+0x1000a800	TLPipeline::TransformAffineV26	slot 26 (unused): matrix transform without divide or clip codes [I]

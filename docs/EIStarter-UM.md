@@ -156,7 +156,7 @@ Russian texts of the new window and button are built in (`lang.hpp`, used when t
 
 ## 0.2.8 (2026-10-27): only display modes the screen offers
 
-A tester's game did not start (game.exe 0x456D8D, see `_cpr/claude-re/full/notes-renderer-init.md`): the launcher had imported 2560x1440 from his old Nival key, a size his screen
+A tester's game did not start (game.exe 0x456D8D, see [game-exe/notes/renderer-init.md](game-exe/notes/renderer-init.md)): the launcher had imported 2560x1440 from his old Nival key, a size his screen
 has no mode for, so the game's D3D7 device could not be created, with native DirectDraw and with D7VK alike (both set the screen's own modes), and addon.dll hides the game's error
 message. 1920x1080 fixed it.
 
