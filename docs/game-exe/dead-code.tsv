@@ -1,843 +1,2505 @@
-addr	size	name
-0x00402310	452	ScratchBuf32_Reserve
-0x00402500	599	ScratchBufU16_Reserve
-0x00402780	887	ScratchBufU32_Reserve
-0x00403F90	173	CBaseManager::FindByField10
-0x00406CA0	98	HashSetU32_Insert_406CA0
-0x00408CB0	123	StlAllocHeader8
-0x0040D470	562	CCamera::TurnTowardsCarrier
-0x0040DB50	2162	CCamera::SampleSmoothHeight
-0x0040E3D0	100	CubicBSpline_SetCoeffs
-0x0040E440	26	Poly3_Eval
-0x0040E460	86	CubicBSpline_Eval3
-0x0040F640	366	CCamera::MoveTarget3
-0x0040F7B0	254	CCamera::MoveTarget
-0x00411D60	129	Deque24_PushBackAux
-0x00411E60	50	NodeAlloc_Free24b
-0x00411F70	424	Deque24_ReserveMapAtBack
-0x00412370	521	ServerInfo::ctor
-0x00418430	252	LobbyServer::AddMapListEntry
-0x0041A170	183	LobbyServer::FindPeerByPlayerName
-0x0041B58A	39	EHBlock_41B58A
-0x0041B5CA	35	EHBlock_41B5CA
-0x0041B65B	19	EHBlock_41B65B
-0x0041BEA3	75	EHBlock_41BEA3
-0x0041BEEE	97	EHBlock_41BEEE
-0x0041BF4F	95	EHBlock_41BF4F
-0x0041BFAE	94	EHBlock_41BFAE
-0x0041C00C	95	EHBlock_41C00C
-0x0041C06B	95	EHBlock_41C06B
-0x0041C0CA	94	EHBlock_41C0CA
-0x0041C128	95	EHBlock_41C128
-0x0041C187	94	EHBlock_41C187
-0x0041C1E5	95	EHBlock_41C1E5
-0x0041C244	94	EHBlock_41C244
-0x0041C2A2	370	EHBlock_41C2A2
-0x0041C680	191	TwoStringMessage::ctor2
-0x0041C740	122	IdStringMessage::ctor2
-0x0041C7C0	169	StringPairMessage::ctor2
-0x0041C870	24	TwoRefMessage2::ctor_base
-0x00428090	297	NetConnection::AddStringMessage2Handler
-0x004281C0	297	NetConnection::AddStringDwordsHandler
-0x004282F0	328	NetConnection::AddListStringHandler
-0x00428440	257	NetConnection::AddRefBlobHandler
-0x00428550	311	NetConnection::AddRefDwordsStringHandler
-0x00428690	306	NetConnection::AddObjListHandler2
-0x004287D0	265	NetConnection::AddBlobHandler2
-0x004288E0	289	NetConnection::AddObjPairHandler
-0x004292F0	81	ObjRef_Init
-0x00429350	81	ObjRef_Init2
-0x00429430	81	ObjRef_Init3
-0x00429930	81	ObjRef_Init5
-0x00429990	81	ObjRef_Init6
-0x0042AEC8	122	ObjRefs_UninitCopy_tail
-0x0042C8F0	294	ChunkFile::WriteStringField2
-0x0042CEC0	219	ChunkFile::ReadVec4
-0x0042D1C0	146	ChunkFile::ctor
-0x0042DA80	229	ClipPolygon
-0x0042E700	3436	OBB_Intersects
-0x0042F4C0	976	OBB_IntersectsSegment
-0x0042F890	397	Mat3_Solve
-0x00431300	111	KeyHash_Derive
-0x00431370	562	BigNum_ModExp
-0x004315B0	1068	BigNum_DivMod
-0x004319E0	4787	Ripemd128_Compress
-0x00432D20	117	NetPeer_DistributeIds
-0x0043E0E0	22	InitFields2_43E0E0
-0x0043E120	22	InitFields2_43E120
-0x0043E5B0	52	IntTree_UpperBound
-0x0043E9F0	52	UintTree_UpperBound
-0x00440A70	24	Socket_CloseIfOpen
-0x00440DA0	53	TcpStream::Close
-0x00441440	148	NetServerRecord::Serialize
-0x00442E20	213	NetClient::SendAcceptPacket_unused
-0x00445E50	311	CString_ReplaceAll
-0x00445F90	42	StringRangeRef_ctor
-0x00445FD0	119	CString_AssignLiteral2
-0x00446050	114	CString_InitDefaultConst
-0x004461B0	45	CString_WriteToStream
-0x0044CDA0	347	UVs_FindOrAdd
-0x0044CFA0	70	Triplets6_IndexOf
-0x00455CD0	1	EmptyStub_455CD0
-0x00459100	4734	AppSettings::ReadFromIni
-0x0045A380	3722	AppSettings::WriteToIni
-0x0045E8B0	83	MapInfo::FindZoneByName2
-0x0045E960	147	MapAllodRecords_FindForZone
-0x00462250	150	CInventory::ctor
-0x004626E0	560	HashSetBuckets_Reserve
-0x00462920	24	InitFields4_462920
-0x00462960	334	DwordVector_InsertRealloc7
-0x00462AF0	201	DwordBuffer_AllocCopy14
-0x00465EE0	385	LightningNoise_AddBand
-0x004660B0	220	LightningNoise_BuildTable
-0x00466270	74	CLightning::GetPointAt
-0x00466E60	63	CLightEffect_ResetRefs
-0x004694F0	307	DescRecordA::ctor
-0x00469630	154	DescRecordA_dtor
-0x004696D0	454	DescRecordA::operator_assign
-0x004698F0	287	DescRecordB::ctor
-0x00469A10	154	DescRecordB_dtor
-0x00469BD0	197	DescRecordB::Init
-0x0046A490	31	Vec3_ScaleInPlace
-0x0046A710	519	CObjectDesc::CopyFrom
-0x0046C590	116	MobLookAtRecord_Write
-0x0046C6A0	313	MobLogicPoint_Write
-0x0046D330	30	CEffectDesc::ctor
-0x0046F1F0	10397	Scene3ds_BuildFigures
-0x00476F80	42	Records1C0_DestructN
-0x00476FB0	325	CFigure_ConstructN
-0x004775F0	275	FormatNameWithList
-0x00479980	168	PeerMsgStream::Create
-0x0047A710	118	HuffmanCoder::dtor
-0x0047A800	114	HuffmanCoder::RebuildCodes
-0x0047A8B0	202	HuffmanCoder::BuildTree
-0x0047AA10	109	HuffmanCoder::BuildCodes
-0x0047AAF0	60	HuffmanCoder::FreeTree
-0x0047C010	93	TcpDriver_TickPeerTimeouts_dead
-0x0047C1E0	62	ObjRef_ReleaseExt3
-0x0047C220	45	CMap_RemoveAll
-0x0047C250	45	CMap_RemoveAll2
-0x0047C280	121	CMap2010_NewAssoc
-0x0047C650	38	TcpMsgStream_ReleaseSocket
-0x0047C8E0	210	CTcpNetDriver::ConnectAsync_dead
-0x0047CAA0	335	CTcpNetDriver::TakeConnectResult_dead
-0x0047CBF0	64	MsgStreamBase::ctor_body
-0x0047CC30	45	AtomicRef_Release
-0x0047CF60	57	AtomicRef_ReleaseAt8
-0x0047CFA0	453	CTcpNetDriver::AcceptNewClient_dead
-0x0047D4E0	9	ZeroFirstDword_47D4E0
-0x0047D4F0	11	CopyField_0_47D4F0
-0x0047D500	52	ObjRefList10_EraseNode2
-0x0047D540	11	CopyField_0_47D540
-0x0047D560	62	ObjRef_ReleaseExt5
-0x0047D5A0	41	ObjRefList10_InsertBefore2
-0x0047D5D0	41	RefList10_InsertBefore2
-0x0047D600	238	ObjRefNode_Create2
-0x0047D710	129	RefNode_Create2
-0x0047D7A0	15	StoreFirstDword_47D7A0
-0x0047DB70	91	DeltaWriter_Begin2
-0x0047DBD0	73	DeltaReader_Begin2
-0x004803E0	1939	AnimKeyToString
-0x00496C50	597	CParticle::SpawnParticle
-0x00498B20	141	CParticleManager::EnableWeather
-0x00498BB0	141	CParticleManager::DisableWeather
-0x00499E90	68	FlameNoise::dtor_base
-0x0049AAF0	395	FlameNoise::BuildPalette
-0x0049EAD0	165	Quat_ToRotationVector
-0x0049FF30	56	Chunk3ds_ReadHeader
-0x004A0350	468	Chunk3ds_ReadNamedObject
-0x004A0530	406	Chunk3ds_ReadTriMesh
-0x004A0710	385	Chunk3ds_ReadFaceMaterials
-0x004A09E0	180	Chunk3ds_ReadPercentage
-0x004A0AA0	244	Chunk3ds_ReadMapName
-0x004A0BA0	1589	Chunk3ds_ReadMaterial
-0x004A1220	996	Chunk3ds_ReadKeyframer
-0x004A1860	106	Stream_ReadThreeDwords_4A1860
-0x004A1E00	94	Chunk3ds_SkipToEnd
-0x004A1E60	23	Vec3Array_73C120::ctor
-0x004A1E80	558	Material3dsCArray_Add
-0x004A20B0	23	Array_73C1AC::ctor
-0x004A20D0	23	Array_73C1B8::ctor
-0x004A20F0	23	Vectors14Array::ctor
-0x004A2110	23	Array_73C12C::ctor
-0x004A2130	671	Node3dsCArray_SetAt
-0x004A23D0	345	Records24CArray_Assign
-0x004A2530	345	Records28CArray_Assign
-0x004A2690	334	IntCArray_Assign
-0x004A27E0	431	CFigureCArray_SetSize
-0x004A29B0	571	Deque16_Assign
-0x004A2C20	33	Vec4_GetFirst
-0x004A2C50	36	Vec4_GetSecond
-0x004A2C80	825	Deque16_EraseRange
-0x004A2FF0	59	Vec4Buffer_Free2
-0x004A3030	48	Vec4Buffer_Free3
-0x004A31E0	98	Deque16_InsertRangeWrapper2
-0x004A33E0	98	Deque16_InsertRangeWrapper
-0x004A3620	616	Deque16_InsertRange
-0x004A4AF0	588	Stream_ReplaceTaggedBlock
-0x004A9B20	348	Records20Vector_Erase
-0x004ABFD0	65	Records78_Free
-0x004ACCC0	245	Archive_SerializeRcPtrVector
-0x004AD620	30	PartyHolder_DeletingDtor
-0x004AE2A0	48	RcPtrShort_Set
-0x004AE360	55	PtrVector_EraseRange
-0x004AF4B0	284	PtrVector_InsertN5
-0x004AF980	309	Archive_SerializeRecord20
-0x004B0F60	31	CopyDwords2
-0x004B1340	38	CopyDwordsN
-0x004B1710	1	Nop_4B1710
-0x004B3570	99	ObjRefCArray_Write
-0x004B3A70	89	SSCVars::AssignValues2
-0x004BB070	685	SSCScript::Read
-0x004BC330	235	GSWorld::IsScriptActive
-0x004BD5B0	233	GSWorld::DeleteSoundSource
-0x004BDC90	296	GSWorld::DeleteParticleSource
-0x004BDDF0	74	GSWorld::SetParticleSourceSize
-0x004BFCC0	860	Compiler_CompileGlobalVars
-0x004C01A0	891	Compiler_DeclareScript
-0x004C0520	460	Compiler_AddIfThenPair
-0x004C06F0	754	Compiler_CompileConditions
-0x004C09F0	776	Compiler_CompileCommands
-0x004CB2D0	27	SSCProgram_Assign
-0x004CEED0	38	DefinePair_DestructN
-0x004CF0D0	30	CString_DeletingDtor_B
-0x004D38B0	56	Compiler_ModuleNameCheck_NoOp
-0x004D39D0	1986	Decompiler_WriteVars
-0x004D53C0	1015	GSWorld::Decompile
-0x004D6D60	298	ClipBuf::AddTriangleClipFar
-0x004D8D20	231	CString_Scramble
-0x004D9050	28	Bytes_CopyForward2
-0x004DA4D0	71	GameBufferView_Advance
-0x004DA520	81	GameBufferView_AdvanceWrite
-0x004DABC0	188	GameBuffer::InitWithSize
-0x004DACE0	149	BufferedFile_SeekAbs
-0x004DC060	402	String_SplitQuoted
-0x004DC670	445	String_ReplaceAny
-0x004DCE20	99	CharSet_Insert
-0x004DD320	133	CharSetNode_Create
-0x004DD3B0	56	FindFirstOfChar
-0x004DD650	363	CharSetBuckets_Rehash
-0x004DD880	22	GetFieldOut_8_4DD880
-0x004DD8A0	515	CharSetBuckets_ctorN
-0x004DECE0	60	CTextManager::HasFile
-0x004DEDE0	102	CTextManager::CloseAllArchives
-0x004E4050	94	CEffectSoundObj::SetLooping
-0x004E72A0	1005	CRenderDevice::CreateVertexBuffer
-0x004E7700	205	CVertexBuffer::CVertexBuffer
-0x004E77E0	17	CVertexBuffer_Base::ctor
-0x004E7FB0	1783	Mesh_ComputeBounds2D_A
-0x004EBD10	31	ListB_PushBack
-0x004EBDD0	18	RcPtr_AttachInc
-0x004EC5B0	50	PoolFree_NC_004EC5B0
-0x004EC630	183	AlignedWordArray_SetSize
-0x004EE760	771	CDXDirectDraw::EnumDriverModes
-0x004EF510	163	CDDSurface::CreateClipper
-0x004EF690	246	CDDSurface::CDDSurface
-0x004F0640	11	CopyField_0_4F0640
-0x004F0650	41	ListInsertBefore_004F0650
-0x004F08D0	238	NodeAlloc18_StringCtor_4F08D0
-0x004F0A20	57	PoolFree_N10C_004F0A20
-0x004F0A90	38	List_EraseNode_4F0A90
-0x004F0AE0	30	PoolVector_DeletingDtor
-0x004F13F0	75	Mat4_Translation
-0x004F6FF0	42	CRenderManager::ForEachArchive
-0x004F7E70	137	CRenderManager::LoadAnimatedPicture
-0x004F8D10	1673	CViewFrustum::BuildCornerRays
-0x004F93E0	2660	CViewFrustum::BuildCornerRaysEx
-0x004FC3CF	192	HashTable_RehashLoop_4FC3CF
-0x005009A0	96	CTextureHolder::SetTextureByName3D
-0x00505450	62	AnimKey20_Read
-0x00505530	75	AnimKey28_Read
-0x00505580	104	AnimKey28_ReadFromData
-0x00505650	350	MorphFrame18_Read
-0x005084E0	35	AnimNodeOld_ReloadAnimation
-0x00508940	65	CAnimationSystemOld::Clear
-0x00508AE0	239	CAnimationSystemOld::Advance
-0x00508CD0	94	CAnimationSystemOld::LoadSkeleton
-0x00508D30	563	CAnimationSystemOld::ReadNodes
-0x005096E0	73	AnimNodeList_ResizeAll
-0x00509730	84	AnimNodeList_UnbindFigure
-0x00509A20	330	CAnimationSystemOld::QueueAnimation
-0x00509B70	60	AnimNodeList_CollectBoundNames
-0x0050A430	27	AlignedAlloc32_50A430
-0x0050A450	263	AlignedDwords_SetSize7
-0x0050A960	156	CAnimationTrack::Reset
-0x0050AA00	153	CAnimationTrack::Reset2
-0x0050BFA0	66	CAnimationNode::DetachChildren
-0x0050C060	106	CAnimationNode::SetTrackAnimationC
-0x0050C0D0	43	CAnimationNode::EnsureTrack
-0x0050C100	106	CAnimationNode::SetTrackAnimation
-0x0050C170	106	CAnimationNode::SetTrackAnimationB
-0x0050C5D0	30	CAnimationNode::LoadTrack
-0x0050C9E0	109	CAnimationSystem2::ResetFields
-0x0050CD70	220	CAnimationSystem2::AddNode
-0x0050D5A0	57	CAnimationSystem2::ClearQueue
-0x0050E1B0	17	ZeroDwords_50E1B0
-0x00512D90	463	AnimDb_CollectEntries
-0x00513020	534	AnimDb_CollectEntriesByMask
-0x00514740	311	AlignedDwords_SetAtGrow
-0x00514D30	27	AlignedAlloc32_514D30
-0x00518BC0	211	CObject3D::DetachAllEffects2
-0x00518D90	367	CObject3D::CollectAnimDbEntries
-0x00519320	81	CObject3D::FindModelEntryByKey
-0x0051A7B0	88	TextureSets_DestroyAll
-0x0051A860	153	TextureSet_Destroy
-0x0051FCD0	114	Records18_FindByName
-0x0051FD50	109	Records18_FindIndexByName
-0x0051FF40	721	PerksDb_Save
-0x005208C0	233	Db_SaveRecords44
-0x00522BC0	139	UnitStats_PackPart
-0x00523600	112	BodyPart_Init
-0x005236A0	83	BodyPartTier_Init
-0x00525930	119	UnitStats_HealTick
-0x00527BE0	161	UnitRecord_SkillBase
-0x005288B0	512	UnitStats_RefreshPlacementMaxima
-0x00529A60	32	CMapObject::InitMapObjectDefaults
-0x0052E8D0	61	CUnit::SetUnitSpecific
-0x00530BF0	212	CUnit::EstimateHitChanceVs
-0x00530CD0	706	CUnit::HitChanceVs
-0x00530FA0	129	CUnit::HasRangedWeaponEquipped
-0x00535220	32	CUnitClientSpecific::DestroyParticle
-0x00538D70	58	CUnitClientSpecific::SetFadeTicks
-0x00546860	99	CUnitServer::FindPath
-0x00546EE0	80	CUnitServer::CurrentAnimIsHitReaction
-0x005476A0	474	CUnitServer::ApplyMoveAnimSet2
-0x00548960	334	CUnitServer::StartTurnTo
-0x0054A0A0	168	CUnitServer::PushCurrentOrderToQueue
-0x0054A860	157	CUnitServer::ClearOrders
-0x0054B650	39	CUnitServer::GetAttackKind
-0x0054B760	84	CUnitServer::AnimDurationFrames
-0x0054B950	103	CUnitServer::CanCastSpell
-0x0054B9C0	111	CUnitServer::AttackAnimDuration
-0x0054ED10	80	CUnitServer::UseConsumable
-0x0054ED60	172	CUnitServer::CastFromSlot
-0x0054F580	168	CUnitServer::BuildHitRecordFor
-0x005521F0	142	CUnitServer::OnAttackedBy
-0x00555300	176	CUnitServer::QueueOrderInteractRaw
-0x005557E0	86	CUnitServer::QueueOrderUseQuickItem
-0x00560E70	134	CBridgeManager::RemoveQuadsOf
-0x00565C30	77	CWorldClient::NextPickedObject
-0x00565F60	198	CWorldClient::NextPickedUnit
-0x00566C20	143	CWorldClient::CreateMoshkaEffect
-0x00566CB0	48	CWorldClient::SetNetStream
-0x00566F30	50	CWorldClient::PumpNet
-0x005685E0	220	SpellName_Format
-0x005686C0	320	ArmorName_Format
-0x00569970	101	CWorldClient::ToggleWireframe
-0x0056F1C0	11	CopyField_0_56F1C0
-0x0056F1D0	41	List10_InsertBefore2
-0x0056FA80	121	Node10_Create2
-0x005717B0	72	ScreenRects_FindContaining2
-0x005722B0	13	InitFields1_5722B0
-0x00572390	119	IdHash_EraseNode5
-0x005736D0	98	ScreenRects_FindContaining
-0x005768D0	133	IdHashNode10_Create3
-0x00576960	60	IdHash_FindIter14
-0x005769A0	18	SetFields2_4_5769A0
-0x00576F50	362	IdHash_Rehash8
-0x005770C0	22	GetFieldOut_8_5770C0
-0x005770E0	515	PtrVector_CtorN10
-0x00579420	126	Session_LeaveGameToMenu
-0x005794B0	155	CDemoScreen::Create
-0x00579730	155	CDemoScreen::Create2
-0x00579FB0	168	Session_WriteMissionSave
-0x0057BD10	210	Session_StartNewGame
-0x0058B150	247	CWorldServer::ClearEffects
-0x0058C4F0	352	CWorldServer::WriteUnitHashes
-0x0058CBB0	181	CWorldServer::SendPlayerPosition
-0x0058FBF0	415	CWorldServer::GiveItemsToPlayer
-0x005939E0	180	CWorldServer::RemoveAllUnits
-0x00593B80	468	CWorldServer::CheckUnitsPlacement
-0x00595A70	30	CWorldServer::BeginAIMapBatch
-0x00595A90	30	CWorldServer::EndAIMapBatch
-0x005965F0	307	CWorldServer::WriteObjectIds
-0x00598B20	303	IdHash_CtorN2
-0x00598C50	303	IdHash_CtorN3
-0x00598DC0	57	Dwords_Free16
-0x00598E00	57	Dwords_Free17
-0x0059AAA0	112	UnitHash44c_Clear
-0x0059AEA0	112	TwoVectorsHash_Clear
-0x0059F3F0	275	CFigure::SetRotationQuat
-0x005A1210	1736	CFigure::ReadBoundsFIG6
-0x005A8B00	849	CFigureClientSpecific::ComputeScreenRect
-0x005A8E60	321	CFigureClientSpecific::ComputeScreenRect2
-0x005A8FB0	855	CFigureClientSpecific::ComputeScreenRect3
-0x005A9310	852	CFigureClientSpecific::DrawProjected64
-0x005A9670	568	Matrix4_Multiply
-0x005A98D0	263	Aligned8_SetSize
-0x005AC670	255	CFigureManager::ResizeAnimationNode
-0x005AC770	262	CFigureManager::LoadSkeletonOld
-0x005AFEC0	24	CAIMap::InitPathSearches
-0x005B15D0	25	Free2Pointers_5B15D0
-0x005B1660	25	Free2Pointers_5B1660
-0x005B26A0	190	CAIMap::CellRect
-0x005B4380	57	CAIMap::WaterDepthFromHeight
-0x005B6A40	55	CAIMap::HeightToStep
-0x005B79D0	108	CAIMap::IsCellPassableFor
-0x005BB960	162	CAIMap::GetHeightAt
-0x005BBA10	257	CAIMap::GetWalkHeightAt
-0x005BBBD0	145	CAIMap::IsCellBit6
-0x005BBED0	676	CAIMap::DumpPassability
-0x005BCF80	60	BridgeHash::Find2
-0x005BDCE0	98	BridgeHash::GetOrInsert2
-0x005C01A0	311	CollisionMap::RemoveObject
-0x005C02E0	788	CollisionMap::Ctor
-0x005C0600	229	NavSector::Ctor
-0x005C0980	582	CollisionMap::FindObjectsNear
-0x005C21A0	47	PathFinder::SetUnit
-0x005C21D0	41	PathFinder::SetClass
-0x005C24F0	213	PathFinder::BeginForClass
-0x005C2C90	84	PathFinder::BeginSpanForUnit
-0x005C6F20	150	MoveCurve::EvalTurn
-0x005C9180	98	StimulusMap::GetCell
-0x005C9630	314	StimulusMap::Add
-0x005C9CD0	882	StimulusMap::PerceiveFootsteps
-0x005CA060	367	StimulusMap::PerceiveStimuli
-0x005CA520	128	StimulusMap::SetPos
-0x005CCCE0	92	NamedRecord_Write
-0x005CDEF0	111	StimulusPool_Append
-0x005CF2F0	205	Brain::CanReachSpellTarget
-0x005D7C60	124	Brain::OrderAttackChecked
-0x005D7F40	64	Brain::IsAttackerFriendly
-0x005E52B0	48	CSoftCursor::AccumulateMouseDelta
-0x005E6750	89	CSoftCursor::SetPos
-0x005F5B60	50	CInterface::SetPendingScreen
-0x005FC880	110	UIButton::OnMouseMove
-0x005FCA40	43	UIButton::Clear
-0x005FCF80	412	CUIBlitSurface::CUIBlitSurface_texture
-0x005FFF40	103	CUIWidget::ClearFigureHolders
-0x00600AA0	27	AlignedAlloc32_600AA0
-0x00600D00	48	CUIWindow::DeleteEventHandlers
-0x00600E90	91	CUIWindow::DeleteChildWindows
-0x006179D0	116	CCampScreen2::Redraw
-0x00618670	128	CCampScreen2::OnCancel
-0x00619630	212	NodeAlloc28_619630
-0x00624440	322	CUnitInfoWin::DrawPerkName
-0x006311F0	207	CWorldMapScreen::RefreshZonePoints
-0x006317A0	62	PoolFree_N18_006317A0
-0x00636203	730	CBattleHud::OnUnitAdded_Body
-0x00637C60	250	CBattleHud::DeselectAll
-0x0063C010	62	CHudWeaponBar::ResetSlots
-0x0063CCA0	114	CHudQuickBar::ResetSlots
-0x0063F6E0	77	CHudAbilityList::ResetSlots
-0x00645000	47	CHudMinimap::OnSlingToggle
-0x00645030	45	CHudMinimap::OnResetYaw
-0x00648270	88	CHudUnitInfoPanel::SetUnit
-0x006482D0	88	CHudUnitInfoPanel::SetUnit2
-0x006490A0	89	CHudClockStrip::SetFast
-0x00649100	89	CHudClockStrip::SetNormal
-0x00649F70	120	CHudMessagePanel::SetPanel
-0x0064A460	51	CHudMessagePanel::ClearText
-0x0064E940	71	CQuestLogWin::ApplyTravel
-0x00650330	91	StringList_Join
-0x006539C0	141	SaveSlotRecord::Serialize
-0x006576A0	258	CSaveLoadWin::BeginNameEdit
-0x006577B0	100	CSaveLoadWin::SelectSlot
-0x0065A570	111	CTutorialScreen::Close
-0x0065C5C0	79	CEditWin::BeginEdit
-0x0065EE20	67	CRichEditSurface::CreateRichEdit
-0x0065EE70	146	CRichEditSurface::StreamInFile
-0x0065F970	54	HeroRecord::Clear
-0x00660100	1017	HeroRecord::CopyFrom
-0x00662030	182	CParty::AddHeroCopy
-0x006651A0	33	CPlayer::ClearTracked
-0x00667347	455	EHBlock_667347
-0x00667580	104	CPlayerClient::ResetStreams
-0x0066AF90	1	CPlayerClient::SendMsg38
-0x0066C2B0	141	CPlayerManager::FindPlayerByIndex
-0x0066CB24	299	EHBlock_66CB24
-0x0066CED0	34	CPlayerServer::EnterWorld
-0x0066CF00	32	CPlayerServer::LeaveWorld
-0x0066EAC0	1	CPlayerServer::SendMsg0C_ItemValues
-0x00674670	49	CResourceBase::CloseFile
-0x006748F0	26	CResourceBase::AccelIndex
-0x00674910	378	CResourceBase::CreateAccelTable
-0x00675B40	37	CEffect::WriteNetStateA
-0x0067EAA0	182	CSpellEffect::PowerFactor
-0x0067EB60	168	CSpellEffect::AreaFactor
-0x0067EC40	108	CSpellEffect::LightDriftVector
-0x0067ED60	146	CSpellEffect::RemoveEffectObjects
-0x0067EF90	43	CSpellEffect::NotifyCasterPlayer
-0x0067F500	117	CSpellEffect::CreateLightning
-0x00688660	137	SpellRegistry_ctor
-0x00688D70	313	CSpellManager::ClearRegistry
-0x00689B70	560	HashMapUint_RehashPrime
-0x00689E20	24	InitFields4_689E20
-0x00689FF0	90	HashTable_FreeNodes
-0x0068A790	334	DwordVector_InsertRealloc4
-0x0068AB20	201	DwordBuffer_AllocCopy10
-0x0068BE80	63	CSpellContainer::RemoveRune
-0x0068C7F0	40	List16_EraseNode_68C7F0
-0x0068D450	323	CLight::ApplyPoint
-0x0068F860	234	CTexture::QueryPixelFormat
-0x00691070	92	CTexture::FreeMipTables
-0x00691D50	41	CTextureManager::CreateDefaultTexture
-0x00692BF0	187	CTextureManager::ReloadAll
-0x00692CC0	100	CTextureManager::ReleaseAll
-0x00692E20	214	CTextureManager::PurgeOlderThan
-0x00693970	747	CTextureManager::SaveComposedTexture
-0x006944E0	55	String_SumCharClass
-0x00694660	65	CFileRegistry::Validate
-0x00695B00	23	AlignedAlloc32_695B00
-0x00695B20	24	AlignedAlloc32_695B20
-0x00695B40	27	AlignedAlloc32_695B40
-0x00695B60	27	AlignedAlloc32_695B60
-0x00695B90	76	CIniFileName::CIniFileName
-0x00695C10	5	CString_EmptyIfUnique
-0x00695F00	27	CIniFile::GetInt
-0x00695F20	27	CIniFile::GetInt2
-0x00695F60	28	CIniFile::GetFloatWrap
-0x00695F80	164	CIniFile::GetFloat
-0x006961D0	540	CIniFile::GetIntArray
-0x006963F0	537	CIniFile::GetIntArray2
-0x00696610	541	CIniFile::GetIntArray3
-0x006969F0	302	CIniFile::GetVec3
-0x00696B20	304	CIniFile::GetWordArray
-0x00696C50	302	CIniFile::GetDwordArray
-0x00696D80	222	CIniFile::GetStringList
-0x00696E60	42	CIniFile::WriteString
-0x00696F30	23	CIniFile::WriteInt_Thunk
-0x00696F50	137	CIniFile::WriteInt
-0x00696FE0	137	CIniFile::WriteBool
-0x00697070	142	CIniFile::WriteFloat
-0x00697100	142	CIniFile::WriteStringFmt
-0x00697190	259	CIniFile::WriteStringList
-0x0069E480	38	DwordRange_Copy_69E480
-0x0069E4B0	38	DwordRange_Copy_69E4B0
-0x006A5C20	43	CItemConstructor::SetItem
-0x006B5170	122	CMusicSystem::PlayCredits
-0x006B5D20	140	SoundVolume::Reset
-0x006B5DB0	76	SoundVolume::SetPercent
-0x006B7610	297	CSoundManager::UpdateAll3D
-0x006BAD40	125	CSoundManager::MusicSetVolume
-0x006BBA00	57	CSoundManager::MusicLoadMarkers
-0x006BBAD0	175	CSoundManager::SequenceGetCurrentName
-0x006BBB80	240	CSoundManager::SequenceRestart
-0x006BBC70	60	CSoundManager::SequenceStart
-0x006BBCB0	318	CSoundManager::SequenceThreadProc
-0x006C42A0	106	TerrainSector_Pack
-0x006C4310	769	TerrainSector_PackVertex
-0x006C4620	49	TerrainSector_SetTile
-0x006C4660	48	TerrainSector_GetTile
-0x006C5EA0	163	CTerrain::ReleaseTextures
-0x006C5F50	275	CTerrain::SetRotationQuat
-0x006C67E0	205	CTerrain::SaveModifiedSectors
-0x006C7FF0	205	CTerrain::AllocSectorGrid
-0x006C80C0	115	CTerrain::FreeSectorGrid
-0x006C84E0	191	CTerrain::UnloadAllSectors
-0x006C8990	905	CTerrain::SnapQuadsToGround
-0x006C9560	897	CTerrain::TraceRayToGround
-0x006C98F0	2164	CTerrain::SetVisibleQuad
-0x006CBD10	183	CTerrain::SetVertexHeight
-0x006CBE60	275	CTerrain::SetSharedVertexPos
-0x006CBF80	641	CTerrain::CollectSharedVertexSlots
-0x006CC210	29	SharedVertexSlot::CopyCtor
-0x006CC230	102	CTerrain_SplitSize32
-0x006CC2A0	311	CTerrain::CollectLeftEdgeVertices
-0x006CC3E0	326	CTerrain::CollectBottomEdgeVertices
-0x006CC530	453	CTerrain::ComputeVertexNormal
-0x006CC700	237	Triangle_Normal3
-0x006CC870	90	CTerrain::SetTileAtWorld
-0x006CC8D0	325	CTerrain::SetTile
-0x006CE100	26	AlignedAlloc32_6CE100
-0x006CE140	307	DwordArray_SetSize_6CE140
-0x006CE280	301	DwordArray_SetSize_6CE280
-0x006CE3B0	340	PtrArray_SetAtGrow_006CE3B0
-0x006CE510	307	DwordArray_SetSize_6CE510
-0x006D4D40	331	CBitmapDib::LoadFile
-0x006D51B0	118	Bitmap_Draw
-0x006D52C0	124	Bitmap_DrawRect
-0x006D5340	178	Bitmap_DrawStretch
-0x006D5400	124	Bitmap_DrawRectSrc
-0x006D5480	65	Bitmap_CreateDDB
-0x006D6A70	49	FileMapping_Close
-0x006E36E0	64	TaggedRecord_SerializeA
-0x006E3720	79	TaggedRecord_SerializeB
-0x006E6154	6	WSOCK32_listen
-0x006E615A	6	WSOCK32_accept
-0x006E6160	1	WSOCK32_WSAFDIsSet
-0x006E6A84	13	InitVtable_7463D4_6E6A84
-0x006E6E76	86	xMonitorFromPoint
-0x006E7020	241	xEnumDisplayMonitors
-0x006E7D89	31	operator
-0x006E955F	65	printf
-0x006E9BBF	42	_ultoa
-0x006E9C04	49	_i64toa
-0x006E9C35	134	_ltoa_core
-0x006E9CBB	27	_ui64toa
-0x006EA996	93	wcstombs
-0x006EA9F3	431	wcstombs_core
-0x006EABA2	47	wcsnlen_like
-0x006EAEB0	60	fprintf
-0x006EB8FF	200	_findnext
-0x006EBB8D	19	_statfp_a
-0x006EBBA0	20	_statfp_b
-0x006EBD45	53	_statfp_byte
-0x006EBD9B	37	_chgsign
-0x006EBDD6	231	sqrt_like
-0x006EBEBD	661	pow_like
-0x006EC81E	138	_strlwr
-0x006EC932	106	_strrev_mb
-0x006ECB29	143	_stricmp
-0x006ECBB8	143	_strnicoll_like
-0x006ED5ED	9	_flushall_wrap
-0x006EE048	143	_strdate_init
-0x006EE0D7	149	_get_month_names
-0x006EE16C	562	_get_time_strings
-0x006EF420	103	_trandisp1
-0x006EF5D9	10	EHBlock_6EF5D9
-0x006F0691	27	seh_longjmp_unwind_4
-0x006F06D5	108	_mtdeletelocks
-0x006F108C	36	_scalb_like
-0x006F147E	114	_fpmath_classify_a
-0x006F14C1	52	_fpmath_is_integer
-0x006F27BD	84	_ioterm
-0x006F2BBE	61	__cintrindisp1
-0x006F2BFB	72	__ctrandisp2
-0x006F2C43	7	_fpmath_exception_stub
-0x006F2D7B	51	__ctrandisp1
-0x006F2DAE	60	__fload
-0x006F2DF0	279	_fpmath_normalize
-0x006F33A6	19	__fdivp_sti_st
-0x006F33B9	19	__fdivrp_sti_st
-0x006F33CC	76	__adj_fdiv_m32
-0x006F3418	76	_fpmath_scale_helper
-0x006F35E1	21	__fprem_helper
-0x006F38AE	518	_fpmath_pow_special_b
-0x006F3AB4	181	_fpmath_pow_dispatch_b
-0x006F3B7B	82	iswctype
-0x006F3E9F	846	_setlocale_ctype_names
-0x006F41ED	400	___free_lc_time
-0x006F560A	179	__sbh_set_threshold
-0x006F62D5	815	__sbh_heap_check
-0x006F6CF3	350	__old_sbh_heap_walk
-0x006F79DD	89	_chsize_lk
-0x006F7C1D	386	signal
-0x006F7FC9	9	__pxcptinfoptrs
-0x006F7FD2	486	ldexp_like
-0x006F8810	48	_strrev
-0x006F89D0	62	strspn
-0x006F940B	122	_fp_pack_double
-0x006F94B2	46	_fltin_double_a
-0x006F9E5A	60	_fltin_double_b
-0x006FA691	89	_setmode_lk
-0x006FC3CE	54	ostream::ostream_ctor
-0x006FC494	110	istream::istream_ctor_buf
-0x006FC511	134	iostream::iostream_ctor_copy
-0x006FC597	91	ostream::ostream_ctor_B
-0x006FC61D	94	ostream::ostream_ctor_buf_B
-0x006FCA77	63	ios_base::Init_A
-0x006FCE94	72	ios::ios_copy_ctor
-0x006FCF55	59	StreamBuf::CopyState
-0x006FD3F0	20	sqrt_entry
-0x006FD40D	157	sqrt_checked
-0x006FD4AA	52	CString::CString_char_int
-0x006FD5D0	98	operator_char_CString
-0x006FD632	88	CString::Delete
-0x006FD68A	132	CString::Insert_char
-0x006FD70E	181	CString::Insert_LPCSTR
-0x006FD800	355	CString::Replace_LPCSTR_LPCSTR
-0x006FDB61	43	CString::Collate_Mid
-0x006FDB8C	43	CString::CollateNoCase_Mid
-0x006FDFBB	76	CString::FormatMessage
-0x006FE007	131	CString::LoadString_Format
-0x006FE2BA	44	CStringArray_CopyElements
-0x006FE407	105	CTime::CTime_dosDate_dosTime
-0x006FE51B	44	ostream_ctor_lk
-0x006FE547	47	ostream_flush_lk
-0x006FE60D	300	CTime::FormatImpl
-0x006FE739	92	CTime::Format
-0x006FE7E6	81	CTime::Format_GetBuf
-0x006FE837	92	CTime::FormatGmtime
-0x006FE893	92	CTime::FormatLocal
-0x006FEB89	69	FreeExtra
-0x006FEC9C	103	CStringArray::InsertAt_LPCSTR_count
-0x006FED98	153	CStringArray::InsertAt_array
-0x006FF00D	57	CWordArray::Append
-0x006FF046	43	CWordArray::Copy
-0x006FF071	67	FreeExtra
-0x006FF0B4	41	CWordArray::SetAtGrow
-0x006FF0DD	140	CWordArray::InsertAt
-0x006FF3B3	58	CDWordArray::Append
-0x006FF419	69	FreeExtra
-0x006FF45E	39	CDWordArray::SetAtGrow
-0x006FF485	146	CDWordArray::InsertAt
-0x006FF741	53	CByteArray::Append
-0x006FF776	40	CByteArray::Copy
-0x006FF79E	62	FreeExtra
-0x006FF803	113	CByteArray::InsertAt
-0x006FF874	48	CString_ShiftTail
-0x006FF933	23	InitVtable_7467A0_6FF933
-0x006FF993	281	CArray_SetSize_D
-0x006FFAAC	58	CPtrArray::Append
-0x006FFAE6	44	CPtrArray::Copy
-0x006FFB12	69	FreeExtra
-0x006FFB57	39	CPtrArray::SetAtGrow
-0x006FFB7E	146	CPtrArray::InsertAt
-0x006FFC8E	23	InitVtable_746FB0_6FFC8E
-0x006FFCEE	281	CArray_SetSize_E
-0x006FFE07	58	CUIntArray::Append
-0x006FFE41	44	CUIntArray::Copy
-0x006FFE6D	69	FreeExtra
-0x006FFEB2	39	CUIntArray::SetAtGrow
-0x006FFED9	146	CUIntArray::InsertAt
-0x00700071	88	CPtrList::NewNode
-0x007000E2	42	CPtrList::AddHead
-0x0070010C	41	CPtrList::AddTail
-0x00700469	34	CMap_Lookup_Value
-0x0070069A	44	AfxFreeLocalObject_B
-0x00700EEC	18	CString::MakeLower
-0x00700F10	18	CString::MakeReverse
-0x00700F3B	20	CString::AnsiToOem
-0x00700F4F	20	CString::OemToAnsi
-0x00701554	66	AfxCoGetClassObjectFromDll
-0x00701596	157	AfxGetClassObjectFromDll
-0x00701633	111	AfxStringFromCLSID
-0x007016A2	172	AfxGetInProcServer32
-0x0070174E	290	AfxGetShellExtension
-0x00701B1F	90	AfxGetModuleShortFileName
-0x00701BAB	41	CFile_CtorFromHandle
-0x00702321	95	AfxBeginThread
-0x00702BB9	120	AfxGetFileNameFromPath_Alt
-0x00702E3E	178	CFile::GetStatus_Static
-0x00702EF0	178	CFile::TimeToFileTime
-0x00702FA3	301	CFile::SetStatus
-0x00703240	86	AfxMapError_A
-0x00703830	50	CWnd::CheckRadioButton_703830
-0x00703862	42	CWnd::GetDlgItem_703862
-0x007038BA	50	CWnd::GetDlgItemInt_7038BA
-0x007038EC	50	CWnd::GetDlgItemTextA_7038EC
-0x0070391E	56	CWnd::SendDlgItemMessageA_70391E
-0x00703956	53	CWnd::SetDlgItemInt_703956
-0x007039E1	79	CWnd::RedrawWindow
-0x00703A30	51	CWnd::PreTranslateInput
-0x00703AC8	49	CWnd::ModifyStyleEx_Wrap
-0x00703BAE	65	CWnd::MoveWindow
-0x00703CC8	39	CWnd::ForwardArgs
-0x00703D2F	37	CWnd::GetFocusChild
-0x00703DC5	31	CWnd::NotifyParent
-0x00703DE4	46	CWnd::Detach_Lookup
-0x00704399	97	CCmdUI::Test
-0x007043FF	17	StaticInit_DragListMsg
-0x00704572	79	ModifyStyle_Helper
-0x007045C1	26	CWnd::ModifyStyle
-0x007045DB	26	CWnd::ModifyStyleEx
-0x00704E6A	71	CWnd::CreateEx_Raw
-0x00705258	87	CWnd::SendIdleMessage
-0x00705320	72	CWnd::GetWindowText
-0x007054E3	84	CWnd::OnSizeHelper
-0x007060F8	52	CWnd::IsForegroundOwner
-0x0070612C	33	ActivateTopParent
-0x007062F5	48	CWnd::ScrollWindow_Wrap
-0x00706325	40	CWnd::ScrollHelper_B
-0x0070634D	51	CWnd::ScrollHelper_C
-0x00706380	48	CWnd::GetScrollRange
-0x00706440	77	CWnd::GetScrollInfo
-0x0070648D	71	CWnd::GetScrollLimit
-0x007064D4	127	CWnd::GetUpdateRegionClient
-0x0070657A	314	CWnd::RepositionBars_Impl
-0x007066B4	154	CWnd::GetChildRectInParent
-0x00706779	194	CWnd::OnSysCommand
-0x00706BB0	76	CWnd::OnSettingChange_Main
-0x00706DD1	99	CWnd::OnCtlColor
-0x00706EB1	94	CWnd::ExecuteDlgInit
-0x00706F36	29	CWnd::RestoreFrame
-0x00706F53	22	InitFields3_706F53
-0x00707122	80	CWnd::LoadDialogTemplate
-0x00707172	210	CWnd::ParseDialogTemplate
-0x00707244	261	CWnd::UpdateDialogControls
-0x00707379	351	CFrameWnd::ShowOwnedWindows
-0x0070789D	74	CWnd::CallFilterHook
-0x007078E7	53	CWnd::CallWndHook
-0x0070792C	67	CWnd::SubclassWindow
-0x007079D6	40	CWnd::UnsubclassWindow
-0x00707DE3	184	CObject_Ctor_CStrings
-0x007085FD	139	CArchive::ReadClassName
-0x00708688	56	CArchive::WriteClassInfo
-0x007086C0	220	CArchive::ReadObject
-0x0070879C	70	CArchive::~CArchive
-0x007087E2	66	CMemFile::Reset
-0x00708824	14	CArchive::Flush
-0x00708B6D	29	CArchive::WriteStringZ
-0x00708B8A	104	CArchive::ReadString
-0x00708C25	23	EH_StoreFrame_Stub
-0x00708C3C	155	CArchive::ReadLine
-0x00708D8E	55	CDC::Attach
-0x00708E60	56	CDC::StartDoc
-0x00708FA0	70	CDC::SelectObject_708FA0
-0x0070902C	69	CDC::SelectObject_70902C
-0x007090F0	46	CDC::SetPolyFillMode_7090F0
-0x0070911E	46	CDC::SetROP2_70911E
-0x0070914C	46	CDC::SetStretchBltMode_70914C
-0x0070935F	76	CDC::OffsetWindowOrgEx_70935F
-0x0070945F	64	CDC::SelectClipRgn_70945F
-0x0070949F	66	CDC::ExcludeClipRect_70949F
-0x00709523	66	CDC::IntersectClipRect_709523
-0x007095A7	54	CDC::OffsetClipRgn_7095A7
-0x007095DD	54	CDC::OffsetClipRgn_7095DD
-0x00709694	53	CDC::SetTextAlign_709694
-0x007096C9	54	CDC::SetTextJustification_7096C9
-0x007096FF	49	CDC::SetTextCharacterExtra_7096FF
-0x00709730	47	CDC::SetMapperFlags_709730
-0x0070975F	54	CDC::GetLayout
-0x00709795	70	CDC::SetLayout
-0x007097DB	60	CWnd::ScreenToClientRect
-0x00709853	88	ArcTo
-0x007098AB	46	CDC::SetArcDirection_7098AB
-0x007098D9	73	PolyDraw
-0x00709922	70	FID_conflict:PolyBezierTo
-0x00709968	46	CDC::SetColorAdjustment_709968
-0x00709996	70	FID_conflict:PolyBezierTo
-0x007099DC	94	CDC::SelectClipPath_7099DC
-0x00709A3A	72	CDC::ExtSelectClipRgn_709A3A
-0x00709CC2	57	PlayMetaFile
-0x00709CFB	105	CDC::DPtoLP_x
-0x00709D64	105	CDC::DPtoLP_y
-0x00709DCD	86	CGdiObject_Attach_A
-0x00709E81	86	CGdiObject_Attach_B
-0x00709F35	86	CClientDC::CClientDC
-0x0070A132	86	CPen::CPen_style_width_color
-0x0070A188	74	CBrush::CreateSolidBrush
-0x0070A1D2	77	CBrush::CreateHatchBrush
-0x0070A21F	77	CBrush::CreateDIBPatternBrush
-0x0070A26C	50	CreateDIBPatternBrush
-0x0070A2D0	20	AfxCheckHandleLimit
-0x0070A2E4	127	CArchive::WriteObjectEntry
-0x0070A363	175	CArchive::ReadObjectRef
-0x0070A41A	248	CObject_Serialize_Plex
-0x0070A512	145	CArchive::WriteObject
-0x0070A5A3	462	CArchive::ReadObjectPtr
-0x0070A95C	43	IsWindowClass
-0x0070AA6D	119	AfxHideFocusCombo
-0x0070ADD9	48	CMemFile::CMemFile_grow
-0x0070AE61	43	CMemFile::Attach
-0x0070AE8C	18	CMemFile::Detach
-0x0070B2C3	38	AfxFormatString_Res2
-0x0070B2E9	50	CFrameWnd::HideForExit
-0x0070B54F	161	CWinApp::WriteProfileBinary
-0x0070B600	17	StaticInit_B5F0
-0x0070B611	142	CDC::HIMETRICtoDP_y
-0x0070B69F	142	CDC::HIMETRICtoDP_x
-0x0070B72D	27	CDC::HIMETRICtoLP
-0x0070B748	27	CDC::LPtoHIMETRIC
-0x0070B763	115	AfxInitGrayBrush
-0x0070B7D6	772	CDC::DrawGrayBitmap_Impl
-0x0070BB7B	106	CDC::Draw3dRect
-0x0070BCC8	31	CRect::NormalizeRect
-0x0070BD5D	95	CRect::MulDiv
-0x0070BE86	11	StaticExit_CStringArray_Class
-0x0070BECE	11	StaticExit_CWordArray_Class
-0x0070C135	11	StaticExit_CDWordArray_Class
-0x0070C183	11	StaticExit_CByteArray_Class
-0x0070C2B9	61	CWinThread::CWinThread
-0x0070C5B6	87	CThreadSlotData::~CThreadSlotData
-0x0070C882	65	CThreadSlotData::DeleteValues
-0x0070CD2A	68	CMap_FreeAllExcept
-0x0070CFB5	285	CWinApp::SetCurrentHandles
-0x0070D654	234	CWinApp::CWinApp
-0x0070DC4D	35	AfxIsDBCS
-0x0070DC75	11	StaticInit_DBCS
-0x0070DD4B	59	CWinApp::SetAppName
-0x0070DD86	51	CWinApp::SetAppNameFromResource
-0x0070DE93	108	CWinApp::GetProfileInt
-0x0070E010	290	CWinApp::GetProfileBinary
+addr	size	name	kind	dead caller
+0x00401400	3	dead_401400	game	
+0x00401410	3	dead_401410	game	
+0x00402310	452	RadixSortU8	game	
+0x004024E0	20	RadixSortU8_FreeScratch_atexit	game	RadixSortU8
+0x00402500	599	RadixSortU16	game	
+0x00402760	20	RadixSortU16_FreeScratch_atexit	game	RadixSortU16
+0x00402780	887	RadixSortU32	game	
+0x00402B00	20	RadixSortU32_FreeScratch_atexit	game	RadixSortU32
+0x00403D30	223	CBaseManager::RegisterWithId_403D30	game	
+0x00403E10	296	CBaseManager::ChangeId_403E10	game	
+0x00403F90	173	CBaseManager::FindFirstByKind	game	
+0x00404260	192	CBaseManager::PopPooled_404260	game	
+0x00404320	237	CBaseManager::CollectUnused_404320	game	
+0x00404600	218	CBaseManager::SetIdRange_404600	game	
+0x00406CA0	98	HashSetU32_Insert_406CA0	game	CBaseManager::RegisterWithId_403D30
+0x00408C50	32	ThreadProc_CallMethod	game	Thread_StartMethod
+0x00408C70	51	AtomicRefPtr_Release	game	ThreadProc_CallMethod
+0x00408CB0	123	Thread_StartMethod	game	CTcpNetDriver::ConnectAsync_dead
+0x0040D1E0	356	CCamera::BuildViewMatrix_40D1E0	game	
+0x0040D350	33	CCamera::SetNearFarFov	game	
+0x0040D470	562	CCamera::TurnTowardsCarrier	game	
+0x0040DB50	2162	CCamera::SampleSmoothHeight	game	
+0x0040E3D0	100	CubicBSpline_SetCoeffs	game	CCamera::SampleSmoothHeight
+0x0040E440	26	Poly3_Eval	game	CCamera::SampleSmoothHeight
+0x0040E460	86	CubicBSpline_Eval3	game	CCamera::SampleSmoothHeight
+0x0040E7F0	8	ReturnTrue_40E7F0	game	
+0x0040E800	1	dead_40E800	game	
+0x0040E910	581	CCamera::StartRecording	game	Game_StartCamRecording
+0x0040ECB0	28	CCamera::StopRecording	game	Game_StopCamRecording
+0x0040F200	3	dead_40F200	game	
+0x0040F210	9	CCamera::ClearFlag80_40F210	game	
+0x0040F220	3	dead_40F220	game	
+0x0040F640	366	CCamera::MoveTarget3	game	
+0x0040F7B0	254	CCamera::MoveTarget	game	
+0x00410970	107	CCamera::ResetView_410970	game	
+0x00410A30	123	CCamera::GetYaw_410A30	game	
+0x00410E70	128	CCamera::PushKey_410E70	game	
+0x00410EF0	356	CCamera::PopKey_410EF0	game	
+0x004114F0	52	CCamera::GetViewState_4114F0	game	
+0x00411D60	129	Deque24_PushBackAux	game	CCamera::PushKey_410E70
+0x00411E60	50	NodeAlloc_Free24b	game	CCamera::PopKey_410EF0
+0x00411F70	424	Deque24_ReserveMapAtBack	game	Deque24_PushBackAux
+0x00412370	521	ServerInfo::ctor	game	
+0x004183F0	57	LobbyServer::FindPeerRecordByPlayer_4183F0	game	
+0x00418430	252	LobbyServer::AddMapListEntry	game	
+0x004199A0	91	LobbyServer::HasMapState_4199A0	game	
+0x00419D40	75	LobbyServer::ClearFileTransfers_419D40	game	
+0x00419FE0	57	LobbyServer::FindHostPeer_419FE0	game	
+0x0041A230	60	LobbyServer::FindPeerOfPlayer_41A230	game	
+0x0041A2B0	39	LobbyServer::FirstFreeSlotIndex_41A2B0	game	
+0x0041AD40	63	LobbyServer::FindExchangeRecord_41AD40	game	
+0x0041E1A0	50	LobbyClient::FindPartyListEntry_41E1A0	game	
+0x0041E1E0	61	LobbyClient::PrunePartyList_41E1E0	game	
+0x0042C400	54	ChunkFile::ReadWord_42C400	game	
+0x0042C440	115	ChunkFile::WriteWordField_42C440	game	
+0x0042C8F0	294	ChunkFile::WriteStringField2	game	
+0x0042CE10	176	ChunkFile::WriteFloat4Field_42CE10	game	
+0x0042CEC0	219	ChunkFile::ReadVec4	game	
+0x0042D1C0	146	ChunkFile::ctor	game	
+0x0042DA80	229	ClipPolygon	game	
+0x0042E700	3436	OBB_Intersects	game	
+0x0042F470	78	Sphere_Intersects_42F470	game	
+0x0042F4C0	976	OBB_IntersectsSegment	game	
+0x0042F890	397	Mat3_Solve	game	OBB_Intersects
+0x0042FA20	189	Triangle_MedianTerm_42FA20	game	
+0x00430250	194	LzCompressor::EmitLiteral_430250	game	
+0x00430320	214	LzCompressor::FlushPending_430320	game	
+0x00430400	70	LzCompressor::PushByte_430400	game	
+0x00431090	91	KeyExchange::MakeKeyPair_431090	game	
+0x004310F0	21	KeyExchange::GetPublicKey_4310F0	game	
+0x00431110	265	KeyExchange::DeriveSessionKeys_431110	game	
+0x00431220	213	KeyStream_Xor_431220	game	
+0x00431300	111	KeyHash_Derive	game	
+0x00431370	562	BigNum_ModExp	game	KeyExchange::MakeKeyPair_431090
+0x004315B0	1068	BigNum_DivMod	game	BigNum_ModExp
+0x004319E0	4787	Ripemd128_Compress	game	KeyExchange::DeriveSessionKeys_431110
+0x00432D20	117	NetPeer_DistributeIds	game	
+0x00433B10	28	NetPeer::IsSilenceTooLong_433B10	game	NetClient::IsServerSilent_442A20
+0x00433B30	66	NetPeer::SetRate_433B30	game	
+0x00433B80	77	NetPeer::AddRttSample_433B80	game	
+0x00434520	232	NetPeer::DropEntry_434520	game	
+0x00434610	188	NetPeer::ForgetObject_434610	game	
+0x00434BD0	72	NetPeer::OnStreamChunk_434BD0	game	
+0x00435030	126	NetBits_PutBitByteWord_435030	game	
+0x004350B0	90	NetBits_GetBitByteWord_4350B0	game	
+0x00435110	37	NetBits_PutByteWord_435110	game	
+0x00435140	41	NetBits_GetByteWord_435140	game	
+0x00435170	127	NetPeer::AssignId_435170	game	
+0x004351F0	243	NetPeer::ReleaseId_4351F0	game	
+0x00435370	161	NetPeer::ForgetReceivedObject_435370	game	
+0x00435420	396	NetPeer::CreateReceivedObject_435420	game	
+0x004376E0	65	NetConnection::FireCreated_4376E0	game	
+0x00437730	68	NetConnection::FireUpdated_437730	game	
+0x00437780	68	NetConnection::FireRemoved_437780	game	
+0x00437870	55	NetConnection::SetTimeoutParam_437870	game	
+0x004378B0	32	NetConnection::GetTimeoutParam_4378B0	game	
+0x0043E0E0	22	InitFields2_43E0E0	game	NetPeer::ReleaseId_4351F0
+0x0043E100	22	InitFields2_43E100	game	NetPeer::DropEntry_434520
+0x0043E120	22	InitFields2_43E120	game	NetPeer::ForgetReceivedObject_435370
+0x0043E5B0	52	IntTree_UpperBound	game	NetPeer::ReleaseId_4351F0
+0x0043E9F0	52	UintTree_UpperBound	game	NetPeer::ForgetObject_434610
+0x0043EE70	52	UintTree_UpperBound2	game	NetPeer::DropEntry_434520
+0x00440A70	24	Socket_CloseIfOpen	game	
+0x00440DA0	53	TcpStream::Close	game	
+0x00441440	148	NetServerRecord::Serialize	game	
+0x00442140	58	NetClient::FindServerInfo_442140	game	
+0x00442A20	29	NetClient::IsServerSilent_442A20	game	
+0x00442E20	213	NetClient::SendAcceptPacket_unused	game	
+0x00442F00	269	NetClient::SendRejectPacket_unused	game	
+0x00443010	55	NetServer::FindPendingAccept_443010	game	
+0x00445E40	3	dead_445E40	game	
+0x00445E50	311	CString_ReplaceAll	game	
+0x00445F90	42	StringRangeRef_ctor	game	CString_ReplaceAll
+0x00445FD0	119	CString_FromFloat	game	
+0x00446050	114	CString_FromInt	game	
+0x004460D0	159	CString_FindBetween_4460D0	game	
+0x00446170	64	CString_ReadFromStream_446170	game	
+0x004461B0	45	CString_WriteCharsToStream	game	
+0x00446260	94	StringWords_Write_446260	game	
+0x004462C0	98	StringWords_Read_4462C0	game	
+0x00446330	321	WordsBlocks_Assign_446330	game	
+0x00446480	150	WordsBlocks_Write_446480	game	
+0x00446520	420	WordsBlocks_Read_446520	game	
+0x00448000	931	Scene3ds_BuildNodeKeys_448000	game	
+0x004483B0	880	Nodes3ds_AccumulateTransforms	game	Scene3ds_BuildNodeKeys_448000
+0x00448720	673	AnimNodes_ComposeWorldTransforms	game	
+0x0044A260	1	dead_44A260	game	
+0x0044A270	1	dead_44A270	game	
+0x0044A280	1	dead_44A280	game	
+0x0044A290	3	dead_44A290	game	
+0x0044A7B0	2214	AnimNode_WriteAniAst	game	AnimNode_WriteAniAstFiles
+0x0044B060	779	AnimNode_WriteAniAstFiles	game	
+0x0044B370	1008	AnimNodeOld_Read_44B370	game	
+0x0044B760	96	AnimNodeOld_WriteHierarchy	game	
+0x0044B7C0	62	AnimNodeOld_WriteNames_44B7C0	game	
+0x0044B800	17	AnimNodeOld_WriteVec_44B800	game	
+0x0044B820	345	AnimNode_WriteBon	game	
+0x0044CC30	364	Vec3Array_FindOrAdd_44CC30	game	
+0x0044CDA0	347	UVs_FindOrAdd	game	
+0x0044CFA0	70	Triplets6_IndexOf	game	
+0x00455B40	3	ReturnFalse_455B40	game	
+0x00455CA0	41	CompareField104Desc_455CA0	game	
+0x00455E10	7	SetGlobalByte_g784752	game	
+0x00455F40	59	App_IsQueryCancelAutoPlay_455F40	game	
+0x00455F80	108	App_RegisterWindowClass_455F80	game	
+0x00455FF0	110	App_CreateMainWindow_455FF0	game	
+0x00456060	110	App_ActivateRunningInstance_456060	game	
+0x004563B0	134	App_ApplyActivation_4563B0	game	
+0x00459100	4734	AppSettings::ReadFromIni	game	
+0x0045A380	3722	AppSettings::WriteToIni	game	
+0x0045D3D0	381	MobLookAtList_Read_45D3D0	game	
+0x0045D550	92	MobLookAtList_Write_45D550	game	
+0x0045E8B0	83	MapInfo::FindZoneByName2	game	
+0x0045E960	147	MapAllodRecords_FindForZone	game	
+0x00462250	150	CInventory::ctor	game	
+0x004623E0	6	CInventory::ClassName	game	CInventory::ctor
+0x004623F0	6	CInventory::GetTypeId	game	CInventory::ctor
+0x00462400	30	CInventory::~CInventory	game	CInventory::ctor
+0x00462420	241	CInventory::dtorBody	game	CInventory::~CInventory
+0x00462530	12	CInventory::Init	game	CInventory::ctor
+0x00462540	186	CInventory::Done	game	CInventory::ctor
+0x00462600	1	dead_462600	game	
+0x00462680	83	HashMap_Begin	game	CInventory::Done
+0x004626E0	560	HashSetBuckets_Reserve	game	CInventory::ctor
+0x00462920	24	InitFields4_462920	game	CInventory::ctor
+0x00462960	334	DwordVector_InsertRealloc7	game	HashSetBuckets_Reserve
+0x00462AF0	201	DwordBuffer_AllocCopy14	game	HashSetBuckets_Reserve
+0x00462FF0	51	PairArray2_Append_462FF0	game	
+0x00465EE0	385	LightningNoise_AddBand	game	LightningNoise_BuildTable
+0x00466070	20	LightningNoise_ReadTable_466070	game	
+0x00466090	20	LightningNoise_WriteTable_466090	game	
+0x004660B0	220	LightningNoise_BuildTable	game	
+0x00466270	74	LightningSegment::GetPointAt	game	
+0x00466AF0	483	LightningSegment_InitRandom_466AF0	game	
+0x00466E60	63	CLightEffect_ResetRefs	game	
+0x00466F80	69	CLightning::WidthByType_466F80	game	
+0x00467A20	166	Lightning_DrawFlashSprite_467A20	game	
+0x00469090	831	MapObjectKind_FromName_469090	game	
+0x004693D0	48	MapObjectKind_ToName_4693D0	game	
+0x004694F0	307	DescRecordA::ctor	game	
+0x00469630	154	DescRecordA_dtor	game	
+0x004696D0	454	DescRecordA::operator_assign	game	
+0x004698F0	287	DescRecordB::ctor	game	
+0x00469A10	154	DescRecordB_dtor	game	
+0x00469AB0	281	DescRecordB::Assign_469AB0	game	
+0x00469BD0	197	DescRecordB::Init	game	
+0x00469EB0	106	CDescBase::Assign_469EB0	game	
+0x00469F70	1303	CDescBase::GetFootprint_469F70	game	
+0x0046A490	31	Vec3_ScaleInPlace	game	CDescBase::GetFootprint_469F70
+0x0046A710	519	CObjectDesc::CopyFrom	game	CTorchDesc::CopyFrom_46B2C0
+0x0046B2C0	74	CTorchDesc::CopyFrom_46B2C0	game	
+0x0046BAF0	591	CMagicTrapDesc::CopyFrom_46BAF0	game	
+0x0046BFE0	38	CLeverDesc::CopyFrom_46BFE0	game	
+0x0046C380	309	CUnitDesc::CopyFrom_46C380	game	
+0x0046C590	116	MobLookAtRecord_Write	game	
+0x0046C6A0	313	MobLogicPoint_Write	game	
+0x0046D2B0	116	CEffectDesc::CopyFrom_46D2B0	game	
+0x0046D330	30	CEffectDesc::ctor	game	
+0x0046D480	74	Desc_ReturnZeroTwoStrings_46D480	game	
+0x0046D600	128	CParticleDesc::CopyFrom_46D600	game	
+0x0046DA80	150	CLightDesc::CopyFrom_46DA80	game	
+0x0046DFF0	154	CSoundDesc::CopyFrom_46DFF0	game	
+0x0046E4C0	1	dead_46E4C0	game	
+0x0046E4D0	1	dead_46E4D0	game	
+0x0046E4E0	1	dead_46E4E0	game	
+0x0046E4F0	3	dead_46E4F0	game	
+0x0046E500	55	Copy7Dwords_46E500	game	
+0x0046E540	158	Diplomacy_Assign_46E540	game	
+0x0046F1F0	10397	Scene3ds_BuildFigures	game	
+0x00476F80	42	Records1C0_DestructN	game	Scene3ds_BuildFigures
+0x00476FB0	325	CFigure_ConstructN	game	Scene3ds_BuildFigures
+0x004775F0	275	CSpell_FormatNameWithPerks	game	MobUnitStats_CaptureFrom_477710
+0x00477710	994	MobUnitStats_CaptureFrom_477710	game	
+0x004781F0	44	FileMsgStream::SetRef2C_4781F0	game	
+0x00478960	226	DualFileMsgStream::Open	game	CWorldClient::PlayRecordedStream2
+0x00478A50	192	DualFileMsgStream::Clone	game	DualFileMsgStream::Open
+0x00478B10	265	DualFileMsgStream::Reset	game	DualFileMsgStream::Open
+0x00478C20	3	DualFileMsgStream::IsAlive_False	game	DualFileMsgStream::Open
+0x00478C30	31	DualFileMsgStream::CanRead	game	DualFileMsgStream::Open
+0x00478C50	31	DualFileMsgStream::HasPacketHeader	game	DualFileMsgStream::Open
+0x00478C70	23	DualFileMsgStream::PopPacket	game	DualFileMsgStream::Open
+0x00478C90	9	DualFileMsgStream::CloseInner	game	DualFileMsgStream::Open
+0x00478CA0	30	DualFileMsgStream::DeletingDtor	game	DualFileMsgStream::Open
+0x00478CC0	141	DualFileMsgStream::dtor_base	game	DualFileMsgStream::DeletingDtor
+0x00479980	168	PeerMsgStream::Create	game	
+0x00479E00	34	CTcpNetDriver::FindPeerBy50_479E00	game	
+0x0047A6F0	30	HuffmanCoder::ctor_47A6F0	game	
+0x0047A710	118	HuffmanCoder::dtor	game	
+0x0047A790	26	HuffmanCoder::ResetCounts_47A790	game	
+0x0047A7B0	80	HuffmanCoder::CountBytes_47A7B0	game	
+0x0047A800	114	HuffmanCoder::RebuildCodes	game	
+0x0047A880	35	HuffmanNode_CompareWeight_47A880	game	HuffmanCoder::BuildTree
+0x0047A8B0	202	HuffmanCoder::BuildTree	game	HuffmanCoder::RebuildCodes
+0x0047A980	138	HuffmanTree_Insert	game	HuffmanCoder::BuildTree
+0x0047AA10	109	HuffmanCoder::BuildCodes	game	
+0x0047AA80	107	HuffmanCoder::AssignCodes	game	HuffmanCoder::RebuildCodes
+0x0047AAF0	60	HuffmanCoder::FreeTree	game	
+0x0047AB30	50	HuffmanNode_FreeSubtree	game	HuffmanCoder::dtor
+0x0047AB70	16	BitsToBytes_47AB70	game	
+0x0047AB80	143	HuffmanCoder::Encode_47AB80	game	
+0x0047AC10	144	HuffmanCoder::Decode_47AC10	game	
+0x0047ACA0	80	HuffmanNode_Alloc	game	HuffmanCoder::BuildTree
+0x0047ACF0	14	HuffmanNode_Free_47ACF0	game	
+0x0047AD00	7	HuffmanPool_AddRef_47AD00	game	
+0x0047AD10	49	HuffmanPool_Release_47AD10	game	
+0x0047BC10	620	ReliableStream_OnDatagram_47BC10	game	
+0x0047BE80	390	ReliableStream_Send_47BE80	game	
+0x0047C010	93	TcpDriver_TickPeerTimeouts_dead	game	
+0x0047C070	114	TcpDriver_ResendAll_47C070	game	
+0x0047C0F0	226	TcpDriver_ReapStreams_47C0F0	game	
+0x0047C1E0	62	ObjRef_ReleaseExt3	game	TcpDriver_ReapStreams_47C0F0
+0x0047C220	45	CList_RemoveAll_47C220	game	ReliableStream_OnDatagram_47BC10
+0x0047C250	45	CList_RemoveAll_47C250	game	ReliableStream_OnDatagram_47BC10
+0x0047C280	121	CList2010_NewNode	game	ReliableStream_OnDatagram_47BC10
+0x0047C360	18	TcpSocketRef::ctor_47C360	game	
+0x0047C380	30	TcpSocketRef::DeletingDtor	game	TcpSocketRef::ctor_47C360
+0x0047C3A0	57	TcpSocketRef::dtor	game	TcpSocketRef::DeletingDtor
+0x0047C3E0	63	TcpSocket_CloseLinger_47C3E0	game	TcpSocketRef::dtor
+0x0047C420	131	TcpMsgStream::Send	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047C4B0	99	TcpMsgStream::PollRecv_47C4B0	game	
+0x0047C520	34	TcpMsgStream::ReleaseSocket	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047C550	255	TcpListener_Open_47C550	game	
+0x0047C650	38	TcpMsgStream_ReleaseSocket	game	
+0x0047C680	607	TcpConnectThread_dead	game	CTcpNetDriver::ConnectAsync_dead
+0x0047C8E0	210	CTcpNetDriver::ConnectAsync_dead	game	
+0x0047C9E0	30	TcpAsyncTask::DeletingDtor	game	CTcpNetDriver::ConnectAsync_dead
+0x0047CA00	100	TcpAsyncTask::dtor	game	TcpAsyncTask::DeletingDtor
+0x0047CAA0	335	CTcpNetDriver::TakeConnectResult_dead	game	
+0x0047CBF0	64	MsgStreamBase::ctor_body	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CC30	45	AtomicRef_Release	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CC60	218	TcpMsgStream::Clone	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CD40	242	TcpMsgStream::dtor	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CE40	31	TcpMsgStream::IsAlive	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CE60	45	TcpMsgStream::IsOpen	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CE90	30	TcpMsgStream::DeletingDtor	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047CEB0	167	TcpMsgStream::dtor_base	game	TcpMsgStream::DeletingDtor
+0x0047CF60	57	AtomicRef_ReleaseAt8	game	
+0x0047CFA0	453	CTcpNetDriver::AcceptNewClient_dead	game	CTcpNetDriver::PollSockets_47D190
+0x0047D190	445	CTcpNetDriver::PollSockets_47D190	game	
+0x0047D350	34	CTcpNetDriver::ReleaseListener_47D350	game	
+0x0047D380	342	CTcpNetDriver::TakeStreams_47D380	game	
+0x0047D4E0	9	ZeroFirstDword_47D4E0	game	CTcpNetDriver::AcceptNewClient_dead
+0x0047D4F0	11	CopyField_0_47D4F0	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047D500	52	ObjRefList10_EraseNode2	game	CTcpNetDriver::PollSockets_47D190
+0x0047D540	11	CopyField_0_47D540	game	CTcpNetDriver::AcceptNewClient_dead
+0x0047D560	62	ObjRef_ReleaseExt5	game	ObjRefList10_EraseNode2
+0x0047D5A0	41	ObjRefList10_InsertBefore2	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047D5D0	41	RefList10_InsertBefore2	game	CTcpNetDriver::AcceptNewClient_dead
+0x0047D600	267	ObjRefNode_Create2	game	ObjRefList10_InsertBefore2
+0x0047D710	129	RefNode_Create2	game	RefList10_InsertBefore2
+0x0047D7A0	15	StoreFirstDword_47D7A0	game	CTcpNetDriver::TakeConnectResult_dead
+0x0047DB70	91	DeltaWriter_Begin2	game	
+0x0047DBD0	73	DeltaReader_Begin2	game	
+0x0047FDC0	208	DeltaCodecSet::WriteMasked_47FDC0	game	
+0x00480040	16	Exit_480040	game	
+0x00480050	12	SetFatalCallback_480050	game	Exit_480040
+0x00480060	12	SetGlobal_g7A9BA4_480060	game	
+0x00480070	1	dead_480070	game	
+0x00480170	96	DDrawFatalError_480170	game	
+0x004801D0	118	GameException::ctorFormat_4801D0	game	
+0x004803E0	1939	AnimKeyToString	game	
+0x00485460	27	CParticle::SetFlag60_485460	game	
+0x00496C50	597	CParticle::SpawnParticle	game	
+0x00498B20	141	CParticleManager::EnableWeather	game	
+0x00498BB0	141	CParticleManager::DisableWeather	game	
+0x0049A570	148	FlameNoise::BuildGreyPalette_49A570	game	
+0x0049A610	385	OctaveNoise_Generate_49A610	game	
+0x0049A7A0	838	OctaveNoise_FillBand2_49A7A0	game	
+0x0049AAF0	395	FlameNoise::BuildPalette	game	
+0x0049ACC0	505	Plane_FromTriangleIndicesSoA_49ACC0	game	
+0x0049B070	49	Vec3x3_Write_49B070	game	
+0x0049B0B0	49	Vec3x3_Read_49B0B0	game	
+0x0049B2D0	67	Vec3SoA_Set_49B2D0	game	
+0x0049B320	314	CRenderDevice::DrawLine2D_49B320	game	
+0x0049B8B0	78	Vec3SoA_Get_49B8B0	game	
+0x0049B900	525	Vec3SoA_AppendCircle_49B900	game	
+0x0049E870	221	Quat_PreMulConjugate	game	AnimNode_WriteAniAst
+0x0049EA30	158	Quat_Exp_49EA30	game	
+0x0049EAD0	165	Quat_Log	game	
+0x0049EB80	306	Quat_FromMatrix_49EB80	game	
+0x0049F890	1396	Node3ds_StepFrame	game	AnimNodes_ComposeWorldTransforms
+0x0049FE10	21	Stream3ds_ReadU8_49FE10	game	
+0x0049FE30	22	Stream3ds_ReadU16_49FE30	game	
+0x0049FE50	21	Stream3ds_ReadU32_49FE50	game	
+0x0049FE70	21	Stream3ds_ReadFloat_49FE70	game	
+0x0049FE90	79	Stream3ds_ReadVec3_49FE90	game	
+0x0049FEE0	75	Stream_ReadStringToCString	game	Chunk3ds_ReadNamedObject
+0x0049FF30	56	Chunk3ds_ReadHeader	game	Chunk3ds_ReadMaterial
+0x0049FF70	813	Chunk3ds_ReadFile_49FF70	game	
+0x004A02A0	164	Chunk3ds_ReadEditor_4A02A0	game	
+0x004A0350	468	Chunk3ds_ReadNamedObject	game	Chunk3ds_ReadFile_49FF70
+0x004A0530	406	Chunk3ds_ReadTriMesh	game	Chunk3ds_ReadNamedObject
+0x004A0710	385	Chunk3ds_ReadFaceMaterials	game	Chunk3ds_ReadTriMesh
+0x004A08A0	314	Chunk3ds_ReadColor_4A08A0	game	
+0x004A09E0	180	Chunk3ds_ReadPercentage	game	Chunk3ds_ReadMaterial
+0x004A0AA0	244	Chunk3ds_ReadMapName	game	Chunk3ds_ReadMaterial
+0x004A0BA0	1589	Chunk3ds_ReadMaterial	game	Chunk3ds_ReadFile_49FF70
+0x004A1220	996	Chunk3ds_ReadKeyframer	game	Chunk3ds_ReadFile_49FF70
+0x004A1670	288	Chunk3ds_ReadKeyframeNode_4A1670	game	
+0x004A17D0	144	Chunk3ds_ReadNodeHdr	game	Chunk3ds_ReadKeyframer
+0x004A1860	106	Stream_ReadThreeDwords_4A1860	game	Chunk3ds_ReadKeyframer
+0x004A18D0	644	Chunk3ds_ReadPosTrack	game	Chunk3ds_ReadKeyframer
+0x004A1B60	672	Chunk3ds_ReadRotTrack	game	Chunk3ds_ReadKeyframer
+0x004A1E00	94	Chunk3ds_SkipToEnd	game	
+0x004A1E60	23	Vec3Array_73C120::ctor	game	Chunk3ds_ReadKeyframer
+0x004A1E80	558	Material3dsCArray_Add	game	Chunk3ds_ReadMaterial
+0x004A20B0	23	Array_73C1AC::ctor	game	Chunk3ds_ReadKeyframer
+0x004A20D0	23	Array_73C1B8::ctor	game	Chunk3ds_ReadKeyframer
+0x004A20F0	23	Vectors14Array::ctor	game	Chunk3ds_ReadKeyframer
+0x004A2110	23	Array_73C12C::ctor	game	Chunk3ds_ReadKeyframer
+0x004A2130	671	Node3dsCArray_SetAt	game	Chunk3ds_ReadKeyframer
+0x004A23D0	345	Records24CArray_Assign	game	Node3dsCArray_SetAt
+0x004A2530	345	Records28CArray_Assign	game	Node3dsCArray_SetAt
+0x004A2690	334	IntCArray_Assign	game	Node3dsCArray_SetAt
+0x004A27E0	431	CFigureCArray_SetSize	game	Chunk3ds_ReadNamedObject
+0x004A29B0	571	Deque16_Assign	game	Material3dsCArray_Add
+0x004A2C20	33	Deque16_GetBegin	game	Deque16_Assign
+0x004A2C50	36	Deque16_GetEnd	game	Deque16_Assign
+0x004A2C80	825	Deque16_EraseRange	game	Deque16_Assign
+0x004A2FF0	59	Vec4Buffer_Free2	game	Deque16_EraseRange
+0x004A3030	48	Vec4Buffer_Free3	game	Deque16_EraseRange
+0x004A30C0	51	Deque16Iter_Distance	game	Deque16_EraseRange
+0x004A3100	109	Deque16Iter_Advance	game	Deque16_EraseRange
+0x004A3170	102	Deque16_CopyWrapper	game	Deque16_Assign
+0x004A31E0	98	Deque16_InsertRangeWrapper2	game	Deque16_Assign
+0x004A3250	68	Deque16_CopyBackwardWrapper	game	Deque16_EraseRange
+0x004A32A0	68	Deque16_CopyWrapper2	game	Deque16_EraseRange
+0x004A32F0	227	Deque16_Copy	game	Deque16_CopyWrapper
+0x004A33E0	98	Deque16_InsertRangeWrapper	game	Deque16_InsertRangeWrapper2
+0x004A3450	220	Deque16_CopyBackward	game	Deque16_CopyBackwardWrapper
+0x004A3530	227	Deque16_Copy2	game	Deque16_CopyWrapper2
+0x004A3620	711	Deque16_InsertRange	game	Deque16_InsertRangeWrapper
+0x004A38F0	194	Deque16_ReserveFront	game	Deque16_InsertRange
+0x004A3B70	188	Deque16_ReserveBack	game	Deque16_InsertRange
+0x004A3C30	97	Deque16_UninitCopyWrapper3	game	Deque16_InsertRange
+0x004A3CA0	1760	Deque16_InsertMiddle	game	Deque16_InsertRange
+0x004A43C0	100	Deque16_UninitCopyWrapper	game	Deque16_UninitCopyWrapper3
+0x004A4430	63	Deque16_UninitCopyWrapper4	game	Deque16_InsertMiddle
+0x004A4470	230	Deque16_UninitCopyWrapper5	game	Deque16_InsertMiddle
+0x004A45A0	230	Deque16_UninitCopyWrapper6	game	Deque16_InsertMiddle
+0x004A46D0	176	Deque16_UninitCopy	game	Deque16_UninitCopyWrapper
+0x004A4780	66	Deque16_UninitCopyWrapper2	game	Deque16_UninitCopyWrapper4
+0x004A47D0	176	Deque16_UninitCopy2	game	Deque16_UninitCopyWrapper2
+0x004A4A00	131	Stream_WriteBlockFrom_4A4A00	game	
+0x004A4AF0	588	Stream_ReplaceTaggedBlock	game	
+0x004A5D90	126	RcPtrVectorNamed_Clear_4A5D90	game	
+0x004A7480	100	RcPtrVector_Clear_4A7480	game	
+0x004A7530	243	RcPtrVector_Serialize_4A7530	game	
+0x004A7EC0	253	Archive_SerializeNamedPtrVector_4A7EC0	game	
+0x004A7FC0	333	PartyRecord_Reset_4A7FC0	game	
+0x004A8110	484	PartyRecord_Serialize_4A8110	game	
+0x004A9B20	348	Records20Vector_Erase	game	PartyRecord_Serialize_4A8110
+0x004ABFD0	65	Records78_Free	game	PartyRecord_Reset_4A7FC0
+0x004ACCC0	245	Archive_SerializeRcPtrVector	game	PartyRecord_Serialize_4A8110
+0x004AD620	30	PartyHolder_DeletingDtor	game	PartyRecord_Reset_4A7FC0
+0x004AE2A0	48	RcPtrShort_Set	game	PartyRecord_Reset_4A7FC0
+0x004AE360	55	PtrVector_EraseRange	game	Archive_SerializeNamedPtrVector_4A7EC0
+0x004AF4B0	284	PtrVector_InsertN5	game	Archive_SerializeNamedPtrVector_4A7EC0
+0x004AF980	309	Archive_SerializeRecord20	game	PartyRecord_Serialize_4A8110
+0x004B0F60	31	CopyDwords2	game	Records20Vector_Erase
+0x004B1340	38	CopyDwordsN	game	Archive_SerializeNamedPtrVector_4A7EC0
+0x004B1710	1	Nop_4B1710	game	Archive_SerializeRecord20
+0x004B19F0	143	GSLightRecord_Read_4B19F0	game	
+0x004B1D60	78	GSLightningRecord_Read_4B1D60	game	
+0x004B1E10	17	GSAreaZone_Read_4B1E10	game	
+0x004B1E30	17	GSAreaZone_Write_4B1E30	game	
+0x004B1E50	117	GSAreaZone_Contains_4B1E50	game	
+0x004B2200	133	GSArea_Contains_4B2200	game	
+0x004B2290	404	GSArea_Read_4B2290	game	
+0x004B2430	105	GSArea_Write_4B2430	game	
+0x004B24A0	9	ObjRef_Init_4B24A0	game	
+0x004B2DD0	140	ObjRefCArray_RemoveAt_4B2DD0	game	
+0x004B3570	99	ObjRefCArray_Write	game	SSCVars::Write_4B3D70
+0x004B3A70	89	SSCVars::AssignValues2	game	
+0x004B3D70	486	SSCVars::Write_4B3D70	game	
+0x004B4140	99	SSCCmd::Prepare_4B4140	game	
+0x004B41B0	46	SSCCmd::FindArgOfType1_4B41B0	game	
+0x004B5650	112	SSCCmd::EvalString_4B5650	game	
+0x004B6550	127	SSCRunContext_Init_4B6550	game	
+0x004B65D0	78	SSCRunContext_RunNested_4B65D0	game	
+0x004B6620	307	SSCRunContext_PurgeDeadObjects_4B6620	game	
+0x004BB070	685	SSCScript::Read	game	
+0x004BB660	62	SSCIfThenPair_Write_4BB660	game	
+0x004BBAF0	307	SSCScriptDecl::PurgeDeadObjects_4BBAF0	game	
+0x004BBC30	318	SSCScriptDecl::TickPairs_4BBC30	game	
+0x004BBD70	617	SSCScriptDecl::Read_4BBD70	game	
+0x004BC210	277	GSWorld::StartScriptInstance_4BC210	game	
+0x004BC330	235	GSWorld::IsScriptActive	game	
+0x004BD150	270	GSWorld::DeleteLightning_4BD150	game	
+0x004BD5B0	233	GSWorld::DeleteSoundSource	game	
+0x004BDC90	296	GSWorld::DeleteParticleSource	game	
+0x004BDDC0	43	GSWorld::AttachParticleSource_4BDDC0	game	
+0x004BDDF0	74	GSWorld::SetParticleSourceSize	game	
+0x004BF9F0	40	GSWorld::IndexOfActiveInstance_4BF9F0	game	
+0x004BFA20	39	GSWorld::GetActiveInstanceAt_4BFA20	game	
+0x004BFAA0	105	GSWorld::FindDeclByName_4BFAA0	game	
+0x004BFB10	321	GSWorld::GetOrAddGeneratedProgram_4BFB10	game	
+0x004BFC60	95	GSWorld::FindDeclByName	game	Decompiler_WriteCommand
+0x004BFCC0	860	Compiler_CompileGlobalVars	game	
+0x004C01A0	891	Compiler_DeclareScript	game	
+0x004C0520	460	Compiler_AddIfThenPair	game	
+0x004C06F0	754	Compiler_CompileConditions	game	
+0x004C09F0	776	Compiler_CompileCommands	game	
+0x004CB2D0	27	SSCProgram_Assign	game	GSWorld::GetOrAddGeneratedProgram_4BFB10
+0x004CEED0	38	DefinePair_DestructN	game	Compiler_CompileConditions
+0x004CF0D0	30	CString_DeletingDtor_B	game	Compiler_CompileConditions
+0x004D36C0	45	GSWorld::CompileTextUncounted_4D36C0	game	
+0x004D38B0	56	Compiler_ModuleNameCheck_NoOp	game	
+0x004D38F0	209	Compiler_ParseModulePrefix	game	Compiler_ModuleNameCheck_NoOp
+0x004D39D0	1986	Decompiler_WriteVars	game	GSWorld::Decompile
+0x004D41C0	3156	Decompiler_WriteCommand	game	Decompiler_WriteProgram
+0x004D4E80	569	SSCCmd::CopyCtor	game	Decompiler_WriteCommand
+0x004D50C0	581	Decompiler_WriteProgram	game	GSWorld::Decompile
+0x004D5310	166	Compiler_MakeIndent	game	Decompiler_WriteProgram
+0x004D53C0	1015	GSWorld::Decompile	game	
+0x004D57C0	182	GSWorld::ClearGeneratedPrograms_4D57C0	game	
+0x004D5EC0	16	SSCCmdBindings_ElementAddr	game	Decompiler_WriteCommand
+0x004D60E0	19	SSCCmdCArray_ElementAddr	game	Decompiler_WriteProgram
+0x004D65B0	40	SSCCmdBinding_GetAt	game	SSCCmd::CopyCtor
+0x004D6D60	298	ClipBuf::AddTriangleClipFar	game	ClipBuf::AddTriangleClipUnitSquare_4D7860
+0x004D7860	856	ClipBuf::AddTriangleClipUnitSquare_4D7860	game	
+0x004D7EA0	91	ShadowProjector::MakeClipVertex_4D7EA0	game	
+0x004D7F00	80	ShadowProjector::MakeClipVertex_4D7F00	game	
+0x004D8BD0	166	Scrambler_EncodeBytes_4D8BD0	game	
+0x004D8C80	155	Scrambler_DecodeBytes_4D8C80	game	
+0x004D8D20	231	CString_Scramble	game	ChunkFile::WriteStringField2
+0x004D9050	28	Bytes_CopyForward2	game	CString_Scramble
+0x004D9F30	268	CubicBSpline_SetCoeffs_4D9F30	game	
+0x004DA040	182	CubicBSpline2_SetCoeffs_4DA040	game	
+0x004DA4D0	71	GameBufferView_Reserve	game	
+0x004DA520	81	GameBufferView_ReserveWrite	game	
+0x004DA930	54	GameBuffer::Realloc_4DA930	game	
+0x004DA970	99	GameBuffer::CopyFrom_4DA970	game	
+0x004DAB40	125	GameBuffer::Reserve_4DAB40	game	
+0x004DABC0	188	GameBuffer::InitWithSize	game	
+0x004DACE0	149	BufferedFile_MoveWindow	game	
+0x004DAD80	162	BufferedFile_SyncWindow_4DAD80	game	
+0x004DB980	57	StlString_WriteToFile_4DB980	game	
+0x004DBAC0	127	StringVector_WriteToFile_4DBAC0	game	
+0x004DBB40	281	StringVector_ReadFromCursor_4DBB40	game	
+0x004DBC60	50	CString_WriteToStream	game	AnimNodeOld_WriteHierarchy
+0x004DBD20	104	CStringArray_WriteToStream_4DBD20	game	
+0x004DBD90	174	CStringArray_ReadFromCursor_4DBD90	game	
+0x004DC060	402	String_SplitOutsideBrackets	game	
+0x004DC4F0	381	BracketMap_Init_4DC4F0	game	
+0x004DC670	445	String_SplitBracketAware	game	
+0x004DCE20	99	CharSet_Insert	game	BracketMap_Init_4DC4F0
+0x004DD320	133	CharSetNode_Create	game	BracketMap_Init_4DC4F0
+0x004DD3B0	56	FindFirstOfChar	game	String_SplitBracketAware
+0x004DD650	363	CharSetBuckets_Rehash	game	BracketMap_Init_4DC4F0
+0x004DD880	22	GetFieldOut_8_4DD880	game	CharSetBuckets_Rehash
+0x004DD8A0	515	CharSetBuckets_ctorN	game	CharSetBuckets_Rehash
+0x004DEC00	54	TextArchiveList::FreeBuffer_4DEC00	game	
+0x004DECE0	60	TextArchiveList::HasFile	game	
+0x004DEDE0	102	CTextManager::CloseAllArchives	game	
+0x004DEE50	5	ReturnZero_Arg1_4DEE50	game	
+0x004DEE60	289	CTextManager::LoadTextAnsi_4DEE60	game	
+0x004DEF90	14	CTextManager::FreeText_4DEF90	game	
+0x004E1A50	89	CVisibilityFog::ClearCells_4E1A50	game	
+0x004E3930	75	RandomNoiseTable_Eval_4E3930	game	
+0x004E3F80	56	CVertexScratch::AddVertex_4E3F80	game	
+0x004E4050	94	CWeather::ApplyTargetMode	game	
+0x004E5B00	226	ZoneExit::GetCorners_4E5B00	game	
+0x004E72A0	1005	CRenderDevice::CreateVertexBuffer	game	
+0x004E7690	30	CVertexBuffer::DeletingDtor	game	CRenderDevice::CreateVertexBuffer
+0x004E76B0	78	CVertexBuffer::dtor	game	CVertexBuffer::DeletingDtor
+0x004E7700	205	CVertexBuffer::CVertexBuffer	game	CRenderDevice::CreateVertexBuffer
+0x004E77E0	17	CVertexBuffer_Base::ctor	game	CRenderDevice::CreateVertexBuffer
+0x004E7830	5	ReturnZero_Arg1_4E7830	game	
+0x004E7FB0	1783	Mesh_ComputeBounds2D_A	game	
+0x004EAFD0	368	CRenderDevice::ReadDepthPixel_4EAFD0	game	
+0x004EBD10	31	ListB_PushBack	game	CRenderDevice::CreateVertexBuffer
+0x004EBDD0	18	RcPtr_AttachInc	game	CRenderDevice::CreateVertexBuffer
+0x004EC5B0	50	PoolFree_NC_004EC5B0	game	CRenderDevice::CreateVertexBuffer
+0x004EC630	183	AlignedWordArray_SetSize	game	CRenderDevice::CreateVertexBuffer
+0x004EDCF0	120	PixelFormat_ScaleRGB_4EDCF0	game	
+0x004EE510	181	DDrawDriver_Has3dCaps_4EE510	game	
+0x004EE720	56	DDrawDriverList_CollectNames_4EE720	game	
+0x004EE760	771	CDXDirectDraw::EnumDriverModes	game	
+0x004EF510	163	CDDSurface::CreateClipper	game	
+0x004EF5C0	78	CDDSurface::CreateRawSurface_4EF5C0	game	
+0x004EF690	246	CDDSurface::CDDSurface	game	
+0x004EFD80	276	CDDSurface::CreateFromDesc_4EFD80	game	
+0x004EFF30	179	CDDSurface::LoadMmpFile_4EFF30	game	
+0x004EFFF0	102	CDDSurface::LoadMmpStream_4EFFF0	game	
+0x004F0640	11	CopyField_0_4F0640	game	DDrawDriverList_CollectNames_4EE720
+0x004F0650	41	ListInsertBefore_004F0650	game	DDrawDriverList_CollectNames_4EE720
+0x004F08D0	238	NodeAlloc18_StringCtor_4F08D0	game	ListInsertBefore_004F0650
+0x004F0A20	57	PoolFree_N10C_004F0A20	game	CDXDirectDraw::EnumDriverModes
+0x004F0A90	38	List_EraseNode_4F0A90	game	CDXDirectDraw::EnumDriverModes
+0x004F0AE0	30	PoolVector_DeletingDtor	game	CDXDirectDraw::EnumDriverModes
+0x004F10B0	633	Mat4_LookAt_4F10B0	game	
+0x004F13F0	75	Mat4_Translation	game	
+0x004F26E0	131	CD3DLibrary::TransformForDraw3_4F26E0	game	
+0x004F2770	141	CD3DLibrary::TransformForDraw4_4F2770	game	
+0x004F2800	131	CD3DLibrary::TransformForDraw5_4F2800	game	
+0x004F2890	170	CD3DLibrary::CallPipeline28_4F2890	game	
+0x004F2940	170	CD3DLibrary::CallPipeline27_4F2940	game	
+0x004F2B40	180	D3D_FvfVertexSize_4F2B40	game	
+0x004F6EB0	129	CRenderManager::CloseResourceFile_4F6EB0	game	
+0x004F6F40	107	CRenderManager::CloseAllResourceFiles_4F6F40	game	
+0x004F6FB0	55	CRenderManager::OpenFileInArchives_4F6FB0	game	
+0x004F6FF0	42	CRenderManager::ForEachArchive	game	
+0x004F7E70	137	CRenderManager::LoadAnimatedPicture	game	
+0x004F8CB0	92	LightParams_ReadMorphedAuto_4F8CB0	game	
+0x004F8D10	1673	LightParams_ReadMorphed6	game	LightParams_ReadMorphedAuto_4F8CB0
+0x004F93E0	2660	LightParams_ReadMorphed8	game	LightParams_ReadMorphedAuto_4F8CB0
+0x005009A0	96	CTextureHolder::SetTextureByName3D	game	
+0x00505410	62	AnimKey20_Write	game	AnimNode_WriteAniAst
+0x00505450	62	AnimKey20_Read	game	AnimNodeOld_Read_44B370
+0x00505490	74	AnimKey20_ReadFromData_505490	game	
+0x005054E0	75	AnimKey28_Write	game	AnimNode_WriteAniAst
+0x00505530	75	AnimKey28_Read	game	AnimNodeOld_Read_44B370
+0x00505580	104	AnimKey28_ReadFromData	game	
+0x005055F0	83	MorphFrame18_Write	game	AnimNode_WriteAniAst
+0x00505650	350	MorphFrame18_Read	game	AnimNodeOld_Read_44B370
+0x005057B0	338	MorphFrame18_ReadFromData	game	AnimNodeOld_ReadFromData
+0x00505910	920	AnimNodeOld_Read_505910	game	
+0x00505CB0	1078	AnimNodeOld_ReadFromData	game	CFigureManager::MakeAnimationNode
+0x005060F0	101	AnimNodeOld_MakeRecursive	game	CAnimationSystemOld::MakeAnimation_508C20
+0x00506160	119	CStringPair_Read_506160	game	
+0x005061E0	727	AnimNodeOld_ReadPivotBox_5061E0	game	
+0x005064C0	592	AnimNodeOld_SetMorphPivot	game	CFigureManager::MakeAnimationNode
+0x00506A50	537	AnimNodeOld_RefreshRecursive	game	CAnimationSystemOld::RefreshRoot_5097D0
+0x00506D00	709	AnimNodeOld_UpdateWorldTransform_506D00	game	
+0x00506FD0	395	AnimNodeOld_AdvanceFrame	game	AnimNodeOld_StepFrameRecursive
+0x00507160	479	AnimNodeOld_StepFrameRecursive	game	
+0x00507340	126	AnimNodeOld_ApplyMorphRange_507340	game	
+0x005073C0	356	AnimNodeOld_ResetVertices_5073C0	game	
+0x00507530	1109	AnimNodeOld_AdvanceTime	game	AnimNodeOld_RefreshRecursive
+0x00507990	699	AnimNodeOld_StepTimeRecursive	game	CAnimationSystemOld::Advance
+0x00507D40	218	AnimNodeOld_BindFigure	game	CAnimationSystemOld::BindFigure_509E50
+0x00507E20	92	AnimNodeOld_PushToFigure_507E20	game	
+0x00508240	596	AnimNodeOld_EnsureDefaultKeys	game	CFigureManager::MakeAnimationNode
+0x005084A0	53	AnimNodeOld_CountNodes	game	
+0x005084E0	35	AnimNodeOld_ReloadAnimation	game	
+0x00508510	183	AnimNodeOld_UpdateClip_508510	game	
+0x005085D0	59	AnimNodeOld_CollectNames	game	CAnimationSystemOld::CollectNames_508F70
+0x00508610	88	AnimNodeOld_RemoveChild	game	CAnimationSystemOld::RemoveNode_509360
+0x00508670	108	AnimNodeOld_DetachChildByName	game	CAnimationSystemOld::DetachNodeByName_509410
+0x005086E0	21	ZeroInit4_5086E0	game	AnimNodeOld_AdvanceFrame
+0x00508940	65	CAnimationSystemOld::Clear	game	
+0x00508A30	162	CAnimationSystemOld::ApplyRootAt_508A30	game	
+0x00508AE0	239	CAnimationSystemOld::Advance	game	
+0x00508BD0	18	CAnimationSystemOld::RewindTime_508BD0	game	
+0x00508C10	3	EmptyMethod_RetC_508C10	game	
+0x00508C20	159	CAnimationSystemOld::MakeAnimation_508C20	game	
+0x00508CC0	3	EmptyMethod_Ret4_508CC0	game	
+0x00508CD0	94	CAnimationSystemOld::LoadSkeleton	game	
+0x00508D30	563	CAnimationSystemOld::ReadNodes	game	CFigureManager::LoadSkeletonOld
+0x00508F70	64	CAnimationSystemOld::CollectNames_508F70	game	
+0x00508FB0	3	EmptyMethod_Ret4_508FB0	game	
+0x00508FC0	53	CAnimationSystemOld::FindNodeByNamePtr_508FC0	game	
+0x00509000	628	CAnimationSystemOld::AddNode_509000	game	
+0x00509280	213	CAnimationSystemOld::CreateNode_509280	game	
+0x00509360	170	CAnimationSystemOld::RemoveNode_509360	game	
+0x00509410	229	CAnimationSystemOld::DetachNodeByName_509410	game	
+0x00509500	480	CAnimationSystemOld::RebuildTree_509500	game	
+0x005096E0	73	CAnimationSystemOld::ResizeAll	game	
+0x00509730	84	CAnimationSystemOld::UnbindFigure	game	
+0x00509790	64	CAnimationSystemOld::UnbindAllFigures_509790	game	
+0x005097D0	544	CAnimationSystemOld::RefreshRoot_5097D0	game	
+0x005099F0	39	CAnimationSystemOld::SetClip_5099F0	game	
+0x00509A20	330	CAnimationSystemOld::QueueAnimation	game	
+0x00509B70	60	CAnimationSystemOld::CollectBoundNames	game	
+0x00509BB0	7	CAnimationSystemOld::ResetCountdown_509BB0	game	
+0x00509BC0	13	CAnimationSystemOld::SetPendingClipOf_509BC0	game	
+0x00509BD0	113	CAnimationSystemOld::NextQueued	game	AnimNodeOld_AdvanceFrame
+0x00509C50	131	CAnimationSystemOld::QueueAnimationByName_509C50	game	
+0x00509CE0	355	CAnimationSystemOld::QueueAnimation_509CE0	game	
+0x00509E50	226	CAnimationSystemOld::BindFigure_509E50	game	
+0x00509F80	272	Aligned40_SetSize	game	AnimNodeOld_ReadFromData
+0x0050A0B0	263	Aligned32_SetSize	game	AnimNodeOld_Read_505910
+0x0050A430	27	AlignedAlloc32_50A430	game	CAnimationSystemOld::ReadNodes
+0x0050A450	263	AlignedDwords_SetSize7	game	CAnimationSystemOld::QueueAnimation
+0x0050A960	156	CAnimationTrack::Reset	game	
+0x0050AA00	153	CAnimationTrack::Reset2	game	
+0x0050AAA0	65	CAnimationTrack::SetClip_50AAA0	game	
+0x0050AF20	19	CAnimationTrack::EvaluateDelta_50AF20	game	
+0x0050B6E0	391	CAnimationNode::Reset_50B6E0	game	
+0x0050B870	38	CAnimationNode::SetRestOffset_50B870	game	
+0x0050B8A0	30	CAnimationNode::GetRestOffset_50B8A0	game	
+0x0050BE30	193	CAnimationNode::AddChild_50BE30	game	
+0x0050BF00	155	CAnimationNode::RemoveChild	game	
+0x0050BFA0	66	CAnimationNode::DetachChildren	game	
+0x0050BFF0	98	CAnimationNode::SetFigure_50BFF0	game	
+0x0050C060	106	CAnimationNode::SetTrackAnimationC	game	
+0x0050C0D0	43	CAnimationNode::EnsureTrack	game	
+0x0050C100	106	CAnimationNode::SetTrackAnimation	game	
+0x0050C170	106	CAnimationNode::SetTrackAnimationB	game	
+0x0050C1E0	78	CAnimationNode::PushPose_50C1E0	game	
+0x0050C530	152	CAnimationNode::ResetTrack_50C530	game	
+0x0050C5D0	30	CAnimationNode::LoadTrack	game	
+0x0050C9E0	109	CAnimationSystem2::ResetFields	game	
+0x0050CB30	109	CAnimationSystem2::SetAnimationB_50CB30	game	
+0x0050CD70	220	CAnimationSystem2::AddNode	game	
+0x0050CE50	228	CAnimationSystem2::RemoveNodeByName_50CE50	game	
+0x0050CF40	181	CAnimationSystem2::RemoveNode_50CF40	game	
+0x0050D000	214	CAnimationSystem2::BindParts_50D000	game	
+0x0050D180	342	CAnimationSystem2::RebuildHierarchy_50D180	game	
+0x0050D4E0	57	CAnimationSystem2::SelectTrackA_50D4E0	game	
+0x0050D520	57	CAnimationSystem2::SelectTrackB_50D520	game	
+0x0050D560	57	CAnimationSystem2::SelectTrackC_50D560	game	
+0x0050D5A0	57	CAnimationSystem2::ClearQueue	game	
+0x0050E1B0	17	ZeroDwords_50E1B0	game	CAnimationSystem2::RebuildHierarchy_50D180
+0x0050E950	6	ReturnOne_50E950	game	
+0x00512C00	191	AnimDb_GetEntryByIndex_512C00	game	
+0x00512CC0	197	AnimDb_FindEntryByType_512CC0	game	
+0x00512D90	463	AnimDb_CollectEntries	game	
+0x00513020	534	AnimDb_CollectEntriesByMask	game	
+0x005132B0	132	UnitsDb_ListHitLocationNames_5132B0	game	
+0x00513340	138	UnitsDb_ListRaceModelNames_513340	game	
+0x005133D0	135	UnitsDb_ListUnitProtoNames_5133D0	game	
+0x00513460	132	UnitsDb_ListNpcRecordNames_513460	game	
+0x00514740	311	AlignedDwords_SetAtGrow	game	AnimDb_CollectEntriesByMask
+0x00514D30	27	AlignedAlloc32_514D30	game	AnimDb_CollectEntries
+0x00516650	390	CObject3D::AddPendingPart_516650	game	
+0x00518060	152	CObject3D::SetDefaultBounds_518060	game	
+0x00518890	23	CObject3D::SetAnimTime_518890	game	
+0x00518BC0	211	CObject3D::DetachAllEffects2	game	
+0x00518D90	367	CObject3D::CollectAnimDbEntries	game	
+0x00518F00	128	CObject3D::FindAnimDbEntryByName_518F00	game	
+0x00519030	134	CObject3D::FindAnimDbEntryByMask_519030	game	
+0x00519320	81	CObject3D::FindModelEntryByKey	game	
+0x0051A310	29	TextureKind_InSet_51A310	game	
+0x0051A350	19	ZeroFields5_ctor_51A350	game	
+0x0051A440	389	TextureSetList::AddTexture_51A440	game	
+0x0051A5D0	352	TextureSetList::AddMaterial_51A5D0	game	
+0x0051A730	123	TextureSetList::RemoveMaterial_51A730	game	
+0x0051A7B0	88	TextureSets_DestroyAll	game	
+0x0051A810	44	TextureSetList::AllSetsEmpty_51A810	game	
+0x0051A840	19	ZeroFields5_ctor_51A840	game	
+0x0051A860	153	TextureSet_Destroy	game	TextureSets_DestroyAll
+0x0051A900	311	TextureSet::AddMaterial_51A900	game	
+0x0051AA40	86	TextureSet::RemoveMaterial_51AA40	game	
+0x0051B570	53	CObject3DClientSpecific::FindTextureByKind_51B570	game	
+0x0051B710	30	CObject3DClientSpecific::FirstTexture_51B710	game	
+0x0051B730	24	CObject3DClientSpecific::NextTexture_51B730	game	
+0x0051B750	129	CObject3DClientSpecific::ComputeScreenRect_51B750	game	
+0x0051E250	42	CObject3DClientSpecific::FlagTest_51E250	game	
+0x0051F360	51	Record0C_SerializeFields_51F360	game	
+0x0051FCD0	114	Records18_FindByName	game	
+0x0051FD50	109	Records18_FindIndexByName	game	
+0x0051FDC0	61	Records18_IndexOf_51FDC0	game	
+0x0051FF40	721	PerksDb_Save	game	
+0x005208C0	233	Db_SaveRecords44	game	PerksDb_Save
+0x00522BC0	139	UnitStats_PackPart	game	
+0x005231C0	231	UnitStats_RemoveArmorModifiers_5231C0	game	
+0x00523600	112	BodyPart_Init	game	
+0x00523670	42	Record1C_Init_523670	game	
+0x005236A0	83	BodyPartTier_Init	game	
+0x00523C40	51	UnitStats_HealPart_523C40	game	
+0x00523CE0	73	Unit_BuffRatio003_523CE0	game	
+0x00525930	119	UnitStats_HealTick	game	
+0x00525FB0	234	UnitStats_SkillWithWeapon_525FB0	game	
+0x005262A0	429	UnitStats_PerkAllowed	game	
+0x00526670	138	UnitStats_PerkPercentOfBase_526670	game	
+0x00526700	123	UnitStats_PerkPercent20_526700	game	
+0x005268E0	312	UnitStats_WeaponSkillNoAttr_5268E0	game	
+0x00526A20	592	UnitStats_WeaponSkillNoWeapon_526A20	game	
+0x00527220	763	UnitRecord_WeaponSkillNoWeapon_527220	game	
+0x00527520	806	UnitRecord_WeaponSkill_527520	game	
+0x00527BE0	161	UnitRecord_SkillBase	game	UnitRecord_WeaponSkill_527520
+0x00527C90	224	UnitRecord_SkillWithUnitWeapon_527C90	game	
+0x00527D70	197	UnitRecord_SkillWithProto_527D70	game	
+0x00527E40	102	UnitStats_MagicSchoolByte_527E40	game	
+0x00527FC0	34	Skill_CostCurve_527FC0	game	
+0x00528350	91	UnitRecord_GetPerkEntry_528350	game	
+0x005283B0	122	UnitRecord_PerkBonus_5283B0	game	
+0x00528430	111	UnitRecord_PerkValue23_528430	game	
+0x005284A0	111	UnitRecord_PerkValue24_5284A0	game	
+0x00528510	111	UnitRecord_PerkValue25_528510	game	
+0x00528580	73	Unit_BuffRatio003_528580	game	
+0x00528650	111	UnitStats_PerkValue23_528650	game	
+0x005286C0	111	UnitStats_PerkValue24_5286C0	game	
+0x00528730	111	UnitStats_PerkValue25_528730	game	
+0x005288B0	512	UnitStats_RefreshPlacementMaxima	game	
+0x00529A60	32	CMapObject::InitMapObjectDefaults	game	
+0x0052A430	127	CMagicTrapObject::PointInAreas_52A430	game	
+0x0052C310	128	CTorchObjectSpecific::WriteNetSection_52C310	game	
+0x0052E8D0	61	CUnit::SetUnitSpecific	game	
+0x00530BF0	212	CUnit::EstimateHitChanceVs	game	
+0x00530CD0	706	CUnit::HitChanceVs	game	
+0x00530FA0	129	CUnit::HasRangedWeaponEquipped	game	CUnit::HitChanceVs
+0x00531030	56	CUnit::QuerySpecificStat_531030	game	
+0x00531150	40	CUnit::GetActiveDamageKind_531150	game	
+0x00531590	31	CUnit::HasFreeQuickSlot_531590	game	
+0x00531870	64	CUnit::TakeSpellSlotItem_531870	game	
+0x00532650	89	CUnit::ProtoModelFolder_532650	game	
+0x005326B0	83	CUnit::ProtoClassValueA_5326B0	game	
+0x00532710	83	CUnit::ProtoClassValueB_532710	game	
+0x00532770	83	CUnit::ProtoClassValueC_532770	game	
+0x00534520	112	CUnitClientSpecific::GetRaceModel_534520	game	
+0x00535220	32	CUnitClientSpecific::DestroyParticle	game	
+0x005353F0	137	CUnitClientSpecific::ActiveWeaponKindMask_5353F0	game	
+0x005365B0	185	ItemFitsBodySlot_5365B0	game	
+0x00536E80	15	CUnitClientSpecific::BuildSkinTexturesMode1_536E80	game	
+0x00536E90	15	CUnitClientSpecific::BuildSkinTexturesMode0_536E90	game	
+0x00538BB0	101	CUnitClientSpecific::SetArrowVisible_538BB0	game	
+0x00538D70	58	CUnitClientSpecific::SetFadeTicks	game	
+0x00544A80	108	UnitOrder_ReadSave_544A80	game	
+0x00544AF0	121	UnitOrder_WriteSave_544AF0	game	
+0x00544B70	331	AnimQueue_Append_544B70	game	
+0x00544CC0	17	AnimQueue_FirstField8_544CC0	game	
+0x00544DF0	30	AnimQueue_FillByte2_544DF0	game	
+0x00544E10	37	AnimQueue_HasEndless_544E10	game	
+0x00545020	199	PathBuffer_Init_545020	game	
+0x005451D0	225	PathBuffer_ReadSave_5451D0	game	
+0x005452C0	270	PathBuffer_WriteSave_5452C0	game	
+0x005453D0	89	ObjRef_ReadSave_5453D0	game	
+0x00545490	35	ObjRefFlag_ClearIf_545490	game	
+0x005454C0	88	ObjRefFlag_ReadSave_5454C0	game	
+0x00545520	91	ObjRefFlag_WriteSave_545520	game	
+0x00546800	38	CUnitServer::SetStance_546800	game	
+0x00546860	99	CUnitServer::FindPath	game	
+0x00546D40	362	CUnitServer::CopyCurrentAnimQueue_546D40	game	
+0x00546EB0	10	CUnitServer::SetPaused_546EB0	game	
+0x00546EC0	10	CUnitServer::SetFlag21_546EC0	game	
+0x00546ED0	11	CUnitServer::HasAnimQueue_546ED0	game	
+0x00546EE0	80	CUnitServer::CurrentAnimIsHitReaction	game	
+0x00547060	34	CUnitServer::ApplyWantedWeapon_547060	game	
+0x00547380	290	CUnitServer::StopMoveSetFlag_547380	game	
+0x005476A0	474	CUnitServer::ApplyMoveAnimSet2	game	
+0x00548950	8	CUnitServer::SetReplanFlag_548950	game	
+0x00548960	334	CUnitServer::StartTurnTo	game	
+0x00548AB0	570	CUnitServer::StopAndIdle_548AB0	game	
+0x00548CF0	240	CUnitServer::StopMove_548CF0	game	
+0x005499A0	48	CUnitServer::IsIdleOrMoving_5499A0	game	
+0x005499D0	23	CUnitServer::SetPendingHit_5499D0	game	
+0x00549C20	215	CUnitServer::CanExecuteOrder_549C20	game	
+0x0054A0A0	168	CUnitServer::PushCurrentOrderToQueue	game	
+0x0054A860	157	CUnitServer::ClearOrders	game	
+0x0054B650	39	CUnitServer::GetAttackKind	game	
+0x0054B740	23	WeaponProto_RangeOr10_54B740	game	
+0x0054B760	84	CUnitServer::AnimDurationFrames	game	
+0x0054B8E0	97	CUnitServer::GetOrderSpell_54B8E0	game	
+0x0054B950	103	CUnitServer::CanCastSpell	game	
+0x0054B9C0	111	CUnitServer::AttackAnimDuration	game	
+0x0054BE60	82	CUnitServer::ResolveTargetPoint_54BE60	game	
+0x0054BEC0	189	CUnitServer::CheckCastLine_54BEC0	game	
+0x0054C280	99	CUnitServer::ReachDistance_54C280	game	
+0x0054EAF0	50	CUnitServer::SendMovePath_54EAF0	game	
+0x0054ED10	80	CUnitServer::UseConsumable	game	
+0x0054ED60	172	CUnitServer::CastFromSlot	game	
+0x0054F580	168	CUnitServer::BuildHitRecordFor	game	
+0x00551650	120	CUnitServer::AnimSetEquals_551650	game	
+0x005521F0	142	CUnitServer::OnAttackedBy	game	
+0x005522E0	21	CUnitServer::GetFollowSide_5522E0	game	
+0x005527B0	56	CUnitServer::NotifyOrderResult_5527B0	game	
+0x005527F0	76	CUnitServer::EmitFootstep_5527F0	game	
+0x00552840	162	CUnitServer::UpdateNoiseMask_552840	game	
+0x00553A70	79	CUnitServer::WitnessMurderBoth_553A70	game	
+0x00555300	176	CUnitServer::QueueOrderInteractRaw	game	
+0x005557E0	86	CUnitServer::QueueOrderUseQuickItem	game	
+0x00559060	215	UnitLook_ReadSave_559060	game	
+0x00559140	343	UnitLook_WriteFull_559140	game	
+0x005592A0	295	UnitLook_ReadFull_5592A0	game	
+0x00560E70	134	CBridgeManager::RemoveQuadsOf	game	
+0x005612C0	7	ReturnFloat25_5612C0	game	
+0x005612D0	20	FlagRange_5612D0	game	
+0x005638F0	51	CWorldClient::LoadDefaultCursor_5638F0	game	
+0x00564B30	163	CWorldClient::AddBridgeFaces_564B30	game	
+0x00564E40	46	CWorldClient::HasObjectId_564E40	game	
+0x00565610	28	CWorldClient::FindTextureById_565610	game	
+0x00565630	28	CWorldClient::FindMaterialById_565630	game	
+0x00565650	16	CWorldClient::ReloadAllTextures_565650	game	
+0x00565660	16	CWorldClient::ReleaseAllTextures_565660	game	
+0x00565710	116	CWorldClient::FindObjectAtPoint_565710	game	
+0x00565C10	31	CWorldClient::PickObjects_565C10	game	
+0x00565C30	77	CWorldClient::NextPickedObject	game	
+0x00565C80	123	CWorldClient::CollectPickedUnitsIf_565C80	game	
+0x00565DA0	148	CWorldClient::PickUnitLoose_565DA0	game	
+0x00565F60	198	CWorldClient::NextPickedUnit	game	
+0x005660E0	32	CWorldClient::SelectObjectById_5660E0	game	
+0x00566220	32	CWorldClient::DeselectObjectById_566220	game	
+0x00566240	106	CWorldClient::CameraLookAtObject_566240	game	
+0x00566C00	11	CWorldClient::SetField6DC_566C00	game	
+0x00566C20	143	CWorldClient::CreateMoshkaEffect	game	
+0x00566CB0	48	CWorldClient::SetNetStream	game	
+0x00566D30	79	CWorldClient::PlayRecordedStream2	game	Session_PlayRecordedStream
+0x00566F30	50	CWorldClient::PumpNet	game	
+0x005685E0	220	SpellName_Format	game	
+0x005686C0	320	ArmorName_Format	game	
+0x00569970	101	CWorldClient::ToggleWireframe	game	
+0x005699E0	3	EmptyMethod_RetC_5699E0	game	
+0x00569B60	266	CWorldClient::AllocateId_569B60	game	
+0x00569C70	86	CWorldClient::ReleaseId_569C70	game	
+0x00569CD0	133	CWorldClient::IdHashFindOrInsert_569CD0	game	
+0x0056A840	321	CWorldClient_ResetRenderLists_56A840	game	
+0x0056D8E0	271	CWorldClient::RemoveVisibleObject_56D8E0	game	
+0x0056F1C0	11	CopyField_0_56F1C0	game	CWorldClient::CollectPickedUnitsIf_565C80
+0x0056F1D0	41	List10_InsertBefore2	game	CWorldClient::CollectPickedUnitsIf_565C80
+0x0056FA80	121	Node10_Create2	game	List10_InsertBefore2
+0x005717B0	72	ScreenRects_FindContaining2	game	CWorldClient::FindObjectAtPoint_565710
+0x005722B0	13	InitFields1_5722B0	game	ScreenRects_FindContaining2
+0x00572390	119	IdHash_EraseNode5	game	CWorldClient::ReleaseId_569C70
+0x005736D0	98	ScreenRects_FindContaining	game	ScreenRects_FindContaining2
+0x005768D0	133	IdHashNode10_Create3	game	CWorldClient::AllocateId_569B60
+0x00576960	60	IdHash_FindIter14	game	CWorldClient::AllocateId_569B60
+0x005769A0	18	SetFields2_4_5769A0	game	CWorldClient::AllocateId_569B60
+0x00576F50	362	IdHash_Rehash8	game	CWorldClient::AllocateId_569B60
+0x005770C0	22	GetFieldOut_8_5770C0	game	IdHash_Rehash8
+0x005770E0	515	PtrVector_CtorN10	game	IdHash_Rehash8
+0x00578590	18	Game_LoadWorldScript_578590	game	
+0x005785B0	18	Game_CompileScriptFile_5785B0	game	
+0x00578690	6	Game_GetGlobal7B00BC_578690	game	
+0x005786C0	18	Game_SetTime_5786C0	game	
+0x005787C0	10	Game_ClearCameraFlag20	game	CIntroScreen::OnClose
+0x005787D0	24	Game_StopCamRecording	game	CIntroScreen::OnClose
+0x005787F0	34	Game_StartCamRecording	game	CIntroScreen::OnKeyDown
+0x005788C0	37	Game_GetCameraPos_5788C0	game	
+0x005788F0	31	Game_PickUnitIdAt_5788F0	game	
+0x005789A0	18	Game_DeselectObject_5789A0	game	
+0x00578BD0	6	Game_GetGlobal7AFC9C_578BD0	game	
+0x00578D80	39	Game_SetClientWorldFlag20000_578D80	game	
+0x00578DD0	32	Game_MapPath_578DD0	game	
+0x00578DF0	6	Game_GetMusicNamePtr_578DF0	game	
+0x00578E00	19	Game_ToggleGlobal79BE6C_578E00	game	
+0x00579370	34	Session_PlayRecorded_579370	game	
+0x005793A0	62	Session_PlayRecordedWithParty_5793A0	game	
+0x005793E0	62	Session_PlayRecordedStream	game	CIntroScreen::PlayIntroMovie
+0x00579420	126	Session_LeaveGameToMenu	game	
+0x005794A0	10	Session_ClearNetStream_5794A0	game	
+0x005794B0	155	CDemoScreen::Create	game	
+0x00579690	30	CDemoScreen::DeletingDtor	game	CDemoScreen::Create
+0x005796B0	95	CDemoScreen::~body	game	CDemoScreen::DeletingDtor
+0x00579710	18	Game_ClearConnectionField84	game	CIntroScreen::OnClose
+0x00579730	155	CDemoScreen::Create2	game	
+0x005797D0	63	Session_SetRecording_5797D0	game	
+0x00579810	27	Game_IsNotBusy	game	CIntroScreen::Update
+0x00579FB0	168	Session_WriteMissionSave	game	
+0x0057BCF0	20	Game_ReturnToMainMenu_57BCF0	game	
+0x0057BD10	210	Session_StartNewGame	game	
+0x0057F4B0	162	Zone_ClassifyByName_57F4B0	game	
+0x00589B40	11	CDemoScreen::DeletingDtor_IUIEventsThunk	game	CDemoScreen::Create
+0x00589C10	140	Record_WriteIdList_589C10	game	
+0x0058B150	247	CWorldServer::ClearEffects	game	
+0x0058C4F0	352	CWorldServer::WriteUnitHashes	game	
+0x0058CBB0	181	CWorldServer::SendPlayerPosition	game	
+0x0058DA40	74	CWorldServer::DeactivateObject_58DA40	game	
+0x0058DA90	82	CWorldServer::DisconnectPlayer_58DA90	game	
+0x0058FBF0	415	CWorldServer::GiveItemsToPlayer	game	
+0x00590670	144	CWorldServer::MoveLooseItemsToParty_590670	game	
+0x005917C0	60	CParty_HasHeroUnit_5917C0	game	
+0x00592580	296	CWorldServer::AddDynamicObject_592580	game	
+0x005926B0	194	CWorldServer::RemoveDynamicObject_5926B0	game	
+0x00592780	60	CWorldServer::AcceptsObject_592780	game	
+0x005939E0	180	CWorldServer::RemoveAllUnits	game	
+0x00593B80	468	CWorldServer::CheckUnitsPlacement	game	
+0x00594E70	93	CWorldServer::CloneItemLinked_594E70	game	
+0x00594ED0	83	PartyItemLink_Attach_594ED0	game	
+0x00595A70	30	CWorldServer::BeginAIMapBatch	game	
+0x00595A90	30	CWorldServer::EndAIMapBatch	game	
+0x005965F0	307	CWorldServer::WriteObjectIds	game	
+0x005968A0	95	CWorldServer::ReadObjectFlags_5968A0	game	
+0x00598B20	303	IdHash_CtorN2	game	CWorldServer::WriteUnitHashes
+0x00598C50	303	IdHash_CtorN3	game	CWorldServer::WriteUnitHashes
+0x00598DC0	57	Dwords_Free16	game	CWorldServer::WriteUnitHashes
+0x00598E00	57	Dwords_Free17	game	CWorldServer::WriteUnitHashes
+0x0059AAA0	112	UnitHash44c_Clear	game	CWorldServer::WriteUnitHashes
+0x0059AEA0	112	TwoVectorsHash_Clear	game	CWorldServer::WriteUnitHashes
+0x0059F3E0	13	VirtualCall14_59F3E0	game	
+0x0059F3F0	275	CFigure::SetRotationQuat	game	
+0x005A1190	122	CFigure::ReadBounds_5A1190	game	
+0x005A1210	1736	CFigure::ReadBoundsFIG6	game	CFigure::ReadBounds_5A1190
+0x005A4CB0	53	CFigure::FlipIndexWinding_5A4CB0	game	
+0x005A7140	26	CFigureClientSpecific::AnimateTextureFrameFlagged_5A7140	game	
+0x005A8B00	849	CFigureClientSpecific::ComputeScreenRect	game	
+0x005A8E60	321	CFigureClientSpecific::ComputeScreenRect2	game	
+0x005A8FB0	855	CFigureClientSpecific::ComputeScreenRect3	game	
+0x005A9310	852	CFigureClientSpecific::DrawProjected64	game	
+0x005A9670	568	Matrix4_Multiply	game	CFigureClientSpecific::DrawProjected64
+0x005A98D0	263	Aligned8_SetSize	game	CFigureClientSpecific::DrawProjected64
+0x005AA8B0	34	CFigureManager::GetAnimation_5AA8B0	game	
+0x005AC400	389	CFigureManager::MakeAnimationNode	game	AnimNodeOld_MakeRecursive
+0x005AC590	213	CFigureManager::LoadAnimationFile	game	AnimNodeOld_AdvanceFrame
+0x005AC670	255	CFigureManager::ResizeAnimationNode	game	CAnimationSystemOld::ResizeAll
+0x005AC770	262	CFigureManager::LoadSkeletonOld	game	CAnimationSystemOld::LoadSkeleton
+0x005AEA30	4	Getter_Plus8_5AEA30	game	
+0x005AEE00	40	NavSearch_ResetNodeChain_5AEE00	game	
+0x005AEF30	37	NavSearch::SelectPlane_5AEF30	game	
+0x005AEF60	51	NavSearch::Begin_5AEF60	game	
+0x005AEFA0	51	NavSearch::Seed_5AEFA0	game	
+0x005AEFE0	5	NavSearch::PickNext_thunk_5AEFE0	game	
+0x005AF090	48	NavSearch::BlockCell_5AF090	game	
+0x005AF160	46	NavSearch::GetCurrent_5AF160	game	
+0x005AF190	41	NavSearch::GetClosedCost_5AF190	game	
+0x005AF370	96	NavSearch::ResetLists_5AF370	game	
+0x005AFDA0	288	NavGrid::Rebuild_5AFDA0	game	
+0x005AFEC0	24	NavGrid::InitSearches	game	NavGrid::Rebuild_5AFDA0
+0x005B15D0	25	Free2Pointers_5B15D0	game	NavGrid::Rebuild_5AFDA0
+0x005B1660	25	Free2Pointers_5B1660	game	NavGrid::Rebuild_5AFDA0
+0x005B1D40	152	CMover::ResetGoalForUnit_5B1D40	game	
+0x005B22B0	11	CMover::PendingCellCount_5B22B0	game	
+0x005B26A0	190	CAIMap::CellRect	game	
+0x005B2EF0	72	CellObjectRecords::MarkRecord_5B2EF0	game	
+0x005B2FD0	220	BridgeHash::SaveCell_5B2FD0	game	
+0x005B35A0	45	StampNode::MaxMerge_5B35A0	game	
+0x005B35D0	24	StampNode::IsEmpty_5B35D0	game	
+0x005B35F0	179	StampMap::AllocNode_5B35F0	game	
+0x005B4350	46	CAIMap::GetErodeList_5B4350	game	
+0x005B4380	57	CAIMap::WaterDepthFromHeight	game	
+0x005B6650	229	CAIMap::SaveOrRestoreBridgeCell_5B6650	game	
+0x005B6A40	55	CAIMap::HeightToStep	game	
+0x005B79D0	108	CAIMap::IsCellPassableFor	game	
+0x005B8500	137	CAIMap::StampUnit_5B8500	game	
+0x005B8590	130	CAIMap::UnstampUnit_5B8590	game	
+0x005B8AC0	102	CAIMap::InvalidateRect_5B8AC0	game	
+0x005B9490	116	CAIMap::InitStepQueryForUnit_old_5B9490	game	
+0x005B9620	111	CAIMap::InitStepQueryForUnit_old2_5B9620	game	
+0x005B9880	199	CAIMap::FindLocalPathForUnit_5B9880	game	
+0x005B9950	199	CAIMap::FindLocalPathForClass_5B9950	game	
+0x005BB960	162	CAIMap::GetHeightAt	game	
+0x005BBA10	257	CAIMap::GetWalkHeightAt	game	
+0x005BBBD0	145	CAIMap::IsCellBit6	game	
+0x005BBED0	676	CAIMap::DumpPassability	game	
+0x005BC1C0	45	CAIMap::TurnObject_5BC1C0	game	
+0x005BCF80	60	BridgeHash::Find2	game	CAIMap::SaveOrRestoreBridgeCell_5B6650
+0x005BDCE0	98	BridgeHash::GetOrInsert2	game	CAIMap::SaveOrRestoreBridgeCell_5B6650
+0x005C0080	273	NavSector::AddObject_5C0080	game	
+0x005C01A0	311	NavSector::RemoveObject	game	
+0x005C02E0	788	CollisionMap::Ctor	game	
+0x005C0600	229	NavSector::Ctor	game	CollisionMap::Ctor
+0x005C08E0	69	CollisionMap::GetSectorObjectList_5C08E0	game	
+0x005C0980	582	CollisionMap::FindObjectsNear	game	
+0x005C20A0	44	PathFinder_ResetNodeChain_5C20A0	game	
+0x005C20D0	203	PathFinder::Relax_5C20D0	game	
+0x005C21A0	47	PathFinder::SetUnit	game	
+0x005C21D0	41	PathFinder::SetClass	game	
+0x005C2200	72	PathFinder::StartAt_5C2200	game	
+0x005C2250	72	PathFinder::LoadTerrainRows_5C2250	game	
+0x005C2360	180	PathFinder::Begin_5C2360	game	
+0x005C24F0	213	PathFinder::BeginForClass	game	CAIMap::FindLocalPathForClass_5B9950
+0x005C2C90	84	PathFinder::BeginSpanForUnit	game	
+0x005C3100	152	PathFinder::RunUntilNear_5C3100	game	
+0x005C3670	28	NavPortalDesc_Direction_5C3670	game	
+0x005C3BD0	511	NavPortalSet_AddAllNeighbours_5C3BD0	game	
+0x005C3DD0	62	NavPortalSet_Offset_5C3DD0	game	
+0x005C60C0	79	PathCells_IsContiguous_5C60C0	game	
+0x005C6110	214	MoveSegCache::BuildCubic_5C6110	game	
+0x005C61F0	124	MoveSegCache::Eval_5C61F0	game	
+0x005C6E50	202	MoveCurve::BeginTurn_5C6E50	game	
+0x005C6F20	150	MoveCurve::EvalTurn	game	
+0x005C8FC0	233	Stimulus_Alloc_5C8FC0	game	
+0x005C90B0	88	Stimulus::Read_5C90B0	game	
+0x005C9110	112	Stimulus::Write_5C9110	game	
+0x005C9180	98	StimulusMap::GetCell	game	
+0x005C9630	314	StimulusMap::Add	game	
+0x005C9B40	139	StimulusMap::CanSeeOffset_5C9B40	game	
+0x005C9BD0	218	StimulusMap::CanSeePoint_5C9BD0	game	
+0x005C9CB0	28	FloatGreater_5C9CB0	game	
+0x005C9CD0	882	StimulusMap::PerceiveFootsteps	game	StimulusMap::PerceiveStimuli
+0x005CA060	367	StimulusMap::PerceiveStimuli	game	
+0x005CA520	128	StimulusMap::SetPos	game	
+0x005CB370	265	AiMemory::CollectHostiles_5CB370	game	
+0x005CC590	135	IgnorePairs_Tick_5CC590	game	
+0x005CC6F0	135	IgnorePairs_Remove_5CC6F0	game	
+0x005CC780	468	IgnorePairs_Read_5CC780	game	
+0x005CC960	100	IgnorePairs_Write_5CC960	game	
+0x005CCC90	68	HeardSound_Read_5CCC90	game	
+0x005CCCE0	92	HeardSound_Write	game	
+0x005CCF60	501	HeardSounds_Read_5CCF60	game	
+0x005CD160	165	HeardSounds_Write_5CD160	game	
+0x005CDEF0	111	StimulusPool_NewNode	game	StimulusMap::Add
+0x005CE7A0	68	Rec10_Read_5CE7A0	game	
+0x005CE7F0	98	Rec10_Write_5CE7F0	game	
+0x005CED50	101	AiSpellInfos_FindBySlot_5CED50	game	
+0x005CEE80	68	AiSpell_AreaRange_5CEE80	game	
+0x005CF2A0	76	Order_IsSpellAndTarget_5CF2A0	game	
+0x005CF2F0	205	Brain::CanReachSpellTarget	game	
+0x005D0010	28	AiSpell_IsUsable_5D0010	game	
+0x005D07E0	187	AiSpellInfos::Read_5D07E0	game	
+0x005D08A0	432	AiSpellInfos::Write_5D08A0	game	
+0x005D1450	568	AiLogicPatrol::AppendReversedRoute_5D1450	game	
+0x005D3F20	34	AiLogicPlayer::StopOrder_5D3F20	game	
+0x005D4110	85	AiLogicPlayer::IsTargetKnown_5D4110	game	
+0x005D4830	44	Brain_IsPartyInFight_5D4830	game	
+0x005D4A00	141	AiLogicPlayer::MoveTo_5D4A00	game	
+0x005D5220	19	Brain::IsNearPost_5D5220	game	
+0x005D5240	5	ReturnTrue_ret8_5D5240	game	
+0x005D5250	5	ReturnTrue_ret8_5D5250	game	
+0x005D5260	86	Brain::RandomizeFactor4C_5D5260	game	
+0x005D52C0	96	Brain::SetWaypoint_5D52C0	game	
+0x005D5320	19	Brain::ResetRanges_5D5320	game	
+0x005D5340	82	Brain::UpdateEnemySeen_5D5340	game	
+0x005D53A0	12	Brain::RaiseAlarm_5D53A0	game	
+0x005D5E10	21	Brain::GetCurrentLogicKind_5D5E10	game	
+0x005D6610	25	Brain::ResolveCallForHelpRadius_5D6610	game	
+0x005D77B0	437	Brain::OrderPatrolPoint_5D77B0	game	
+0x005D7B10	27	Brain::MoveWithParty_5D7B10	game	
+0x005D7C60	124	Brain::OrderAttackChecked	game	
+0x005D7DE0	88	Brain::OrderCastOn_5D7DE0	game	
+0x005D7E80	6	Brain::GetOwnerUnit_5D7E80	game	
+0x005D7F40	64	Brain::IsAttackerFriendly	game	
+0x005DA880	1221	Movie_PlayProgress	game	Movie_StartProgressThread_5DAD50
+0x005DAD50	79	Movie_StartProgressThread_5DAD50	game	
+0x005DADA0	88	Movie_StopProgressThread_5DADA0	game	
+0x005E2650	28	UIMessageLine::InitPayload_5E2650	game	
+0x005E4D30	24	CUIConsole::TrimHistory_5E4D30	game	
+0x005E5190	41	CSoftCursorFrame::GetFrameRect_5E5190	game	
+0x005E52B0	48	CSoftCursor::AccumulateMouseDelta	game	
+0x005E6750	89	CSoftCursor::SetPos	game	
+0x005E69B0	5	ScreenFade::Stop_5E69B0	game	
+0x005E6BE0	10	ScreenFade::SetLetterbox_5E6BE0	game	
+0x005E7080	13	UIQuadMesh::SetScaleX_5E7080	game	
+0x005E70A0	13	UIQuadMesh::SetScaleZ_5E70A0	game	
+0x005E70C0	7	UIQuadMesh::GetScaleY_5E70C0	game	
+0x005E70D0	7	UIQuadMesh::GetScaleZ_5E70D0	game	
+0x005EA7E0	32	CamCtlClassic::CamCtlClassic_5EA7E0	game	
+0x005EA810	30	CamCtlClassic::DeletingDtor	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EA830	7	IUIEvents::DtorBody	game	CamCtlClassic::DeletingDtor
+0x005EA870	43	CamCtlClassic::OnRButtonDown	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EA8A0	76	CamCtlClassic::OnRButtonUp	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EA8F0	341	CamCtlClassic::OnKeyDown	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EAA70	314	CamCtlClassic::OnKeyUp	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EABD0	215	CamCtlClassic::OnMouseMove	game	CamCtlClassic::CamCtlClassic_5EA7E0
+0x005EB5C0	54	CamCtlSimple::CamCtlSimple_5EB5C0	game	
+0x005EB600	30	CamCtlSimple::DeletingDtor	game	CamCtlSimple::CamCtlSimple_5EB5C0
+0x005EB620	7	IUIEvents::DtorBody3	game	CamCtlSimple::DeletingDtor
+0x005EB630	307	CamCtlSimple::OnKeyDown	game	CamCtlSimple::CamCtlSimple_5EB5C0
+0x005EB790	235	CamCtlSimple::OnKeyUp	game	CamCtlSimple::CamCtlSimple_5EB5C0
+0x005EE740	29	UIInventoryWin::GetSelectedItemField44_5EE740	game	
+0x005F5B60	50	CInterface::SetPendingScreen	game	CDemoScreen::Create
+0x005F7D60	60	UiScale::ScalePoint_copy_5F7D60	game	
+0x005FC5D0	40	UIButton::UIButton_5FC5D0	game	
+0x005FC880	110	UIButton::OnMouseMove	game	
+0x005FCA40	43	UIButton::Clear	game	
+0x005FCBD0	20	UIButton::TooltipCall20_5FCBD0	game	
+0x005FCBF0	13	UIButton::TooltipCall22_5FCBF0	game	
+0x005FCF80	412	CUIBlitSurface::CUIBlitSurface_texture	game	
+0x005FF240	379	CUIWidget::AddQuadMeshUnique_5FF240	game	
+0x005FFF40	103	CUIWidget::ClearFigureHolders	game	
+0x00600AA0	27	AlignedAlloc32_600AA0	game	CUIWidget::AddQuadMeshUnique_5FF240
+0x00600D00	48	CUIWindow::DeleteEventHandlers	game	
+0x00600E90	91	CUIWindow::DeleteChildWindows	game	
+0x00601ED0	384	CDemoScreen::OnOpen	game	CDemoScreen::Create
+0x00602050	66	CIntroScreen::OnClose	game	CDemoScreen::Create
+0x006020A0	18	CIntroScreen::Draw	game	CDemoScreen::Create
+0x006020C0	173	CIntroScreen::OnKeyDown	game	CDemoScreen::Create
+0x00602170	31	CIntroScreen::Update	game	CDemoScreen::Create
+0x00602190	464	CIntroScreen::PlayIntroMovie	game	CDemoScreen::OnOpen
+0x00607A10	76	DialogScene::PlaySpeakerAnimation_607A10	game	
+0x0060FBA0	116	CCampScreen::TransferItemA_60FBA0	game	
+0x0060FC20	116	CCampScreen::TransferItemB_60FC20	game	
+0x00616700	182	CCampScreen2::UpdateSlotScroll_616700	game	
+0x006179D0	116	CCampScreen2::Redraw	game	
+0x00618240	363	CCampScreen2::OpenCampScreen_618240	game	
+0x00618670	128	CCampScreen2::OnCancel	game	
+0x00619630	212	NodeAlloc28_619630	game	CCampScreen2::OpenCampScreen_618240
+0x006218B0	61	CCampBar2::ClassifyItem_6218B0	game	
+0x00624440	322	CUnitInfoWin::DrawPerkName	game	
+0x0062C050	37	CCreditsScreen::Close_62C050	game	
+0x00630B30	400	CWorldMapScreen::PlaceAtLocal_630B30	game	
+0x006311F0	207	CWorldMapScreen::RefreshZonePoints	game	
+0x006317A0	62	PoolFree_N18_006317A0	game	CWorldMapScreen::RefreshZonePoints
+0x006336F0	56	CDifficultyBox::CDifficultyBox_6336F0	game	
+0x006365B0	47	CBattleHud::IsUnitSelected_6365B0	game	
+0x006379B0	37	CBattleHud::CameraFollowSelected_6379B0	game	
+0x00637C60	250	CBattleHud::DeselectAll	game	
+0x00637D60	85	CBattleHud::CountFlaggedSelected_637D60	game	
+0x00637FC0	374	CBattleHud::SetCommandMode_637FC0	game	
+0x00638160	27	CBattleHud::GetCommandMode_638160	game	
+0x00638180	70	CBattleHud::FirstSetFlagIndex_638180	game	
+0x0063C010	62	CHudWeaponBar::ResetSlots	game	
+0x0063C650	118	CHudWeaponBar::SelectSlot_63C650	game	
+0x0063CCA0	114	CHudQuickBar::ResetSlots	game	
+0x0063CE10	106	CHudQuickBar::PlaceSlotQuad_63CE10	game	
+0x0063CE80	96	CHudQuickBar::ResetSlotQuads_63CE80	game	
+0x0063E720	37	CHudSpellList::Clear_63E720	game	
+0x0063F6E0	77	CHudAbilityList::ResetSlots	game	
+0x0063FAF0	92	CBattleHud::SelectAbilityByName_63FAF0	game	
+0x00640F30	145	CHudMainPanel::SetPortraitHighlight_640F30	game	
+0x00640FD0	119	CHudMainPanel::SetPortraitTimer_640FD0	game	
+0x00641050	44	CHudMainPanel::SetPortraitValue_641050	game	
+0x00644DF0	104	CHudMinimap::WorldToMap_644DF0	game	
+0x00644E60	116	CHudMinimap::MapToWorld_644E60	game	
+0x00644EE0	54	CHudMinimap::UnscalePoint_644EE0	game	
+0x00644F20	54	CHudMinimap::ScalePoint_644F20	game	
+0x00644F60	158	CHudMinimap::UpdateModeButtons_644F60	game	
+0x00645000	47	CHudMinimap::OnSlingToggle	game	
+0x00645030	45	CHudMinimap::OnResetYaw	game	
+0x00646B40	74	CHudUnitInfoPanel::DrawCaption_646B40	game	
+0x00647EA0	257	CHudUnitInfoPanel::SelectTab_647EA0	game	
+0x00648270	88	CHudUnitInfoPanel::SetUnit	game	
+0x006482D0	88	CHudUnitInfoPanel::SetUnit2	game	
+0x00648EE0	45	CHudClockStrip::TogglePause_648EE0	game	
+0x00649090	8	CHudClockStrip::SetFlag158_649090	game	
+0x006490A0	89	CHudClockStrip::SetFast	game	
+0x00649100	89	CHudClockStrip::SetNormal	game	
+0x00649780	131	CHudStanceStrip::SetStance_649780	game	
+0x00649A90	85	CHudStanceStrip::SetBattleButtonArt_649A90	game	
+0x00649F70	120	CHudMessagePanel::SetPanel	game	
+0x0064A440	28	CHudMessagePanel::ListCall26_64A440	game	
+0x0064A460	51	CHudMessagePanel::ClearText	game	
+0x0064A4A0	56	CHudMessagePanel::AppendText_64A4A0	game	
+0x0064AA20	8	CHudMessagePanel::FlushCombatMessages_ret4_64AA20	game	
+0x0064AA30	14	ClientParty_Get50_64AA30	game	
+0x0064E940	71	CQuestLogWin::ApplyTravel	game	
+0x00650330	91	StringList_Join	game	
+0x00650390	36	OptionControl_Apply_650390	game	
+0x00651CF0	61	COptionsScreen::SelectNextRow_651CF0	game	
+0x00651D30	56	COptionsScreen::SelectPrevRow_651D30	game	
+0x00653950	109	SaveSlotRecord::Read_653950	game	
+0x006539C0	141	SaveSlotRecord::Serialize	game	
+0x006576A0	258	CSaveLoadWin::BeginNameEdit	game	
+0x006577B0	100	CSaveLoadWin::SelectSlot	game	
+0x006578A0	78	CSaveLoadWin::HasDiskSpace_6578A0	game	
+0x0065A570	111	CTutorialScreen::Close	game	
+0x0065B700	22	CScrollBar::StepBack_65B700	game	
+0x0065C1F0	154	CEditWin::SetRect_65C1F0	game	
+0x0065C5C0	79	CEditWin::BeginEdit	game	
+0x0065EE20	67	CRichEditSurface::CreateRichEdit	game	
+0x0065EE70	146	CRichEditSurface::StreamInFile	game	
+0x0065F970	54	HeroRecord::Clear	game	
+0x00660100	1017	HeroRecord::CopyFrom	game	CParty::AddHeroCopy
+0x00661D80	36	CParty::IndexOfItem_661D80	game	
+0x00662030	182	CParty::AddHeroCopy	game	
+0x006651A0	33	CPlayer::ClearTracked	game	
+0x00665ED0	113	CPlayer::IsItemTracked_665ED0	game	
+0x00667580	104	CPlayerClient::ResetStreams	game	
+0x0066A940	221	CPlayerClient::SendMsg36_InteractFull_66A940	game	
+0x0066AF90	74	CPlayerClient::SendMsg38	game	
+0x0066B240	58	CPlayerClient::SendMsg07_NamedEvent_66B240	game	
+0x0066C2B0	141	CPlayerManager::FindPlayerByIndex	game	
+0x0066CD50	254	CPlayerServer::Reset_66CD50	game	
+0x0066CED0	34	CPlayerServer::EnterWorld	game	
+0x0066CF00	32	CPlayerServer::LeaveWorld	game	
+0x0066D7B0	59	CPlayerServer::SendMsgOpString_66D7B0	game	
+0x0066E7A0	47	CPlayerServer::SendMsg05_ItemObjects_66E7A0	game	
+0x0066EAC0	120	CPlayerServer::SendMsg0C_ItemValues	game	
+0x0066F1F0	80	CPlayerServer::SendMsg08_ChangeMap_66F1F0	game	
+0x00674310	288	CMMIOResource::OpenResource_674310	game	
+0x006745C0	167	CMMIOResource::OpenEntryByAccel_6745C0	game	
+0x00674670	49	CResourceBase::CloseFile	game	
+0x006748F0	26	CResourceBase::AccelIndex	game	CMMIOResource::OpenEntryByAccel_6745C0
+0x00674910	378	CResourceBase::CreateAccelTable	game	CMMIOResource::OpenResource_674310
+0x00675B40	37	CEffect::WriteNetStateA	game	
+0x00675CC0	78	CEffect::UpdateMovingFlag_675CC0	game	
+0x00678C70	32	CEffect_KindTicks_678C70	game	
+0x0067A2C0	176	CEffectLightning::UpdateEndpoints_67A2C0	game	
+0x0067CEC0	46	CEffectMoshka::FlyAway_67CEC0	game	
+0x0067EAA0	182	CSpellEffect::PowerFactor	game	
+0x0067EB60	168	CSpellEffect::AreaFactor	game	
+0x0067EC10	32	CSpellEffect::GetProtoVec64_67EC10	game	
+0x0067EC30	12	CSpellEffect::GetProtoFloat70_67EC30	game	
+0x0067EC40	108	CSpellEffect::LightDriftVector	game	
+0x0067ED60	146	CSpellEffect::RemoveEffectObjects	game	
+0x0067EEC0	7	CSpellEffect::GetEffectObject_67EEC0	game	
+0x0067EED0	7	CSpellEffect::GetEffectObject_67EED0	game	
+0x0067EEE0	7	CSpellEffect::GetEffectObject_67EEE0	game	
+0x0067EEF0	7	CSpellEffect::GetEffectObject_67EEF0	game	
+0x0067EF90	43	CSpellEffect::NotifyCasterPlayer	game	
+0x0067F360	165	CSpellEffect::CreateVisibilityEffect_67F360	game	
+0x0067F500	117	CSpellEffect::CreateLightning	game	
+0x006835A0	15	CSpellEffect::UpdateVolumesPlace0_6835A0	game	
+0x006838E0	110	CSpellEffect::HitTarget_6838E0	game	
+0x00684180	22	CSpellConstructor::ReleaseContainer_684180	game	
+0x00684280	27	CSpellConstructor::ReleaseContainer1_684280	game	
+0x006842E0	33	CSpellConstructor::RemoveRune_6842E0	game	
+0x00684310	25	SpellHolder_IsPerkKindAllowed_684310	game	
+0x00688660	137	SpellRegistry_ctor	game	
+0x00688D70	313	CSpellManager::ClearRegistry	game	
+0x006893E0	8	ReturnTrue_6893E0	game	
+0x00689B70	560	HashMapUint_InitBuckets	game	SpellRegistry_ctor
+0x00689E20	24	InitFields4_689E20	game	SpellRegistry_ctor
+0x00689FF0	90	HashTable_FreeNodes	game	CSpellManager::ClearRegistry
+0x0068A790	334	DwordVector_InsertRealloc4	game	HashMapUint_InitBuckets
+0x0068AB20	201	DwordBuffer_AllocCopy10	game	HashMapUint_InitBuckets
+0x0068B830	41	CSpell::SetPerkBytes_68B830	game	
+0x0068BE80	63	CSpellContainer::RemoveRune	game	CSpellConstructor::RemoveRune_6842E0
+0x0068C7F0	40	List16_EraseNode_68C7F0	game	CSpellContainer::RemoveRune
+0x0068D120	135	CLight::InitParallelPoint_68D120	game	
+0x0068D1B0	201	CLight::InitSpot_68D1B0	game	
+0x0068D450	323	CLight::ApplyPoint	game	
+0x0068DAF0	40	CLightManager::SetAmbient_68DAF0	game	
+0x0068DB20	42	CLightManager::SetOwnedObject_68DB20	game	
+0x0068DB50	76	CLightManager::SetObjectAndAmbient_68DB50	game	
+0x0068EA40	168	CMaterialManager::ApplyTemplate_68EA40	game	
+0x0068F860	234	CTexture::QueryPixelFormat	game	CTextureManager::CreateDefaultTexture
+0x0068F950	95	CTexture::FillManagedSurfaceDesc_68F950	game	
+0x0068F9B0	88	CTexture::FillStagingSurfaceDesc_68F9B0	game	
+0x00690930	61	CTexture::LoadFromResource_690930	game	
+0x00690EF0	170	CTexture::BuildPixelMap_690EF0	game	
+0x00691070	92	CTexture::FreeMipTables	game	
+0x00691D50	41	CTextureManager::CreateDefaultTexture	game	
+0x00692BF0	187	CTextureManager::ReloadAll	game	CWorldClient::ReloadAllTextures_565650
+0x00692CB0	6	ReturnTrue_692CB0	game	
+0x00692CC0	100	CTextureManager::ReleaseAll	game	CWorldClient::ReleaseAllTextures_565660
+0x00692E20	214	CTextureManager::PurgeOlderThan	game	
+0x00692F70	35	CTextureManager::FindCachedByKind_692F70	game	
+0x00692FA0	111	CTextureManager::FindCached_692FA0	game	
+0x00693970	747	CTextureManager::SaveComposedTexture	game	
+0x00693DE0	290	CTextureManager::TakeFromReleaseCacheByName_693DE0	game	
+0x006944E0	55	String_SumCharClass	game	
+0x00694660	65	CFileRegistry::Validate	game	
+0x00694930	204	CFileRegistry::GetEntries_694930	game	
+0x00694A00	76	CFileRegistry::GetChar_694A00	game	
+0x00694A50	76	CFileRegistry::GetUChar_694A50	game	
+0x00694AA0	78	CFileRegistry::GetShort_694AA0	game	
+0x00694AF0	78	CFileRegistry::GetUShort_694AF0	game	
+0x00694B40	76	CFileRegistry::GetLong_694B40	game	
+0x00694C30	76	CFileRegistry::GetULong_694C30	game	
+0x00694CD0	71	CFileRegistry::GetDouble_694CD0	game	
+0x00694E50	352	CFileRegistry::GetByteArrayAligned_694E50	game	
+0x00694FB0	121	CFileRegistry::GetByteArray_694FB0	game	
+0x00695030	358	CFileRegistry::GetWordArrayAligned_695030	game	
+0x006951A0	123	CFileRegistry::GetWordArray_6951A0	game	
+0x00695220	357	CFileRegistry::GetDwordArrayAligned_695220	game	
+0x00695390	121	CFileRegistry::GetDWordArray_695390	game	
+0x00695580	121	CFileRegistry::GetUIntArray_695580	game	
+0x00695770	358	CFileRegistry::GetDoubleArrayAligned_695770	game	
+0x006959C0	83	CFileRegistry::GetCPoint_6959C0	game	
+0x00695A20	115	CFileRegistry::GetCRect_695A20	game	
+0x00695AA0	83	CFileRegistry::GetCSize_695AA0	game	
+0x00695B00	23	AlignedAlloc32_695B00	game	CFileRegistry::GetByteArrayAligned_694E50
+0x00695B20	24	AlignedAlloc32_695B20	game	CFileRegistry::GetWordArrayAligned_695030
+0x00695B40	27	AlignedAlloc32_695B40	game	CFileRegistry::GetDwordArrayAligned_695220
+0x00695B60	27	AlignedAlloc32_695B60	game	CFileRegistry::GetDoubleArrayAligned_695770
+0x00695B90	76	CIniFileName::CIniFileName	game	
+0x00695C10	5	CString::Thunk_Empty_695C10	game	AppSettings::ReadFromIni
+0x00695C20	232	CIniFile::GetSectionNames_695C20	game	
+0x00695E60	28	CIniFile::GetChar_695E60	game	
+0x00695E80	32	CIniFile::GetUChar_695E80	game	
+0x00695EA0	28	CIniFile::GetShort_695EA0	game	
+0x00695EC0	32	CIniFile::GetUShort_695EC0	game	
+0x00695EE0	27	CIniFile::GetLong_695EE0	game	
+0x00695F00	27	CIniFile::GetInt	game	AppSettings::ReadFromIni
+0x00695F20	27	CIniFile::GetInt2	game	AppSettings::ReadFromIni
+0x00695F40	27	CIniFile::GetULong_695F40	game	
+0x00695F60	28	CIniFile::GetFloatWrap	game	AppSettings::ReadFromIni
+0x00695F80	164	CIniFile::GetFloat	game	CIniFile::GetFloatWrap
+0x006961D0	540	CIniFile::GetIntArray	game	
+0x006963F0	537	CIniFile::GetByteArray	game	
+0x00696610	541	CIniFile::GetWordArrayAligned	game	
+0x006969F0	302	CIniFile::GetByteArrayMfc	game	
+0x00696B20	304	CIniFile::GetWordArray	game	
+0x00696C50	302	CIniFile::GetDwordArray	game	
+0x00696D80	222	CIniFile::GetDwordArrayDirect	game	
+0x00696E60	42	CIniFile::WriteString	game	AppSettings::WriteToIni
+0x00696E90	24	CIniFile::WriteChar_696E90	game	
+0x00696EB0	28	CIniFile::WriteUChar_696EB0	game	
+0x00696ED0	24	CIniFile::WriteShort_696ED0	game	
+0x00696EF0	28	CIniFile::WriteUShort_696EF0	game	
+0x00696F10	23	CIniFile::WriteLong_696F10	game	
+0x00696F30	23	CIniFile::WriteInt_Thunk	game	AppSettings::WriteToIni
+0x00696F50	137	CIniFile::WriteInt	game	AppSettings::WriteToIni
+0x00696FE0	137	CIniFile::WriteBool	game	CIniFile::WriteUChar_696EB0
+0x00697070	142	CIniFile::WriteFloat	game	AppSettings::WriteToIni
+0x00697100	142	CIniFile::WriteStringFmt	game	
+0x00697190	259	CIniFile::WriteStringList	game	
+0x006972D0	50	Reg_CreateKey_6972D0	game	
+0x00697310	36	Reg_OpenKey_697310	game	
+0x006973C0	145	CWinRegistry::SetDWordValue_6973C0	game	
+0x00697570	148	CWinRegistry::SetBinary_697570	game	
+0x00697610	160	CWinRegistry::GetDWordValue_697610	game	
+0x006978A0	212	CWinRegistry::GetBinary_6978A0	game	
+0x00697980	154	CWinRegistry::SetChar_697980	game	
+0x00697A20	158	CWinRegistry::SetUChar_697A20	game	
+0x00697AC0	154	CWinRegistry::SetShort_697AC0	game	
+0x00697B60	158	CWinRegistry::SetUShort_697B60	game	
+0x00697C00	153	CWinRegistry::SetLong_697C00	game	
+0x00697DE0	153	CWinRegistry::SetULong_697DE0	game	
+0x00697F20	145	CWinRegistry::SetDouble_697F20	game	
+0x00698030	145	CWinRegistry::SetCPoint_698030	game	
+0x006980D0	145	CWinRegistry::SetCRect_6980D0	game	
+0x00698170	145	CWinRegistry::SetCSize_698170	game	
+0x00698210	164	CWinRegistry::GetChar_698210	game	
+0x006982C0	169	CWinRegistry::GetUChar_6982C0	game	
+0x00698370	168	CWinRegistry::GetShort_698370	game	
+0x00698420	173	CWinRegistry::GetUShort_698420	game	
+0x006984D0	160	CWinRegistry::GetLong_6984D0	game	
+0x006986B0	160	CWinRegistry::GetULong_6986B0	game	
+0x006987F0	169	CWinRegistry::GetDouble_6987F0	game	
+0x00698920	212	CWinRegistry::GetCPoint_698920	game	
+0x00698A00	185	CWinRegistry::GetCRect_698A00	game	
+0x00698AC0	212	CWinRegistry::GetCSize_698AC0	game	
+0x00698BA0	237	CWinRegistry::GetSubKeyNames_698BA0	game	
+0x00698C90	283	CWinRegistry::GetValueNames_698C90	game	
+0x00698DB0	29	CWinRegistry::DeleteKey_698DB0	game	
+0x00698DD0	83	CWinRegistry::DeleteValue_698DD0	game	
+0x00698FE0	158	ShopStock::ClearLists_698FE0	game	
+0x00699310	155	ShopStock::RemoveMaterial_699310	game	
+0x0069A440	57	ShopStock::HasSpellProtoByName_69A440	game	
+0x0069E480	38	DwordRange_Copy_69E480	game	ShopStock::ClearLists_698FE0
+0x0069E4B0	38	DwordRange_Copy_69E4B0	game	ShopStock::ClearLists_698FE0
+0x006A00C0	69	CItem::GetMaterialCode_6A00C0	game	
+0x006A0F50	18	CItemWeapon::GetBaseModelName_6A0F50	game	
+0x006A1760	18	CItemWeapon::GetFigurePartNames_6A1760	game	
+0x006A29F0	81	WeaponId_IsBowOrCrossbow_6A29F0	game	
+0x006A2CD0	97	WeaponId_GetSkillBonusFloat_6A2CD0	game	
+0x006A35D0	169	ArmorProto_FormatModelName_6A35D0	game	
+0x006A39C0	25	ArmorType_SlotClass_6A39C0	game	
+0x006A3A20	79	ArmorId_IsBodyArmor_6A3A20	game	
+0x006A5C20	43	CItemConstructor::SetItem	game	
+0x006AD4A0	138	ItemsDb_GetQuestItemNames_6AD4A0	game	
+0x006AD530	80	ItemsDb_FindAnyProtoByName_6AD530	game	
+0x006B4610	126	CMusicSystem::Done_6B4610	game	
+0x006B5170	122	CMusicSystem::PlayCredits	game	
+0x006B5CA0	39	SoundChannel::Reset_6B5CA0	game	
+0x006B5D20	140	SoundVolume::Reset	game	
+0x006B5DB0	76	SoundVolume::SetPercent	game	
+0x006B5E00	50	SoundVolume::StartFadeOut_6B5E00	game	
+0x006B5E40	50	SoundVolume::StartFadeIn_6B5E40	game	
+0x006B6820	30	Miles_GetDirectSound_6B6820	game	
+0x006B6840	96	DSoundEnum_AddDescription_6B6840	game	DSound_EnumDeviceNames_6B69C0
+0x006B69C0	23	DSound_EnumDeviceNames_6B69C0	game	
+0x006B6A20	12	SequenceThread_Entry_6B6A20	game	
+0x006B6C60	84	SoundChannelArray_VecDelDtor_6B6C60	game	
+0x006B7610	297	CSoundManager::UpdateAll3D	game	
+0x006B7AA0	7	CSoundManager::GetField20C_6B7AA0	game	
+0x006B7BF0	27	CSoundManager::ReleaseCachedSample_6B7BF0	game	
+0x006B95C0	277	CSoundManager::GetSoundDuration_6B95C0	game	
+0x006B9910	56	AmbientSlot_Reset_6B9910	game	
+0x006BA0F0	70	StreamSlot_Reset_6BA0F0	game	
+0x006BA280	66	CSoundManager::FindStreamSlot_6BA280	game	
+0x006BAD00	61	MusicBlock_SwapBuffer_6BAD00	game	
+0x006BAD40	125	CSoundManager::MusicSetVolume	game	
+0x006BADC0	83	CSoundManager::LoadTrackMarkers_6BADC0	game	
+0x006BAF60	28	CSoundManager::MusicPause_6BAF60	game	
+0x006BAF80	28	CSoundManager::MusicResume_6BAF80	game	
+0x006BB8A0	99	MusicStream_ReadAt_6BB8A0	game	
+0x006BBA00	57	CSoundManager::MusicLoadMarkers	game	
+0x006BBA40	3	dead_6BBA40	game	
+0x006BBA50	5	ReturnZero_6BBA50	game	
+0x006BBA60	75	Sequence_EndCallback_6BBA60	game	CSoundManager::SequenceRestart
+0x006BBAB0	5	ReturnZero_6BBAB0	game	
+0x006BBAD0	175	CSoundManager::SequenceGetCurrentName	game	
+0x006BBB80	240	CSoundManager::SequenceRestart	game	CSoundManager::SequenceThreadProc
+0x006BBC70	60	CSoundManager::SequenceStart	game	
+0x006BBCB0	318	CSoundManager::SequenceThreadProc	game	SequenceThread_Entry_6B6A20
+0x006BE470	3676	OrientedBox_BuildPlanes_6BE470	game	
+0x006BF2D0	283	OrientedBox_ContainsPoint_6BF2D0	game	
+0x006C42A0	106	TerrainSector_Pack	game	CTerrain::SaveModifiedSectors
+0x006C4310	769	TerrainSector_PackVertex	game	TerrainSector_Pack
+0x006C4620	49	TerrainSector_SetTile	game	CTerrain::SetTile
+0x006C4660	48	TerrainSector_GetTile	game	CTerrain::GetTileAtPos_6CCA20
+0x006C5A60	52	CTerrain::BuildSineTable_6C5A60	game	
+0x006C5EA0	163	CTerrain::ReleaseTextures	game	
+0x006C5F50	275	CTerrain::SetRotationQuat	game	
+0x006C6440	26	CTerrain::RenderAllPasses_6C6440	game	
+0x006C66B0	48	CTerrain::SetLodFloor_6C66B0	game	
+0x006C67E0	205	CTerrain::SaveModifiedSectors	game	CTerrain::SetTile
+0x006C7FF0	205	CTerrain::AllocSectorGrid	game	
+0x006C80C0	115	CTerrain::FreeSectorGrid	game	
+0x006C84E0	191	CTerrain::UnloadAllSectors	game	
+0x006C8990	905	CTerrain::SnapQuadsToGround	game	
+0x006C8D20	20	StaticBuf_AtexitDtor_6C8D20	game	CTerrain::SnapQuadsToGround
+0x006C9560	897	CTerrain::TraceRayToGround	game	
+0x006C98F0	2164	CTerrain::SetVisibleQuad	game	CTerrain::SetVisibleSegment_6CA170
+0x006CA170	240	CTerrain::SetVisibleSegment_6CA170	game	
+0x006CAF70	166	CTerrain::LinkLightToSectors_6CAF70	game	
+0x006CB2F0	109	CTerrain::CountAmbientDayFiles_6CB2F0	game	
+0x006CBD10	183	CTerrain::SetVertexHeight	game	CTerrain::SetVertexHeightAt_6CBDD0
+0x006CBDD0	55	CTerrain::SetVertexHeightAt_6CBDD0	game	
+0x006CBE10	72	CTerrain::RaiseVertexAt_6CBE10	game	
+0x006CBE60	275	CTerrain::SetSharedVertexPos	game	CTerrain::SetVertexHeight
+0x006CBF80	641	CTerrain::CollectSharedVertexSlots	game	CTerrain::CollectLeftEdgeVertices
+0x006CC210	29	SharedVertexSlot::CopyCtor	game	CTerrain::CollectSharedVertexSlots
+0x006CC230	102	CTerrain_SplitSize32	game	CTerrain::CollectSharedVertexSlots
+0x006CC2A0	311	CTerrain::CollectLeftEdgeVertices	game	CTerrain::SetSharedVertexPos
+0x006CC3E0	326	CTerrain::CollectBottomEdgeVertices	game	CTerrain::ComputeVertexNormal
+0x006CC530	453	CTerrain::ComputeVertexNormal	game	CTerrain::SetVertexHeight
+0x006CC700	237	Normal_AccumulateTriangle	game	CTerrain::ComputeVertexNormal
+0x006CC870	90	CTerrain::SetTileAtWorld	game	
+0x006CC8D0	325	CTerrain::SetTile	game	CTerrain::SetTileAtWorld
+0x006CCA20	161	CTerrain::GetTileAtPos_6CCA20	game	
+0x006CCAD0	93	CTerrain::GetTile_6CCAD0	game	
+0x006CCB30	139	CTerrain::GetTileTexRect_6CCB30	game	
+0x006CCBC0	7	CTerrain::GetTileTypeCount_6CCBC0	game	
+0x006CCBD0	99	CTerrain::GetSecData_6CCBD0	game	
+0x006CCC40	736	CTerrain::WeldSecSeams_6CCC40	game	
+0x006CE100	26	AlignedAlloc32_6CE100	game	CTerrain::SnapQuadsToGround
+0x006CE140	307	DwordArray_SetSize_6CE140	game	CTerrain::CollectLeftEdgeVertices
+0x006CE280	301	DwordArray_SetSize_6CE280	game	CTerrain::CollectSharedVertexSlots
+0x006CE3B0	340	CArray16_SetAtGrow_6CE3B0	game	CTerrain::CollectSharedVertexSlots
+0x006CE510	307	DwordArray_SetSize_6CE510	game	CTerrain::CollectBottomEdgeVertices
+0x006CED50	131	CPrintDecal::SetTexture_6CED50	game	
+0x006CF310	84	CPrintDecal::SetPosition_6CF310	game	
+0x006D4190	55	Dword3_SerializeTags_6D4190	game	
+0x006D4A80	29	CBitmapDib_operator_ReadObject_6D4A80	game	
+0x006D4D40	331	CBitmapDib::LoadFile	game	
+0x006D4EC0	402	CBitmapDib::CopyToMapFile_6D4EC0	game	
+0x006D5080	184	CBitmapDib::AttachMemory_6D5080	game	
+0x006D5170	52	CBitmapDib::UsePalette_6D5170	game	
+0x006D51B0	118	Bitmap_Draw	game	
+0x006D5230	142	CBitmapDib::DrawAt_6D5230	game	
+0x006D52C0	124	Bitmap_DrawRect	game	
+0x006D5340	178	Bitmap_DrawStretch	game	
+0x006D5400	124	Bitmap_DrawRectSrc	game	
+0x006D5480	65	Bitmap_CreateDibSection	game	
+0x006D5560	150	CBitmapDib::SetSystemPalette_6D5560	game	
+0x006D5600	50	CBitmapDib::CreateBitmap_6D5600	game	
+0x006D5640	672	CBitmapDib::Compress_6D5640	game	
+0x006D5BF0	1475	CBitmapDib::LoadMmpMipLevel	game	CBitmapDib::LoadMmpLevelFromStream
+0x006D6200	1464	CBitmapDib::LoadMmpMipLevelMem_6D6200	game	
+0x006D6800	207	CBitmapDib::LoadMmpLevelFromStream	game	
+0x006D68F0	74	CBitmapDib::ComputePaletteSize_6D68F0	game	
+0x006D6970	59	CBitmapDib::ComputeMetrics_6D6970	game	
+0x006D6A70	49	FileMapping_Close	game	
+0x006D6AF0	21	CBitmapDib::GetDimensions_6D6AF0	game	
+0x006D6B10	123	CBitmapDib::GetPixel24_6D6B10	game	
+0x006D6B90	123	CBitmapDib::SetPixel24_6D6B90	game	
+0x006D6C10	261	CBitmapDib::FlipVertical_6D6C10	game	
+0x006D83E0	34	AckCode_Category_6D83E0	game	
+0x006E36E0	64	AcksLine28_Serialize	library	
+0x006E3720	79	AcksLine2C_Serialize	library	
+0x006E3770	15	StringRecord_Serialize_6E3770	library	
+0x006E5F80	6	BINKW32_BinkClose	library	
+0x006E5F86	6	BINKW32_BinkGoto	library	
+0x006E5F8C	6	BINKW32_BinkCopyToBuffer	library	
+0x006E5F92	6	BINKW32_BinkDoFrame	library	
+0x006E5F98	6	BINKW32_BinkDDSurfaceType	library	
+0x006E5F9E	6	BINKW32_BinkOpen	library	
+0x006E5FA4	6	BINKW32_BinkNextFrame	library	
+0x006E5FAA	6	BINKW32_BinkWait	library	
+0x006E5FB0	6	BINKW32_BinkSetFrameRate	library	
+0x006E5FB6	6	BINKW32_BinkSetVolume	library	
+0x006E5FBC	6	BINKW32_BinkSetSoundSystem	library	
+0x006E5FC2	6	BINKW32_BinkOpenMiles	library	
+0x006E5FC8	6	MSS32_AIL_end_sample	library	
+0x006E5FCE	6	MSS32_AIL_startup	library	
+0x006E5FD4	6	MSS32_AIL_shutdown	library	
+0x006E5FDA	6	MSS32_AIL_get_DirectSound_info	library	
+0x006E5FE0	6	MSS32_AIL_set_sample_user_data	library	
+0x006E5FE6	6	MSS32_AIL_allocate_sample_handle	library	
+0x006E5FEC	6	MSS32_AIL_set_DirectSound_HWND	library	
+0x006E5FF2	6	MSS32_AIL_last_error	library	
+0x006E5FF8	6	MSS32_AIL_waveOutOpen	library	
+0x006E5FFE	6	MSS32_AIL_set_preference	library	
+0x006E6004	6	MSS32_AIL_midiOutClose	library	
+0x006E600A	6	MSS32_AIL_waveOutClose	library	
+0x006E6010	6	MSS32_AIL_release_sequence_handle	library	
+0x006E6016	6	MSS32_AIL_end_sequence	library	
+0x006E601C	6	MSS32_AIL_mem_free_lock	library	
+0x006E6022	6	MSS32_AIL_release_sample_handle	library	
+0x006E6028	6	MSS32_AIL_stop_sample	library	
+0x006E602E	6	MSS32_AIL_resume_sample	library	
+0x006E6034	6	MSS32_AIL_sample_user_data	library	
+0x006E603A	6	MSS32_AIL_set_sample_pan	library	
+0x006E6040	6	MSS32_AIL_set_sample_volume	library	
+0x006E6046	6	MSS32_AIL_sample_position	library	
+0x006E604C	6	MSS32_AIL_start_sample	library	
+0x006E6052	6	MSS32_AIL_set_sample_ms_position	library	
+0x006E6058	6	MSS32_AIL_set_sample_reverb	library	
+0x006E605E	6	MSS32_AIL_register_EOS_callback	library	
+0x006E6064	6	MSS32_AIL_set_sample_loop_count	library	
+0x006E606A	6	MSS32_AIL_init_sample	library	
+0x006E6070	6	MSS32_AIL_set_sample_file	library	
+0x006E6076	6	MSS32_AIL_mem_alloc_lock	library	
+0x006E607C	6	MSS32_AIL_decompress_ASI	library	
+0x006E6082	6	MSS32_AIL_set_named_sample_file	library	
+0x006E6088	6	MSS32_AIL_WAV_info	library	
+0x006E608E	6	MSS32_AIL_set_sample_position	library	
+0x006E6094	6	MSS32_AIL_set_sample_processor	library	
+0x006E609A	6	MSS32_AIL_set_sample_playback_rate	library	
+0x006E60A0	6	MSS32_AIL_set_sample_type	library	
+0x006E60A6	6	MSS32_AIL_minimum_sample_buffer_size	library	
+0x006E60AC	6	MSS32_RIB_find_file_provider	library	
+0x006E60B2	6	MSS32_AIL_sample_buffer_ready	library	
+0x006E60B8	6	MSS32_AIL_load_sample_buffer	library	
+0x006E60BE	6	MSS32_AIL_start_sequence	library	
+0x006E60C4	6	MSS32_AIL_sequence_user_data	library	
+0x006E60CA	6	MSS32_AIL_sequence_ms_position	library	
+0x006E60D0	6	MSS32_AIL_register_sequence_callback	library	
+0x006E60D6	6	MSS32_AIL_set_sequence_user_data	library	
+0x006E60DC	6	MSS32_AIL_init_sequence	library	
+0x006E6154	6	WSOCK32_listen	library	TcpListener_Open_47C550
+0x006E615A	6	WSOCK32_accept	library	CTcpNetDriver::AcceptNewClient_dead
+0x006E6160	6	WSOCK32_WSAFDIsSet	library	CTcpNetDriver::PollSockets_47D190
+0x006E61F6	6	WINMM_timeGetTime	library	
+0x006E61FC	6	WINMM_mmioSeek	library	
+0x006E6202	6	WINMM_mmioRead	library	
+0x006E6208	6	WINMM_mmioOpenA	library	
+0x006E620E	6	WINMM_mmioClose	library	
+0x006E68B8	17	CFileFind::GetLength64	library	
+0x006E6A84	13	CGdiObject::CGdiObject	library	CDC::DrawDragRect
+0x006E6A91	28	CRgn::DeletingDtor	library	CDC::DrawDragRect
+0x006E6E28	78	xGetSystemMetrics	library	
+0x006E6E76	86	xMonitorFromPoint	library	
+0x006E7020	241	xEnumDisplayMonitors	library	
+0x006E7195	11	CString::CString_empty	library	CRecentFileList::CRecentFileList
+0x006E71A0	93	CMenu::GetMenuString	library	CRecentFileList::UpdateMenu
+0x006E730C	16	_set_fastflag_6E730C	library	
+0x006E7334	9	acos	library	
+0x006E74C2	26	__CxxLongjmpUnwind	library	
+0x006E7853	119	_beginthread	library	Thread_StartMethod
+0x006E78CA	116	_threadstart	library	_beginthread
+0x006E7D02	61	exception::exception(const_char_ptr)	library	
+0x006E7D89	31	exception::operator=	library	
+0x006E7E10	27	type_info::operator==	library	
+0x006E7E2B	28	type_info::operator!=	library	
+0x006E7E47	31	type_info::before	library	
+0x006E7E66	4	type_info::raw_name	library	
+0x006E7E6A	11	type_info::type_info(const_type_info&)	library	
+0x006E7E75	5	type_info::operator=	library	
+0x006E80E3	186	_atoi64	library	
+0x006E81B9	9	pow	library	
+0x006E83D4	9	asin	library	
+0x006E8D59	6	_query_new_handler	library	
+0x006E8DC9	15	_cexit	library	
+0x006E8DD8	15	_c_exit	library	
+0x006E91B8	8	_toupper	library	
+0x006E9329	40	isupper	library	
+0x006E9351	40	islower	library	
+0x006E93A1	45	isxdigit	library	
+0x006E93F6	40	ispunct	library	
+0x006E941E	46	isalnum	library	
+0x006E947A	46	isgraph	library	
+0x006E94A8	40	iscntrl	library	
+0x006E94D0	13	__isascii	library	
+0x006E94DD	8	__toascii	library	
+0x006E94E5	61	__iscsymf	library	
+0x006E9522	61	__iscsym	library	
+0x006E955F	65	printf	library	Chunk3ds_ReadColor_4A08A0
+0x006E95A0	10	fmod	library	
+0x006E995E	17	_ismbbkalnum	library	
+0x006E996F	17	_ismbbkprint	library	
+0x006E9980	17	_ismbbkpunct	library	
+0x006E9991	20	_ismbbalnum	library	
+0x006E99A5	20	_ismbbalpha	library	
+0x006E99B9	20	_ismbbgraph	library	
+0x006E99CD	20	_ismbbprint	library	
+0x006E99E1	17	_ismbbpunct	library	
+0x006E9A03	17	_ismbbtrail	library	
+0x006E9A14	39	_ismbbkana	library	
+0x006E9A81	17	iswalpha	library	
+0x006E9A92	14	iswupper	library	
+0x006E9AA0	14	iswlower	library	
+0x006E9AAE	14	iswdigit	library	
+0x006E9ABC	17	iswxdigit	library	
+0x006E9ACD	14	iswspace	library	
+0x006E9ADB	14	iswpunct	library	
+0x006E9AE9	17	iswalnum	library	
+0x006E9AFA	17	iswprint	library	
+0x006E9B0B	17	iswgraph	library	
+0x006E9B1C	14	iswcntrl	library	
+0x006E9B2A	12	iswascii	library	
+0x006E9BBF	42	_ltoa	library	
+0x006E9BE9	27	_ultoa	library	
+0x006E9C04	49	_i64toa	library	
+0x006E9C35	134	x64toa	library	_i64toa
+0x006E9CBB	27	_ui64toa	library	
+0x006EA208	16	_getmbcp	library	
+0x006EA996	93	wcstombs	library	CTextManager::LoadTextAnsi_4DEE60
+0x006EA9F3	431	_wcstombs_lk	library	wcstombs
+0x006EABA2	47	wcsncnt	library	_wcstombs_lk
+0x006EAEB0	60	fprintf	library	CAIMap::DumpPassability
+0x006EB8FF	200	_findnext	library	
+0x006EB9C7	32	_findclose	library	
+0x006EBA4B	8	_tolower	library	
+0x006EBB8D	19	_statusfp	library	
+0x006EBBA0	20	_clearfp	library	
+0x006EBBFF	43	_fpreset	library	
+0x006EBD45	53	_abstract_sw	library	_statusfp
+0x006EBD9B	37	_chgsign	library	
+0x006EBDC0	22	_scalb	library	
+0x006EBDD6	231	_logb	library	
+0x006EBEBD	661	_scalb_or_logb_6EBEBD	library	
+0x006EC152	20	_finite	library	
+0x006EC166	46	_isnan	library	
+0x006EC81E	138	_mbsupr	library	CString::MakeUpper
+0x006EC932	106	_mbsrev	library	CString::MakeReverse
+0x006ECB29	143	_mbsspn	library	CString::SpanIncluding
+0x006ECBB8	143	_mbscspn	library	CString::SpanExcluding
+0x006EDB10	14	_mkgmtime	library	
+0x006EE048	143	_Getdays	library	
+0x006EE0D7	149	_Getmonths	library	
+0x006EE16C	562	_Gettnames	library	
+0x006EEE90	9	_expand_finally_oldsbh	library	
+0x006EF420	103	_trandisp1	library	__cintrindisp1
+0x006EF513	10	_rtindfpop	library	_rtindfnpop
+0x006EF51D	7	_rtindfnpop	library	
+0x006EF52B	2	_rtonepop	library	dead_6F1376
+0x006EF52D	5	_rtonenpop	library	_rtonepop
+0x006EF532	43	_tosnan1	library	
+0x006EF5E3	7	_rtsignfix_6EF5E3	library	
+0x006EF725	20	_check_overflow_exit	library	
+0x006F00A0	30	_mtterm	library	
+0x006F01D8	6	KERNEL32_GetCurrentThreadId_thunk2	library	
+0x006F01DE	6	KERNEL32_GetCurrentThread_thunk2	library	
+0x006F0245	24	unexpected	library	
+0x006F0691	27	seh_longjmp_unwind_4	library	
+0x006F06D5	108	_mtdeletelocks	library	_mtterm
+0x006F07B7	24	__crtExitProcess_fatal_6F07B7	library	
+0x006F1060	44	_add_exp	library	
+0x006F108C	36	_set_bexp	library	
+0x006F1320	17	_powentry_87tran	library	dead_6F1376
+0x006F1331	69	_expentry_87tran	library	_powentry_87tran
+0x006F1376	174	dead_6F1376	library	_powentry_87tran
+0x006F1424	5	_exp_inf_87tran_chunk_6F1424	library	dead_6F1376
+0x006F1429	7	dead_6F1429	library	
+0x006F1471	13	_exp_inf_87tran	library	
+0x006F147E	67	_exp_split	library	_expentry_87tran
+0x006F14C1	52	_isintTOS_87tran	library	dead_6F1376
+0x006F14F5	50	_powhlp_call_6F14F5	library	
+0x006F27BD	84	_ioterm	library	
+0x006F2BBE	61	__cintrindisp1	library	
+0x006F2BFB	72	__ctrandisp2	library	fmod
+0x006F2C43	7	_ctrandisp_errcheck	library	__ctrandisp2
+0x006F2D7B	51	__ctrandisp1	library	
+0x006F2DAE	60	__fload	library	__ctrandisp2
+0x006F2DF0	279	_fdiv_main_routine	library	_fdivp_sti_st
+0x006F2F07	41	_adj_fdiv_r	library	
+0x006F33A6	19	_fdivp_sti_st	library	__adj_fdiv_m32
+0x006F33B9	19	_fdivrp_sti_st	library	_adj_fdivr_m32
+0x006F33CC	76	__adj_fdiv_m32	library	
+0x006F3418	76	_adj_fdiv_m64	library	
+0x006F3464	52	_adj_fdiv_m16i	library	
+0x006F3498	52	_adj_fdiv_m32i	library	
+0x006F34CC	76	_adj_fdivr_m32	library	
+0x006F3518	76	_adj_fdivr_m64	library	
+0x006F3564	52	_adj_fdivr_m16i	library	
+0x006F3598	52	_adj_fdivr_m32i	library	
+0x006F35CC	21	_safe_fdiv	library	
+0x006F35E1	21	_safe_fdivr	library	_expentry_87tran
+0x006F38AE	518	_fprem1_common	library	_adj_fprem1
+0x006F3AB4	181	_adj_fprem1	library	_safe_fprem1
+0x006F3B69	6	_safe_fprem	library	
+0x006F3B6F	6	_safe_fprem1	library	
+0x006F3B75	3	_adj_fpatan	library	
+0x006F3B78	3	_adj_fptan	library	
+0x006F3B7B	82	iswctype	library	iswalpha
+0x006F3BCD	16	is_wctype	library	
+0x006F5543	168	_heap_term	library	
+0x006F55EB	31	_get_sbh_threshold	library	
+0x006F560A	179	__sbh_set_threshold	library	
+0x006F6204	209	__sbh_heapmin	library	
+0x006F62D5	815	__sbh_heap_check	library	
+0x006F6604	6	_get_old_sbh_threshold	library	
+0x006F660A	28	_set_old_sbh_threshold	library	
+0x006F6CF3	350	__old_sbh_heap_check	library	
+0x006F79DD	89	_chsize	library	
+0x006F7C1D	386	signal	library	
+0x006F7D9F	98	_ctrlevent_capture	library	signal
+0x006F7FC0	9	__fpecode	library	
+0x006F7FC9	9	__pxcptinfoptrs	library	_fpreset
+0x006F7FD2	486	ldexp	library	_scalb
+0x006F87D4	49	_GET_RTERRMSG	library	
+0x006F8810	48	_strrev	library	_mbsrev
+0x006F888E	41	_getdcwd	library	
+0x006F89D0	62	strspn	library	_mbsspn
+0x006F8ACF	22	_tzset	library	
+0x006F940B	122	_ld12told	library	_atoldbl
+0x006F94B2	46	_atoldbl	library	
+0x006F9E5A	60	__STRINGTOLD	library	
+0x006FA193	6	localeconv	library	
+0x006FA4BD	23	strtoul	library	
+0x006FA5FA	41	ungetc	library	
+0x006FA691	89	_setmode	library	
+0x006FA7D4	33	getenv	library	
+0x006FB70E	6	KERNEL32_MoveFileA	library	
+0x006FB714	6	KERNEL32_GetTickCount	library	
+0x006FB71A	6	KERNEL32_GetDiskFreeSpaceA	library	
+0x006FB720	6	KERNEL32_GetProcAddress	library	
+0x006FB726	6	KERNEL32_GetModuleHandleA	library	
+0x006FB72C	6	KERNEL32_LeaveCriticalSection	library	
+0x006FB732	6	KERNEL32_EnterCriticalSection	library	
+0x006FB738	6	KERNEL32_CreateDirectoryA	library	
+0x006FB73E	6	KERNEL32_GetVolumeInformationA	library	
+0x006FB744	6	KERNEL32_Sleep	library	
+0x006FB74A	6	KERNEL32_OutputDebugStringA	library	
+0x006FB750	6	KERNEL32_FreeLibrary	library	
+0x006FB756	6	KERNEL32_LoadLibraryA	library	
+0x006FB75C	6	KERNEL32_GetComputerNameA	library	
+0x006FB762	6	KERNEL32_GlobalMemoryStatus	library	
+0x006FB768	6	KERNEL32_GetSystemInfo	library	
+0x006FB76E	6	KERNEL32_GetVersionExA	library	
+0x006FB774	6	KERNEL32_InitializeCriticalSection	library	
+0x006FB77A	6	KERNEL32_DeleteCriticalSection	library	
+0x006FB780	6	KERNEL32_GetCurrentDirectoryA	library	
+0x006FB786	6	KERNEL32_DeleteFileA	library	
+0x006FB78C	6	KERNEL32_CopyFileA	library	
+0x006FB792	6	KERNEL32_GetLocalTime	library	
+0x006FB798	6	KERNEL32_SetEvent	library	
+0x006FB79E	6	KERNEL32_CreateEventA	library	
+0x006FB7A4	6	KERNEL32_CloseHandle	library	
+0x006FB7AA	6	KERNEL32_WaitForSingleObject	library	
+0x006FB7B0	6	KERNEL32_RemoveDirectoryA	library	
+0x006FB7B6	6	KERNEL32_MulDiv	library	
+0x006FB7BC	6	KERNEL32_FindClose	library	
+0x006FB7C2	6	KERNEL32_FindNextFileA	library	
+0x006FB7C8	6	KERNEL32_FindFirstFileA	library	
+0x006FB7CE	6	KERNEL32_UnmapViewOfFile	library	
+0x006FB7D4	6	KERNEL32_MapViewOfFile	library	
+0x006FB7DA	6	KERNEL32_CreateFileMappingA	library	
+0x006FB7E0	6	KERNEL32_GetFileSize	library	
+0x006FB7E6	6	KERNEL32_GetLastError	library	
+0x006FB7EC	6	KERNEL32_CreateFileA	library	
+0x006FB7F2	6	KERNEL32_SetFileTime	library	
+0x006FB7F8	6	KERNEL32_SystemTimeToFileTime	library	
+0x006FB7FE	6	KERNEL32_GetFileInformationByHandle	library	
+0x006FB804	6	KERNEL32_GetSystemTime	library	
+0x006FB80A	6	KERNEL32_FlushViewOfFile	library	
+0x006FB810	6	KERNEL32_GetPrivateProfileSectionNamesA	library	
+0x006FB816	6	KERNEL32_GetPrivateProfileSectionA	library	
+0x006FB81C	6	KERNEL32_GetPrivateProfileIntA	library	
+0x006FB822	6	KERNEL32_GetPrivateProfileStringA	library	
+0x006FB828	6	KERNEL32_WritePrivateProfileStringA	library	
+0x006FB82E	6	KERNEL32_GlobalFree	library	
+0x006FB834	6	KERNEL32_GlobalUnlock	library	
+0x006FB83A	6	KERNEL32_lstrcmpA	library	
+0x006FB840	6	KERNEL32_lstrlenA	library	
+0x006FB846	6	KERNEL32_InterlockedIncrement	library	
+0x006FB84C	6	KERNEL32_InterlockedDecrement	library	
+0x006FB852	6	KERNEL32_WideCharToMultiByte	library	
+0x006FB858	6	KERNEL32_MultiByteToWideChar	library	
+0x006FB85E	6	KERNEL32_DuplicateHandle	library	
+0x006FB864	6	KERNEL32_GetCurrentProcess	library	
+0x006FB86A	6	KERNEL32_ReadFile	library	
+0x006FB870	6	KERNEL32_WriteFile	library	
+0x006FB876	6	KERNEL32_SetFilePointer	library	
+0x006FB87C	6	KERNEL32_FlushFileBuffers	library	
+0x006FB882	6	KERNEL32_LockFile	library	
+0x006FB888	6	KERNEL32_UnlockFile	library	
+0x006FB88E	6	KERNEL32_SetEndOfFile	library	
+0x006FB894	6	KERNEL32_lstrcpyA	library	
+0x006FB89A	6	KERNEL32_lstrcpynA	library	
+0x006FB8A0	6	KERNEL32_GetFullPathNameA	library	
+0x006FB8A6	6	KERNEL32_GetStringTypeExA	library	
+0x006FB8AC	6	KERNEL32_GetThreadLocale	library	
+0x006FB8B2	6	KERNEL32_lstrcmpiA	library	
+0x006FB8B8	6	KERNEL32_GetShortPathNameA	library	
+0x006FB8BE	6	KERNEL32_GetModuleFileNameA	library	
+0x006FB8C4	6	KERNEL32_SetLastError	library	
+0x006FB8CA	6	KERNEL32_LocalFree	library	
+0x006FB8D0	6	KERNEL32_FormatMessageA	library	
+0x006FB8D6	6	KERNEL32_GlobalLock	library	
+0x006FB8DC	6	KERNEL32_ResumeThread	library	
+0x006FB8E2	6	KERNEL32_SetThreadPriority	library	
+0x006FB8E8	6	KERNEL32_GetCurrentThreadId	library	
+0x006FB8EE	6	KERNEL32_SuspendThread	library	
+0x006FB8F4	6	KERNEL32_FileTimeToSystemTime	library	
+0x006FB8FA	6	KERNEL32_FileTimeToLocalFileTime	library	
+0x006FB900	6	KERNEL32_GetVersion	library	
+0x006FB906	6	KERNEL32_LocalAlloc	library	
+0x006FB90C	6	KERNEL32_TlsAlloc	library	
+0x006FB912	6	KERNEL32_GlobalHandle	library	
+0x006FB918	6	KERNEL32_TlsFree	library	
+0x006FB91E	6	KERNEL32_GlobalReAlloc	library	
+0x006FB924	6	KERNEL32_GlobalAlloc	library	
+0x006FB92A	6	KERNEL32_TlsSetValue	library	
+0x006FB930	6	KERNEL32_LocalReAlloc	library	
+0x006FB936	6	KERNEL32_TlsGetValue	library	
+0x006FB93C	6	KERNEL32_GetFileAttributesA	library	
+0x006FB942	6	KERNEL32_GetFileTime	library	
+0x006FB948	6	KERNEL32_LocalFileTimeToFileTime	library	
+0x006FB94E	6	KERNEL32_SetFileAttributesA	library	
+0x006FB954	6	KERNEL32_SetErrorMode	library	
+0x006FB95A	6	KERNEL32_lstrcatA	library	
+0x006FB960	6	KERNEL32_GlobalFlags	library	
+0x006FB966	6	KERNEL32_GetProcessVersion	library	
+0x006FB96C	6	KERNEL32_GlobalDeleteAtom	library	
+0x006FB972	6	KERNEL32_GlobalFindAtomA	library	
+0x006FB978	6	KERNEL32_GlobalAddAtomA	library	
+0x006FB97E	6	KERNEL32_GlobalGetAtomNameA	library	
+0x006FB984	6	KERNEL32_LockResource	library	
+0x006FB98A	6	KERNEL32_LoadResource	library	
+0x006FB990	6	KERNEL32_FindResourceA	library	
+0x006FB996	6	KERNEL32_GetCurrentThread	library	
+0x006FB99C	6	KERNEL32_GetCPInfo	library	
+0x006FB9A2	6	KERNEL32_GetOEMCP	library	
+0x006FB9AE	6	KERNEL32_RaiseException	library	
+0x006FB9B4	6	KERNEL32_CreateThread	library	
+0x006FB9BA	6	KERNEL32_ExitThread	library	
+0x006FB9C0	6	KERNEL32_ExitProcess	library	
+0x006FB9C6	6	KERNEL32_TerminateProcess	library	
+0x006FB9CC	6	KERNEL32_GetACP	library	
+0x006FB9D2	6	KERNEL32_HeapFree	library	
+0x006FB9D8	6	KERNEL32_HeapAlloc	library	
+0x006FB9DE	6	KERNEL32_GetFileType	library	
+0x006FB9E4	6	KERNEL32_GetStartupInfoA	library	
+0x006FB9EA	6	KERNEL32_GetCommandLineA	library	
+0x006FB9F0	6	KERNEL32_SetStdHandle	library	
+0x006FB9F6	6	KERNEL32_HeapReAlloc	library	
+0x006FB9FC	6	KERNEL32_GetTimeZoneInformation	library	
+0x006FBA02	6	KERNEL32_HeapSize	library	
+0x006FBA08	6	KERNEL32_SetUnhandledExceptionFilter	library	
+0x006FBA0E	6	KERNEL32_UnhandledExceptionFilter	library	
+0x006FBA14	6	KERNEL32_FatalAppExitA	library	
+0x006FBA1A	6	KERNEL32_LCMapStringA	library	
+0x006FBA20	6	KERNEL32_LCMapStringW	library	
+0x006FBA26	6	KERNEL32_SetHandleCount	library	
+0x006FBA2C	6	KERNEL32_GetStdHandle	library	
+0x006FBA32	6	KERNEL32_GetStringTypeA	library	
+0x006FBA38	6	KERNEL32_GetStringTypeW	library	
+0x006FBA3E	6	KERNEL32_IsValidLocale	library	
+0x006FBA44	6	KERNEL32_IsValidCodePage	library	
+0x006FBA4A	6	KERNEL32_GetLocaleInfoA	library	
+0x006FBA50	6	KERNEL32_EnumSystemLocalesA	library	
+0x006FBA56	6	KERNEL32_GetUserDefaultLCID	library	
+0x006FBA5C	6	KERNEL32_GetEnvironmentVariableA	library	
+0x006FBA62	6	KERNEL32_HeapDestroy	library	
+0x006FBA68	6	KERNEL32_HeapCreate	library	
+0x006FBA6E	6	KERNEL32_VirtualFree	library	
+0x006FBA74	6	KERNEL32_VirtualAlloc	library	
+0x006FBA7A	6	KERNEL32_IsBadWritePtr	library	
+0x006FBA80	6	KERNEL32_SetConsoleCtrlHandler	library	
+0x006FBA86	6	KERNEL32_FreeEnvironmentStringsA	library	
+0x006FBA8C	6	KERNEL32_FreeEnvironmentStringsW	library	
+0x006FBA92	6	KERNEL32_GetEnvironmentStrings	library	
+0x006FBA98	6	KERNEL32_GetEnvironmentStringsW	library	
+0x006FBA9E	6	KERNEL32_GetDriveTypeA	library	
+0x006FBAA4	6	KERNEL32_IsBadReadPtr	library	
+0x006FBAAA	6	KERNEL32_IsBadCodePtr	library	
+0x006FBAB0	6	KERNEL32_GetLocaleInfoW	library	
+0x006FBAB6	6	KERNEL32_CompareStringA	library	
+0x006FBABC	6	KERNEL32_CompareStringW	library	
+0x006FBAC2	6	KERNEL32_SetEnvironmentVariableA	library	
+0x006FBAC8	6	USER32_OffsetRect	library	
+0x006FBACE	6	USER32_SetCursor	library	
+0x006FBAD4	6	USER32_MessageBoxA	library	
+0x006FBADA	6	USER32_GetCursor	library	
+0x006FBAE0	6	USER32_PostQuitMessage	library	
+0x006FBAE6	6	USER32_RegisterWindowMessageA	library	
+0x006FBAEC	6	USER32_RegisterClassExA	library	
+0x006FBAF2	6	USER32_LoadIconA	library	
+0x006FBAF8	6	USER32_UpdateWindow	library	
+0x006FBAFE	6	USER32_ShowWindow	library	
+0x006FBB04	6	USER32_CreateWindowExA	library	
+0x006FBB0A	6	USER32_SetForegroundWindow	library	
+0x006FBB10	6	USER32_BringWindowToTop	library	
+0x006FBB16	6	USER32_GetLastActivePopup	library	
+0x006FBB1C	6	USER32_IsIconic	library	
+0x006FBB22	6	USER32_GetWindowThreadProcessId	library	
+0x006FBB28	6	USER32_GetForegroundWindow	library	
+0x006FBB2E	6	USER32_FindWindowA	library	
+0x006FBB34	6	USER32_InvalidateRect	library	
+0x006FBB3A	6	USER32_TranslateMessage	library	
+0x006FBB40	6	USER32_GetMessageA	library	
+0x006FBB46	6	USER32_PeekMessageA	library	
+0x006FBB4C	6	USER32_LoadStringA	library	
+0x006FBB52	6	USER32_DefWindowProcA	library	
+0x006FBB58	6	USER32_EndPaint	library	
+0x006FBB5E	6	USER32_BeginPaint	library	
+0x006FBB64	6	USER32_GetUpdateRect	library	
+0x006FBB6A	6	USER32_GetKeyNameTextA	library	
+0x006FBB70	6	USER32_wvsprintfA	library	
+0x006FBB76	6	USER32_SetRect	library	
+0x006FBB7C	6	USER32_SetRectEmpty	library	
+0x006FBB82	6	USER32_IsRectEmpty	library	
+0x006FBB88	6	USER32_UnionRect	library	
+0x006FBB8E	6	USER32_PtInRect	library	
+0x006FBB94	6	USER32_IntersectRect	library	
+0x006FBB9A	6	USER32_LoadCursorFromFileA	library	
+0x006FBBA0	6	USER32_CopyRect	library	
+0x006FBBA6	6	USER32_DispatchMessageA	library	
+0x006FBBAC	6	USER32_GetCursorPos	library	
+0x006FBBB2	6	USER32_SetCursorPos	library	
+0x006FBBB8	6	USER32_GetKeyboardLayoutNameA	library	
+0x006FBBBE	6	USER32_ActivateKeyboardLayout	library	
+0x006FBBC4	6	USER32_GetKeyboardLayout	library	
+0x006FBBCA	6	USER32_GetKeyboardLayoutList	library	
+0x006FBBD0	6	USER32_ReleaseDC	library	
+0x006FBBD6	6	USER32_GetDC	library	
+0x006FBBDC	6	USER32_FrameRect	library	
+0x006FBBE2	6	USER32_SystemParametersInfoA	library	
+0x006FBBE8	6	USER32_DestroyWindow	library	
+0x006FBBEE	6	USER32_SendMessageA	library	
+0x006FBBF4	6	USER32_CharToOemA	library	
+0x006FBBFA	6	USER32_OemToCharA	library	
+0x006FBC00	6	USER32_wsprintfA	library	
+0x006FBC06	6	USER32_CharUpperA	library	
+0x006FBC0C	6	USER32_GetSystemMetrics	library	
+0x006FBC12	6	USER32_ScreenToClient	library	
+0x006FBC18	6	USER32_ClientToScreen	library	
+0x006FBC1E	6	USER32_GetWindowDC	library	
+0x006FBC24	6	USER32_TabbedTextOutA	library	
+0x006FBC2A	6	USER32_DrawTextA	library	
+0x006FBC30	6	USER32_GrayStringA	library	
+0x006FBC36	6	USER32_InflateRect	library	
+0x006FBC3C	6	USER32_EnableWindow	library	
+0x006FBC42	6	USER32_GetWindowLongA	library	
+0x006FBC48	6	USER32_IsWindowEnabled	library	
+0x006FBC4E	6	USER32_GetParent	library	
+0x006FBC54	6	USER32_SetWindowsHookExA	library	
+0x006FBC5A	6	USER32_IsWindowVisible	library	
+0x006FBC60	6	USER32_ValidateRect	library	
+0x006FBC66	6	USER32_CallNextHookEx	library	
+0x006FBC6C	6	USER32_GetKeyState	library	
+0x006FBC72	6	USER32_GetActiveWindow	library	
+0x006FBC78	6	USER32_UnhookWindowsHookEx	library	
+0x006FBC7E	6	USER32_GetClassNameA	library	
+0x006FBC84	6	USER32_GetWindowRect	library	
+0x006FBC8A	6	USER32_GetDlgCtrlID	library	
+0x006FBC90	6	USER32_GetWindow	library	
+0x006FBC96	6	USER32_SetWindowTextA	library	
+0x006FBC9C	6	USER32_GetWindowTextA	library	
+0x006FBCA2	6	USER32_GetDesktopWindow	library	
+0x006FBCA8	6	USER32_GetFocus	library	
+0x006FBCAE	6	USER32_CheckDlgButton	library	
+0x006FBCB4	6	USER32_CheckRadioButton	library	
+0x006FBCBA	6	USER32_GetDlgItem	library	
+0x006FBCC0	6	USER32_GetDlgItemInt	library	
+0x006FBCC6	6	USER32_GetDlgItemTextA	library	
+0x006FBCCC	6	USER32_SendDlgItemMessageA	library	
+0x006FBCD2	6	USER32_SetDlgItemInt	library	
+0x006FBCD8	6	USER32_SetDlgItemTextA	library	
+0x006FBCDE	6	USER32_IsDlgButtonChecked	library	
+0x006FBCE4	6	USER32_ScrollWindowEx	library	
+0x006FBCEA	6	USER32_IsDialogMessageA	library	
+0x006FBCF0	6	USER32_GetWindowTextLengthA	library	
+0x006FBCF6	6	USER32_SetWindowLongA	library	
+0x006FBCFC	6	USER32_MoveWindow	library	
+0x006FBD02	6	USER32_SetWindowPos	library	
+0x006FBD08	6	USER32_SetFocus	library	
+0x006FBD0E	6	USER32_LoadCursorA	library	
+0x006FBD14	6	USER32_GetSysColorBrush	library	
+0x006FBD1A	6	USER32_GetSysColor	library	
+0x006FBD20	6	USER32_GetNextDlgTabItem	library	
+0x006FBD26	6	USER32_EnableMenuItem	library	
+0x006FBD2C	6	USER32_CheckMenuItem	library	
+0x006FBD32	6	USER32_SetMenuItemBitmaps	library	
+0x006FBD38	6	USER32_ModifyMenuA	library	
+0x006FBD3E	6	USER32_GetMenuState	library	
+0x006FBD44	6	USER32_LoadBitmapA	library	
+0x006FBD4A	6	USER32_GetMenuCheckMarkDimensions	library	
+0x006FBD50	6	USER32_GetWindowPlacement	library	
+0x006FBD56	6	USER32_GetMessagePos	library	
+0x006FBD5C	6	USER32_GetMessageTime	library	
+0x006FBD62	6	USER32_RemovePropA	library	
+0x006FBD68	6	USER32_CallWindowProcA	library	
+0x006FBD6E	6	USER32_GetPropA	library	
+0x006FBD74	6	USER32_SetPropA	library	
+0x006FBD7A	6	USER32_GetClassLongA	library	
+0x006FBD80	6	USER32_SetWindowPlacement	library	
+0x006FBD86	6	USER32_TrackPopupMenu	library	
+0x006FBD8C	6	USER32_GetMenuItemID	library	
+0x006FBD92	6	USER32_GetSubMenu	library	
+0x006FBD98	6	USER32_GetMenuItemCount	library	
+0x006FBD9E	6	USER32_GetMenu	library	
+0x006FBDA4	6	USER32_RegisterClassA	library	
+0x006FBDAA	6	USER32_GetClassInfoA	library	
+0x006FBDB0	6	USER32_WinHelpA	library	
+0x006FBDB6	6	USER32_GetCapture	library	
+0x006FBDBC	6	USER32_IsChild	library	
+0x006FBDC2	6	USER32_GetTopWindow	library	
+0x006FBDC8	6	USER32_SetScrollPos	library	
+0x006FBDCE	6	USER32_GetScrollPos	library	
+0x006FBDD4	6	USER32_SetScrollRange	library	
+0x006FBDDA	6	USER32_GetScrollRange	library	
+0x006FBDE0	6	USER32_ShowScrollBar	library	
+0x006FBDE6	6	USER32_SetScrollInfo	library	
+0x006FBDEC	6	USER32_GetScrollInfo	library	
+0x006FBDF2	6	USER32_ScrollWindow	library	
+0x006FBDF8	6	USER32_EndDeferWindowPos	library	
+0x006FBDFE	6	USER32_BeginDeferWindowPos	library	
+0x006FBE04	6	USER32_GetClientRect	library	
+0x006FBE0A	6	USER32_DeferWindowPos	library	
+0x006FBE10	6	USER32_EqualRect	library	
+0x006FBE16	6	USER32_AdjustWindowRectEx	library	
+0x006FBE1C	6	USER32_IsWindow	library	
+0x006FBE22	6	USER32_SetActiveWindow	library	
+0x006FBE28	6	USER32_MapWindowPoints	library	
+0x006FBE2E	6	USER32_PostMessageA	library	
+0x006FBE34	6	USER32_DestroyMenu	library	
+0x006FBE3A	6	USER32_ShowOwnedPopups	library	
+0x006FBE40	6	USER32_InsertMenuA	library	
+0x006FBE46	6	USER32_DeleteMenu	library	
+0x006FBE4C	6	USER32_GetMenuStringA	library	
+0x006FBE52	6	GDI32_GetTextExtentPoint32A	library	
+0x006FBE58	6	GDI32_GetObjectA	library	
+0x006FBE5E	6	GDI32_CreateSolidBrush	library	
+0x006FBE64	6	GDI32_SetPixel	library	
+0x006FBE6A	6	GDI32_GetDeviceCaps	library	
+0x006FBE70	6	GDI32_RealizePalette	library	
+0x006FBE76	6	GDI32_SelectPalette	library	
+0x006FBE7C	6	GDI32_SetDIBitsToDevice	library	
+0x006FBE82	6	GDI32_StretchDIBits	library	
+0x006FBE88	6	GDI32_CreateDIBSection	library	
+0x006FBE8E	6	GDI32_CreatePalette	library	
+0x006FBE94	6	GDI32_DeleteObject	library	
+0x006FBE9A	6	GDI32_GetSystemPaletteEntries	library	
+0x006FBEA0	6	GDI32_CreateDIBitmap	library	
+0x006FBEA6	6	GDI32_GetDIBits	library	
+0x006FBEAC	6	GDI32_DeleteDC	library	
+0x006FBEB2	6	GDI32_StartDocA	library	
+0x006FBEB8	6	GDI32_SaveDC	library	
+0x006FBEBE	6	GDI32_RestoreDC	library	
+0x006FBEC4	6	GDI32_SelectObject	library	
+0x006FBECA	6	GDI32_GetStockObject	library	
+0x006FBED0	6	GDI32_SetBkColor	library	
+0x006FBED6	6	GDI32_SetBkMode	library	
+0x006FBEDC	6	GDI32_SetPolyFillMode	library	
+0x006FBEE2	6	GDI32_SetROP2	library	
+0x006FBEE8	6	GDI32_SetStretchBltMode	library	
+0x006FBEEE	6	GDI32_SetTextColor	library	
+0x006FBEF4	6	GDI32_SetMapMode	library	
+0x006FBEFA	6	GDI32_SetViewportOrgEx	library	
+0x006FBF00	6	GDI32_OffsetViewportOrgEx	library	
+0x006FBF06	6	GDI32_SetViewportExtEx	library	
+0x006FBF0C	6	GDI32_ScaleViewportExtEx	library	
+0x006FBF12	6	GDI32_SetWindowOrgEx	library	
+0x006FBF18	6	GDI32_OffsetWindowOrgEx	library	
+0x006FBF1E	6	GDI32_SetWindowExtEx	library	
+0x006FBF24	6	GDI32_ScaleWindowExtEx	library	
+0x006FBF2A	6	GDI32_GetClipBox	library	
+0x006FBF30	6	GDI32_SelectClipRgn	library	
+0x006FBF36	6	GDI32_ExcludeClipRect	library	
+0x006FBF3C	6	GDI32_IntersectClipRect	library	
+0x006FBF42	6	GDI32_OffsetClipRgn	library	
+0x006FBF48	6	GDI32_MoveToEx	library	
+0x006FBF4E	6	GDI32_LineTo	library	
+0x006FBF54	6	GDI32_SetTextAlign	library	
+0x006FBF5A	6	GDI32_SetTextJustification	library	
+0x006FBF60	6	GDI32_SetTextCharacterExtra	library	
+0x006FBF66	6	GDI32_SetMapperFlags	library	
+0x006FBF6C	6	GDI32_GetCurrentPositionEx	library	
+0x006FBF72	6	GDI32_ArcTo	library	
+0x006FBF78	6	GDI32_SetArcDirection	library	
+0x006FBF7E	6	GDI32_PolyDraw	library	
+0x006FBF84	6	GDI32_PolylineTo	library	
+0x006FBF8A	6	GDI32_SetColorAdjustment	library	
+0x006FBF90	6	GDI32_PolyBezierTo	library	
+0x006FBF96	6	GDI32_GetClipRgn	library	
+0x006FBF9C	6	GDI32_CreateRectRgn	library	
+0x006FBFA2	6	GDI32_SelectClipPath	library	
+0x006FBFA8	6	GDI32_ExtSelectClipRgn	library	
+0x006FBFAE	6	GDI32_PlayMetaFileRecord	library	
+0x006FBFB4	6	GDI32_GetObjectType	library	
+0x006FBFBA	6	GDI32_EnumMetaFile	library	
+0x006FBFC0	6	GDI32_PlayMetaFile	library	
+0x006FBFC6	6	GDI32_GetViewportExtEx	library	
+0x006FBFCC	6	GDI32_GetWindowExtEx	library	
+0x006FBFD2	6	GDI32_CreatePen	library	
+0x006FBFD8	6	GDI32_ExtCreatePen	library	
+0x006FBFDE	6	GDI32_CreateHatchBrush	library	
+0x006FBFE4	6	GDI32_CreatePatternBrush	library	
+0x006FBFEA	6	GDI32_CreateDIBPatternBrushPt	library	
+0x006FBFF0	6	GDI32_PtVisible	library	
+0x006FBFF6	6	GDI32_RectVisible	library	
+0x006FBFFC	6	GDI32_TextOutA	library	
+0x006FC002	6	GDI32_ExtTextOutA	library	
+0x006FC008	6	GDI32_Escape	library	
+0x006FC00E	6	GDI32_GetMapMode	library	
+0x006FC014	6	GDI32_CreateBitmap	library	
+0x006FC01A	6	GDI32_PatBlt	library	
+0x006FC020	6	GDI32_SetRectRgn	library	
+0x006FC026	6	GDI32_CombineRgn	library	
+0x006FC02C	6	GDI32_CreateRectRgnIndirect	library	
+0x006FC032	6	GDI32_CreateFontIndirectA	library	
+0x006FC038	6	GDI32_DPtoLP	library	
+0x006FC03E	6	GDI32_GetDCOrgEx	library	
+0x006FC05C	6	ADVAPI32_GetUserNameA	library	
+0x006FC062	6	ADVAPI32_RegCloseKey	library	
+0x006FC068	6	ADVAPI32_RegCreateKeyExA	library	
+0x006FC06E	6	ADVAPI32_RegOpenKeyExA	library	
+0x006FC074	6	ADVAPI32_RegSetValueExA	library	
+0x006FC07A	6	ADVAPI32_RegQueryValueExA	library	
+0x006FC080	6	ADVAPI32_RegEnumKeyExA	library	
+0x006FC086	6	ADVAPI32_RegEnumValueA	library	
+0x006FC08C	6	ADVAPI32_RegDeleteKeyA	library	
+0x006FC092	6	ADVAPI32_RegDeleteValueA	library	
+0x006FC098	6	ADVAPI32_RegOpenKeyA	library	
+0x006FC09E	6	SHELL32_SHGetFileInfoA	library	
+0x006FC0A4	6	SHELL32_DragAcceptFiles	library	
+0x006FC0AA	6	COMCTL32_#17	library	
+0x006FC3CE	54	ostream::ostream_ctor	library	ostream_withassign::ostream_withassign
+0x006FC494	110	ostream::ostream_ctor_copy	library	
+0x006FC511	134	ostream::operator=_streambuf	library	
+0x006FC597	91	ostream_withassign::ostream_withassign	library	
+0x006FC61D	94	ostream_withassign::ostream_withassign_buf	library	
+0x006FCA77	63	streambuf::streambuf_default	library	
+0x006FCC9D	30	streambuf::allocate	library	
+0x006FCE2B	105	ios::ios(streambuf*)	library	
+0x006FCE94	72	ios::ios_copy_ctor	library	
+0x006FCF55	59	ios::operator=	library	ostream::operator=_streambuf
+0x006FCF90	49	ios::xalloc	library	
+0x006FCFC1	38	ios::bitalloc	library	
+0x006FD014	6	OLE32_CoUninitialize	library	
+0x006FD01A	6	OLE32_CoCreateInstance	library	
+0x006FD020	6	OLE32_CoInitialize	library	
+0x006FD043	29	_cabs	library	
+0x006FD3F0	20	_CIsqrt	library	
+0x006FD4AA	52	CString::CString_char_int	library	
+0x006FD510	73	CString::CString(LPCWSTR,int)	library	
+0x006FD5D0	98	operator_char_CString	library	CAnimationSystemOld::QueueAnimationByName_509C50
+0x006FD632	88	CString::Delete	library	
+0x006FD68A	132	CString::Insert_char	library	
+0x006FD70E	181	CString::Insert_LPCSTR	library	
+0x006FD7C3	61	CString::Replace(TCHAR,TCHAR)	library	
+0x006FD800	355	CString::Replace_LPCSTR_LPCSTR	library	
+0x006FDB61	43	CString::SpanIncluding	library	
+0x006FDB8C	43	CString::SpanExcluding	library	
+0x006FDF72	73	CString::Format(UINT,...)	library	
+0x006FDFBB	76	CString::FormatMessage	library	
+0x006FE007	131	CString::FormatMessage_UINT	library	
+0x006FE16B	104	CString::TrimLeft(LPCTSTR)	library	
+0x006FE2BA	44	CStringArray_CopyElements	library	
+0x006FE2E6	29	HashKey(LPCWSTR)	library	
+0x006FE303	26	HashKey(LPCSTR)	library	
+0x006FE407	105	CTime::CTime_dosDate_dosTime	library	
+0x006FE51B	44	CTime::GetGmtTm	library	
+0x006FE547	47	CTime::GetLocalTm	library	CTime::GetAsSystemTime
+0x006FE576	87	CTime::GetAsSystemTime	library	
+0x006FE5CD	16	operator<<(CArchive&,CTime)	library	
+0x006FE5DD	16	operator>>(CArchive&,CTime&)	library	
+0x006FE5ED	16	operator<<(CArchive&,CTimeSpan)	library	
+0x006FE5FD	16	operator>>(CArchive&,CTimeSpan&)	library	
+0x006FE60D	300	CTimeSpan::Format	library	CTimeSpan::Format_UINT
+0x006FE739	92	CTimeSpan::Format_UINT	library	
+0x006FE7E6	81	CTime::FormatGmt	library	CTime::FormatGmt_UINT
+0x006FE837	92	CTime::Format_UINT	library	
+0x006FE893	92	CTime::FormatGmt_UINT	library	
+0x006FEB89	69	CStringArray::FreeExtra	library	
+0x006FEC9C	103	CStringArray::InsertAt_LPCSTR_count	library	
+0x006FED98	153	CStringArray::InsertAt_array	library	
+0x006FF00D	57	CWordArray::Append	library	
+0x006FF046	43	CWordArray::Copy	library	WordsBlocks_Assign_446330
+0x006FF071	67	CWordArray::FreeExtra	library	
+0x006FF0B4	41	CWordArray::SetAtGrow	library	
+0x006FF0DD	140	CWordArray::InsertAt	library	CWordArray::InsertAt(int,CWordArray*)
+0x006FF169	54	CWordArray::RemoveAt	library	
+0x006FF19F	72	CWordArray::InsertAt(int,CWordArray*)	library	
+0x006FF3B3	58	CDWordArray::Append	library	
+0x006FF419	69	CDWordArray::FreeExtra	library	
+0x006FF45E	39	CDWordArray::SetAtGrow	library	
+0x006FF485	146	CDWordArray::InsertAt	library	CDWordArray::InsertAt(int,CDWordArray*)
+0x006FF517	55	CDWordArray::RemoveAt	library	
+0x006FF54E	71	CDWordArray::InsertAt(int,CDWordArray*)	library	
+0x006FF741	53	CByteArray::Append	library	
+0x006FF776	40	CByteArray::Copy	library	
+0x006FF79E	62	CByteArray::FreeExtra	library	
+0x006FF803	113	CByteArray::InsertAt	library	CByteArray::InsertAt(int,CByteArray*)
+0x006FF874	48	CByteArray::RemoveAt	library	
+0x006FF8A4	66	CByteArray::InsertAt(int,CByteArray*)	library	
+0x006FF933	23	CUIntArray::CUIntArray	library	CIniFile::GetByteArrayMfc
+0x006FF993	281	CUIntArray::SetSize	library	CFileRegistry::GetUIntArray_695580
+0x006FFAAC	58	CUIntArray::Append	library	
+0x006FFAE6	44	CUIntArray::Copy	library	
+0x006FFB12	69	CUIntArray::FreeExtra	library	
+0x006FFB57	39	CUIntArray::SetAtGrow	library	
+0x006FFB7E	146	CUIntArray::InsertAt	library	CUIntArray::InsertAt(int,CUIntArray*)
+0x006FFC10	55	CUIntArray::RemoveAt	library	
+0x006FFC47	71	CUIntArray::InsertAt(int,CUIntArray*)	library	
+0x006FFC8E	23	CPtrArray::CPtrArray	library	CArchive::MapObject
+0x006FFCA5	28	CPtrArray::`scalar_deleting_dtor'	library	CPtrArray::CPtrArray
+0x006FFCC1	45	CPtrArray::~CPtrArray	library	CPtrArray::`scalar_deleting_dtor'
+0x006FFCEE	281	CPtrArray::SetSize	library	CPtrArray::Append
+0x006FFE07	58	CPtrArray::Append	library	
+0x006FFE41	44	CPtrArray::Copy	library	
+0x006FFE6D	69	CPtrArray::FreeExtra	library	
+0x006FFEB2	39	CPtrArray::SetAtGrow	library	
+0x006FFED9	146	CPtrArray::InsertAt	library	CPtrArray::InsertAt(int,CPtrArray*)
+0x006FFF6B	55	CPtrArray::RemoveAt	library	
+0x006FFFA2	71	CPtrArray::InsertAt(int,CPtrArray*)	library	
+0x006FFFE9	35	CPtrList::CPtrList	library	
+0x0070000C	28	CPtrList::`scalar_deleting_dtor'	library	CPtrList::CPtrList
+0x00700048	41	CPtrList::~CPtrList	library	CPtrList::`scalar_deleting_dtor'
+0x00700071	88	CPtrList::NewNode	library	CPtrList::AddHead
+0x007000E2	42	CPtrList::AddHead	library	CPtrList::AddHead(CPtrList*)
+0x0070010C	41	CPtrList::AddTail	library	CPtrList::AddTail(CPtrList*)
+0x00700135	37	CPtrList::AddHead(CPtrList*)	library	
+0x0070015A	36	CPtrList::AddTail(CPtrList*)	library	
+0x007001A2	36	CPtrList::RemoveTail	library	
+0x007001C6	63	CPtrList::InsertBefore	library	
+0x00700205	61	CPtrList::InsertAfter	library	
+0x00700242	55	CPtrList::RemoveAt	library	
+0x00700279	38	CPtrList::FindIndex	library	
+0x0070029F	35	CPtrList::Find	library	
+0x00700469	34	CMapPtrToPtr::Lookup	library	CArchive::ReadClass
+0x00700597	6	AfxGetNewHandler	library	
+0x007005E9	18	CObject::IsKindOf	library	AfxDynamicDownCast
+0x007005FB	32	AfxDynamicDownCast	library	
+0x00700661	19	CObject::IsSerializable	library	
+0x0070069A	44	AFX_CLASSINIT::AFX_CLASSINIT	library	
+0x007006C6	25	CRuntimeClass::IsDerivedFrom	library	CObject::IsKindOf
+0x007006DF	6	AfxGetEmptyString	library	
+0x00700A30	76	CString::CString(LPCWSTR)	library	
+0x00700E37	51	CString::FreeExtra	library	
+0x00700EEC	18	CString::MakeUpper	library	
+0x00700F10	18	CString::MakeReverse	library	
+0x00700F22	25	CString::SetAt	library	Compiler_ParseModulePrefix
+0x00700F3B	20	CString::AnsiToOem	library	
+0x00700F4F	20	CString::OemToAnsi	library	
+0x00700F99	53	_mbstowcsz	library	
+0x00700FCE	41	AfxA2WHelper	library	
+0x00700FF7	42	AfxW2AHelper	library	
+0x00701021	21	_AfxIsDirSep	library	
+0x00701514	34	CFile::Rename	library	
+0x00701536	30	CFile::Remove	library	
+0x00701554	66	AfxCoCreateInstanceFromDll	library	AfxResolveShortcut
+0x00701596	157	AfxGetClassObjectFromDll	library	AfxCoCreateInstanceFromDll
+0x00701633	111	AfxStringFromCLSID	library	AfxGetClassObjectFromDll
+0x007016A2	172	AfxGetInProcServer32	library	AfxGetClassObjectFromDll
+0x0070174E	290	AfxResolveShortcut	library	
+0x00701A06	195	AfxComparePath	library	CRecentFileList::Add
+0x00701B1F	90	AfxGetModuleShortFileName	library	
+0x00701BAB	41	CStdioFile::CStdioFile_FILE	library	
+0x0070207B	33	CException::GetErrorMessage	library	
+0x0070214D	16	AfxThrowLastCleanup	library	
+0x00702321	95	AfxBeginThread_class	library	
+0x00702792	12	CWinThread::DispatchThreadMessage	library	
+0x0070293E	26	IsEnterKey	library	
+0x00702958	17	IsButtonUp	library	
+0x00702BB9	120	AfxExtractSubString	library	
+0x00702E3E	178	CFile::GetStatus_static	library	
+0x00702EF0	178	AfxTimeToFileTime	library	CFile::SetStatus
+0x00702FA3	301	CFile::SetStatus	library	
+0x007030D0	32	CMemFile::GetStatus	library	
+0x00703111	36	CFileException::ThrowErrno	library	
+0x00703240	86	CFileException::ErrnoToException	library	CFileException::ThrowErrno
+0x007037A0	13	CWnd::DeleteTempMap	library	
+0x007037AD	13	CImageList::DeleteTempMap	library	
+0x007037BA	13	CDC::DeleteTempMap	library	
+0x007037C7	13	CGdiObject::DeleteTempMap	library	
+0x007037D4	13	CMenu::DeleteTempMap	library	
+0x007037F8	12	CWnd::GetControlUnknown	library	
+0x00703804	44	CWnd::CheckDlgButton	library	
+0x00703830	50	CWnd::CheckRadioButton	library	
+0x00703862	42	CWnd::GetDlgItem	library	CWnd::GetDlgItemText(int,CString&)
+0x0070388C	46	CWnd::GetDlgItem(int,HWND*)	library	
+0x007038BA	50	CWnd::GetDlgItemInt	library	
+0x007038EC	50	CWnd::GetDlgItemText	library	
+0x0070391E	56	CWnd::SendDlgItemMessage	library	
+0x00703956	53	CWnd::SetDlgItemInt	library	
+0x0070398B	47	CWnd::SetDlgItemText	library	
+0x007039BA	39	CWnd::IsDlgButtonChecked	library	
+0x007039E1	79	CWnd::ScrollWindowEx	library	
+0x00703A30	51	CWnd::IsDialogMessage	library	CWnd::PreTranslateInput
+0x00703A97	49	CWnd::ModifyStyle	library	
+0x00703AC8	49	CWnd::ModifyStyleEx_member	library	
+0x00703AF9	39	CWnd::SetWindowText	library	
+0x00703B20	47	CWnd::GetWindowText(LPTSTR,int)	library	
+0x00703B4F	27	CWnd::GetWindowTextLength	library	
+0x00703B6A	27	CWnd::GetDlgCtrlID	library	
+0x00703B85	41	CWnd::SetDlgCtrlID	library	
+0x00703BAE	65	CWnd::MoveWindow	library	
+0x00703CC8	39	CWnd::InvokeHelper	library	CWnd::GetProperty
+0x00703CEF	34	CWnd::GetProperty	library	
+0x00703D11	30	CWnd::SetProperty	library	
+0x00703D2F	37	CWnd::GetDSCCursor	library	
+0x00703D54	30	CWnd::BindDefaultProperty	library	
+0x00703D72	22	CWnd::BindProperty	library	
+0x00703DC5	31	CWnd::AttachControlSite_parent	library	CWnd::SubclassDlgItem
+0x00703DE4	46	COleControlContainer::AttachControlSite	library	
+0x0070414C	21	CCmdTarget::RestoreWaitCursor	library	
+0x007041CA	5	CCmdTarget::GetRoutingView	library	
+0x007041CF	5	CCmdTarget::GetRoutingFrame	library	
+0x00704399	97	CCmdUI::DoUpdate	library	CWnd::UpdateDialogControls
+0x00704572	79	_AfxModifyStyle	library	CWnd::ModifyStyle_static
+0x007045C1	26	CWnd::ModifyStyle_static	library	CWnd::ModifyStyle
+0x007045DB	26	CWnd::ModifyStyleEx	library	CWnd::ModifyStyleEx_member
+0x00704E6A	71	CWnd::CreateEx_rect	library	
+0x00705320	72	CWnd::GetWindowText	library	CWnd::GetDlgItemText(int,CString&)
+0x00705368	112	CWnd::GetDlgItemText(int,CString&)	library	
+0x007053D8	23	CWnd::GetWindowPlacement	library	
+0x007053EF	23	CWnd::SetWindowPlacement	library	
+0x007054E3	84	CMenu::TrackPopupMenu	library	
+0x007056B3	180	AfxRegisterWndClass	library	
+0x007058D5	21	AfxResetMsgCache	library	
+0x00706084	48	CWnd::GetTopLevelOwner	library	
+0x007060B4	68	CWnd::GetParentOwner	library	
+0x007060F8	52	CWnd::IsTopParentActive	library	
+0x0070612C	33	CWnd::ActivateTopParent	library	
+0x007061AA	30	CWnd::GetSafeOwner	library	
+0x007061C8	50	CWnd::MessageBox	library	
+0x007062F5	48	CWnd::SetScrollPos	library	
+0x00706325	40	CWnd::GetScrollPos	library	
+0x0070634D	51	CWnd::SetScrollRange	library	
+0x00706380	48	CWnd::GetScrollRange	library	CWnd::GetScrollLimit
+0x007063B0	67	CWnd::EnableScrollBarCtrl	library	
+0x007063F3	77	CWnd::SetScrollInfo	library	
+0x00706440	77	CWnd::GetScrollInfo	library	CWnd::GetScrollLimit
+0x0070648D	71	CWnd::GetScrollLimit	library	
+0x007064D4	127	CWnd::ScrollWindow	library	
+0x0070657A	314	CWnd::RepositionBars	library	
+0x007066B4	154	AfxRepositionWindow	library	CWnd::RepositionBars
+0x00706779	194	CWnd::HandleFloatingSysCommand	library	
+0x00706BB0	76	CWnd::OnWinIniChange	library	
+0x00706DD1	99	CWnd::OnGrayCtlColor	library	
+0x00706EA9	8	Return0xFFFF_6EA9	library	
+0x00706EB1	94	CWnd::UpdateData	library	
+0x00706F36	29	CWnd::UpdateData_chunk_706F36	library	CWnd::UpdateData
+0x00706F53	22	CDataExchange::CDataExchange	library	CWnd::UpdateData
+0x00707122	80	CWnd::ExecuteDlgInit	library	
+0x00707172	210	CWnd::ExecuteDlgInit_res	library	CWnd::ExecuteDlgInit
+0x00707244	261	CWnd::UpdateDialogControls	library	
+0x00707349	48	CWnd::PreTranslateInput	library	
+0x00707379	351	CWnd::RunModalLoop	library	
+0x0070787A	4	ReturnTrue_70787A	library	
+0x0070789D	74	CWnd::SubclassCtl3d	library	
+0x007078E7	53	CWnd::SubclassDlg3d	library	
+0x0070791C	16	CWnd::DragAcceptFiles	library	
+0x0070792C	67	CWnd::SubclassWindow	library	CWnd::SubclassDlgItem
+0x0070796F	103	CWnd::SubclassDlgItem	library	
+0x007079D6	40	CWnd::UnsubclassWindow	library	
+0x00707A0D	6	CWinApp::GetMessageMap	library	CWinApp::CWinApp
+0x00707A13	34	CWinApp::Run	library	CWinApp::CWinApp
+0x00707A35	55	CWinApp::WinHelp	library	CWinApp::CWinApp
+0x00707A6C	119	CWinApp::ProcessWndProcException	library	CWinApp::CWinApp
+0x00707AE3	106	CWinApp::OnIdle	library	CWinApp::CWinApp
+0x00707C9F	45	CMenu::Attach	library	
+0x00707D12	209	AfxAbbreviateName	library	CRecentFileList::GetDisplayName
+0x00707DE3	184	CRecentFileList::CRecentFileList	library	CWinApp::LoadStdProfileSettings
+0x00707E9B	28	vt_747240::DeletingDtor_707E9B	library	CRecentFileList::CRecentFileList
+0x00707EB7	75	CString_VectorDeletingDtor	library	CRecentFileList::~CRecentFileList
+0x00707F02	93	CRecentFileList::~CRecentFileList	library	vt_747240::DeletingDtor_707E9B
+0x00707F5F	113	CRecentFileList::Add	library	CRecentFileList::CRecentFileList
+0x00707FD0	59	CRecentFileList::Remove	library	CRecentFileList::CRecentFileList
+0x0070800B	262	CRecentFileList::GetDisplayName	library	CRecentFileList::UpdateMenu
+0x00708111	538	CRecentFileList::UpdateMenu	library	CRecentFileList::CRecentFileList
+0x0070832B	126	CRecentFileList::WriteList	library	CRecentFileList::CRecentFileList
+0x007083A9	158	CRecentFileList::ReadList	library	CRecentFileList::CRecentFileList
+0x007085FD	139	CRuntimeClass::Load	library	CArchive::ReadClass
+0x00708688	56	CRuntimeClass::Store	library	CArchive::WriteClass
+0x007086C0	220	CArchive::CArchive	library	
+0x0070879C	70	CArchive::~CArchive	library	
+0x007087E2	66	CArchive::Abort	library	CArchive::~CArchive
+0x00708824	14	CArchive::Close	library	CArchive::~CArchive
+0x00708B6D	29	CArchive::WriteString	library	
+0x00708B8A	104	CArchive::ReadString	library	CArchive::ReadString_CString
+0x00708C25	23	EH_StoreFrame_Stub	library	CArchive::ReadString
+0x00708C3C	155	CArchive::ReadString_CString	library	
+0x00708D8E	55	CDC::Attach	library	CClientDC::CClientDC
+0x00708DF6	22	CDC::DeleteDC	library	
+0x00708E60	56	CDC::StartDoc	library	
+0x00708F07	23	CDC::SelectGdiObject	library	
+0x00708FA0	70	CDC::SelectObject_Brush	library	CDC::DrawDragRect
+0x0070902C	69	CDC::SelectObject_70902C	library	
+0x00709071	34	CDC::SelectPalette	library	
+0x007090F0	46	CDC::SetPolyFillMode_7090F0	library	
+0x0070911E	46	CDC::SetROP2_70911E	library	
+0x0070914C	46	CDC::SetStretchBltMode_70914C	library	
+0x00709313	76	CDC::SetWindowOrgEx_709313	library	CDC::PlayMetaFileProc
+0x0070935F	76	CDC::OffsetWindowOrgEx_70935F	library	
+0x0070945F	64	CDC::SelectClipRgn_70945F	library	CDC::DrawDragRect
+0x0070949F	66	CDC::ExcludeClipRect_70949F	library	
+0x007094E1	66	CDC::ExcludeClipRect(LPCRECT)	library	
+0x00709523	66	CDC::IntersectClipRect_709523	library	
+0x00709565	66	CDC::IntersectClipRect(LPCRECT)	library	
+0x007095A7	54	CDC::OffsetClipRgn_7095A7	library	
+0x007095DD	54	CDC::OffsetClipRgn_7095DD	library	
+0x00709694	53	CDC::SetTextAlign_709694	library	
+0x007096C9	54	CDC::SetTextJustification_7096C9	library	
+0x007096FF	49	CDC::SetTextCharacterExtra_7096FF	library	
+0x00709730	47	CDC::SetMapperFlags_709730	library	
+0x0070975F	54	CDC::GetLayout	library	
+0x00709795	70	CDC::SetLayout	library	
+0x007097DB	60	CWnd::ScreenToClientRect	library	CWnd::ScrollWindow
+0x00709817	60	CWnd::ClientToScreen(LPRECT)	library	
+0x00709853	88	ArcTo	library	
+0x007098AB	46	CDC::SetArcDirection_7098AB	library	
+0x007098D9	73	PolyDraw	library	
+0x00709922	70	CDC::PolylineTo	library	
+0x00709968	46	CDC::SetColorAdjustment_709968	library	
+0x00709996	70	CDC::PolyBezierTo	library	
+0x007099DC	94	CDC::SelectClipPath_7099DC	library	
+0x00709A3A	72	CDC::ExtSelectClipRgn_709A3A	library	
+0x00709A82	576	CDC::PlayMetaFileProc	library	PlayMetaFile
+0x00709CC2	57	PlayMetaFile	library	
+0x00709CFB	105	CDC::LPtoDP_Size	library	CDC::HIMETRICtoDP
+0x00709D64	105	CDC::DPtoLP_Size	library	CDC::DPtoHIMETRIC
+0x00709DCD	86	CClientDC::CClientDC	library	
+0x00709E23	28	vt_74624C::DeletingDtor_709E23	library	CClientDC::CClientDC
+0x00709E3F	66	CClientDC::~CClientDC	library	vt_74624C::DeletingDtor_709E23
+0x00709E81	86	CWindowDC::CWindowDC	library	
+0x00709ED7	28	vt_7462C4::DeletingDtor_709ED7	library	CWindowDC::CWindowDC
+0x00709EF3	66	CWindowDC::~CWindowDC	library	vt_7462C4::DeletingDtor_709ED7
+0x00709F35	86	CPaintDC::CPaintDC	library	
+0x00709F8B	28	vt_74633C::DeletingDtor_709F8B	library	CPaintDC::CPaintDC
+0x00709FA7	71	CPaintDC::~CPaintDC	library	vt_74633C::DeletingDtor_709F8B
+0x0070A132	86	CPen::CPen_Ext	library	
+0x0070A188	74	CBrush::CBrush_Color	library	
+0x0070A1D2	77	CBrush::CBrush_Hatch	library	
+0x0070A21F	77	CBrush::CBrush_Bitmap	library	
+0x0070A26C	50	CreateDIBPatternBrush	library	
+0x0070A2B7	25	AfxThrowUserException	library	
+0x0070A2D0	20	CArchive::CheckCount	library	CArchive::WriteObject
+0x0070A2E4	127	CArchive::WriteObject	library	
+0x0070A363	175	CArchive::ReadObject	library	CBitmapDib_operator_ReadObject_6D4A80
+0x0070A412	8	CArchive::GetObjectSchema	library	
+0x0070A41A	248	CArchive::MapObject	library	CArchive::WriteObject
+0x0070A512	145	CArchive::WriteClass	library	CArchive::WriteObject
+0x0070A5A3	462	CArchive::ReadClass	library	CArchive::ReadObject
+0x0070A771	36	CArchive::SerializeClass	library	
+0x0070A89A	120	AfxLoadLogFontString_70A89A	library	
+0x0070A95C	43	IsWindowClass	library	
+0x0070AA6D	119	AfxCancelModes	library	
+0x0070ADC1	12	_AfxGetRoutingView	library	CCmdTarget::GetRoutingView
+0x0070ADD9	48	CMemFile::CMemFile_grow	library	CFigureManager::LoadSkeletonOld
+0x0070AE61	43	CMemFile::Attach	library	CFigureManager::LoadSkeletonOld
+0x0070AE8C	18	CMemFile::Detach	library	CFigureManager::LoadSkeletonOld
+0x0070B2C3	38	AfxFormatString_Res2	library	
+0x0070B2E9	50	CWinApp::HideApplication	library	
+0x0070B31B	95	CWinApp::DoWaitCursor	library	CWinApp::CWinApp
+0x0070B37A	19	CWinApp::SaveAllModified	library	CWinApp::CWinApp
+0x0070B38D	22	CWinApp::AddToRecentFileList	library	CWinApp::CWinApp
+0x0070B3A3	18	CWinApp::OpenDocumentFile	library	CWinApp::CWinApp
+0x0070B3B5	22	CWinApp::CloseAllDocuments	library	
+0x0070B3ED	26	CWinApp::OnDDECommand	library	CWinApp::CWinApp
+0x0070B43A	117	CWinApp::WriteProfileInt	library	CWinApp::SaveSettings
+0x0070B4AF	160	CWinApp::WriteProfileString	library	CRecentFileList::WriteList
+0x0070B54F	161	CWinApp::WriteProfileBinary	library	
+0x0070B611	142	CDC::DPtoHIMETRIC	library	CDC::LPtoHIMETRIC
+0x0070B69F	142	CDC::HIMETRICtoDP	library	CDC::HIMETRICtoLP
+0x0070B72D	27	CDC::LPtoHIMETRIC	library	
+0x0070B748	27	CDC::HIMETRICtoLP	library	
+0x0070B763	115	AfxGetHalftoneBrush	library	CDC::DrawDragRect
+0x0070B7D6	772	CDC::DrawDragRect	library	
+0x0070BB50	43	CDC::Draw3dRect(LPCRECT)	library	
+0x0070BB7B	106	CDC::Draw3dRect	library	CDC::Draw3dRect(LPCRECT)
+0x0070BCC8	31	CRect::NormalizeRect	library	CObject3DClientSpecific::ComputeScreenRect_51B750
+0x0070BCE7	29	CRect::InflateRect_LPCRECT	library	
+0x0070BD04	30	CRect::InflateRect_4int	library	
+0x0070BD22	29	CRect::DeflateRect_LPCRECT	library	
+0x0070BD3F	30	CRect::DeflateRect_4int	library	
+0x0070BD5D	95	CRect::MulDiv	library	
+0x0070BDBC	75	AfxOleOnReleaseAllObjects	library	AfxOleUnlockApp
+0x0070BE17	16	AfxOleLockApp	library	
+0x0070BE27	25	AfxOleUnlockApp	library	
+0x0070BE40	15	AfxOleSetUserCtrl	library	AfxOleOnReleaseAllObjects
+0x0070BE4F	9	AfxOleGetUserCtrl	library	CWinApp::Run
+0x0070BE91	27	operator_shr_CArchive_CStringArrayPtr	library	
+0x0070BED9	27	operator_shr_CArchive_CWordArrayPtr	library	
+0x0070BF81	6	CClientDC::GetRuntimeClass	library	CClientDC::CClientDC
+0x0070BF87	6	CWindowDC::GetRuntimeClass	library	CWindowDC::CWindowDC
+0x0070BF8D	6	CPaintDC::GetRuntimeClass	library	CPaintDC::CPaintDC
+0x0070BFC5	6	CBitmap::GetRuntimeClass	library	
+0x0070BFCB	6	CPalette::GetRuntimeClass	library	
+0x0070BFD1	6	CRgn::GetRuntimeClass	library	CDC::DrawDragRect
+0x0070C140	27	operator_shr_CArchive_CDWordArrayPtr	library	
+0x0070C18E	27	operator_shr_CArchive_CByteArrayPtr	library	
+0x0070C1A9	6	CException::GetRuntimeClass	library	
+0x0070C2B9	61	CWinThread::CWinThread	library	CWinApp::CWinApp
+0x0070C40A	78	AfxCriticalTerm	library	
+0x0070C5B6	87	CThreadSlotData::~CThreadSlotData	library	AfxTlsRelease
+0x0070C882	65	CThreadSlotData::AssignInstance	library	AfxInitLocalData
+0x0070CAF7	22	AfxInitLocalData	library	
+0x0070CB0D	26	AfxTermLocalData	library	
+0x0070CB27	7	AfxTlsAddRef	library	
+0x0070CB2E	40	AfxTlsRelease	library	
+0x0070CD2A	68	CMap_FreeAllExcept	library	
+0x0070CE7C	16	AfxGetAppModuleState	library	
+0x0070CF52	99	AfxWinInit	library	
+0x0070CFB5	285	CWinApp::SetCurrentHandles	library	AfxWinInit
+0x0070D325	6	CCmdTarget::GetRuntimeClass	library	
+0x0070D4B6	274	CWinApp::Enable3dControls	library	
+0x0070D5C8	16	AfxGetCtl3dState_70D5C8	library	
+0x0070D624	6	CPtrArray::GetRuntimeClass	library	CPtrArray::CPtrArray
+0x0070D62A	6	CPtrList::GetRuntimeClass	library	CPtrList::CPtrList
+0x0070D654	234	CWinApp::CWinApp	library	
+0x0070D73E	28	vt_7470C4::DeletingDtor_70D73E	library	CWinApp::CWinApp
+0x0070D75A	64	CWinApp::InitApplication	library	CWinApp::CWinApp
+0x0070D79A	4	CWinApp::InitInstance	library	CWinApp::CWinApp
+0x0070D79E	124	CWinApp::LoadStdProfileSettings	library	
+0x0070D81A	83	CWinApp::ParseCommandLine	library	
+0x0070D86D	63	CCommandLineInfo::CCommandLineInfo	library	
+0x0070D8AC	28	vt_747164::DeletingDtor_70D8AC	library	CCommandLineInfo::CCommandLineInfo
+0x0070D8C8	87	CCommandLineInfo::~CCommandLineInfo	library	vt_747164::DeletingDtor_70D8AC
+0x0070D91F	41	CCommandLineInfo::ParseParam	library	CCommandLineInfo::CCommandLineInfo
+0x0070D948	190	CCommandLineInfo::ParseParamFlag	library	CCommandLineInfo::ParseParam
+0x0070DA06	80	CCommandLineInfo::ParseParamNotFlag	library	CCommandLineInfo::ParseParam
+0x0070DA56	47	CCommandLineInfo::ParseLast	library	CCommandLineInfo::ParseParam
+0x0070DA85	310	CWinApp::~CWinApp	library	vt_7470C4::DeletingDtor_70D73E
+0x0070DBBB	48	CWinApp::SaveSettings	library	CWinApp::ExitInstance
+0x0070DBEB	54	CWinApp::ExitInstance	library	CWinApp::CWinApp
+0x0070DC21	6	CWinApp::GetRuntimeClass	library	CWinApp::CWinApp
+0x0070DD4B	59	CWinApp::SetAppName	library	CWinApp::SetAppNameFromResource
+0x0070DD86	51	CWinApp::SetAppNameFromResource	library	
+0x0070DDB9	148	CWinApp::GetAppRegistryKey	library	CWinApp::WriteProfileString
+0x0070DE4D	70	CWinApp::GetSectionKey	library	CWinApp::WriteProfileInt
+0x0070DE93	108	CWinApp::GetProfileInt	library	CWinApp::LoadStdProfileSettings
+0x0070DEFF	273	CWinApp::GetProfileString	library	CRecentFileList::ReadList
+0x0070E010	290	CWinApp::GetProfileBinary	library	
