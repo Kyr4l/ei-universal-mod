@@ -1,86 +1,146 @@
 # Data files, .mob descriptors, particles and sound in game.exe (UnitsDb, QuestsDb, LeversDb, CObjectDesc.., CParticle, CSoundManager)
 
-Written 2026-11-01 from the typed Ghidra decompiles of the Russian `EIStarter OBT-1/Engine/game.exe` (modules 0x463000 Levers.ldb,
-0x469000 .mob descriptors, 0x484000 particles, 0x53A000 units.udb, 0x6AE000 quests.qdb, 0x6B4000 sound / music; plus the record
-serializers at 0x52D6F0-0x52DEE0 and 0x6AD7D0 / 0x6AD900 that the loaders call). Batch files: `_cpr/claude-re/full/batch-data.tsv`
-(317 function rows) and `batch-data-structs.tsv` (418 field rows). Sibling pages: items.idb in [items.md](items.md), spells.sdb /
-perks.pdb in [spells.md](spells.md), prints.db / acks.db in [terrain-lighting.md](terrain-lighting.md), the descriptor -> object step in
-[world-server.md](world-server.md) 4.4, the quest log UI in [ui-screens.md](ui-screens.md) 9, the unit logic slots in [unit-ai.md](unit-ai.md) 3.6.
+This page describes how game.exe loads its data files and plays sound. It covers:
 
-Tags: **[V]** read directly in the decompile, **[I]** inferred from several functions, **[?]** guess / not resolved. Addresses are VAs,
-offsets are bytes, "tag" = the one-byte tag of the database archive, "chunk" = the 4-byte .mob node id.
+- the tagged database archive that every database file uses (section 2);
+- units.udb (section 3);
+- quests.qdb and the per-map quest.reg (section 4);
+- every table of database.res, with Levers.ldb (section 5);
+- the .mob object descriptors (section 6);
+- the particle system (section 7);
+- the sound system and the music (section 8).
 
-> **Chunk ids verified 2026-11-01** by parsing Universal-Mod/maps/basecam-mp.mob: UNIT 0xBBBB0000 holds the item lists 0xBBBB0005..0009 and five UNIT_LOGIC 0xBBBC0000 records (fields 0xBBBC0002..000E, guard points 0xBBBD0000, action points 0xBBBE0000); MAGIC_TRAP 0xBBAB0000, LEVER 0xBBAB0000. The decimal constants of um-multitool (mob_file.hpp, mobdumper.cpp) and um.dll agree; only the hex column of mob-format.md was wrong (3149594624 is 0xBBBB0000).
+It was written from the typed Ghidra decompiles of the Russian `EIStarter OBT-1/Engine/game.exe`. These modules were read:
+
+- 0x463000: Levers.ldb.
+- 0x469000: the .mob descriptors.
+- 0x484000: the particles.
+- 0x53A000: units.udb.
+- 0x6AE000: quests.qdb.
+- 0x6B4000: sound and music.
+- The record serializers that the loaders call: 0x52D6F0-0x52DEE0 and 0x6AD7D0 / 0x6AD900.
+
+The functions of this work are in [functions.tsv](functions.tsv) (317 function rows). Their fields are in
+[structs.tsv](structs.tsv) (418 field rows).
+
+Pages next to this one:
+
+- [items.md](items.md): items.idb.
+- [spells.md](spells.md): spells.sdb and perks.pdb.
+- [terrain-lighting.md](terrain-lighting.md): prints.db and acks.db.
+- [world-server.md](world-server.md) 4.4: how a descriptor becomes an object.
+- [ui-screens.md](ui-screens.md) 9: the quest log UI.
+- [unit-ai.md](unit-ai.md) 3.6: the unit logic slots.
+
+Tags: **[V]**, **[V live]**, **[I]** and **[?]** as in [STYLE.md](STYLE.md#confidence-tags). **[?]** also marks a question that is
+not resolved. Addresses are virtual addresses (VAs) in game.exe. Offsets are in bytes. A "tag" is the one-byte tag of an entry in
+the database archive. A "chunk" is the 4-byte id of a .mob node.
+
+The .mob chunk ids were checked by parsing `Universal-Mod/maps/basecam-mp.mob`:
+
+- UNIT 0xBBBB0000 holds the item lists 0xBBBB0005..0009 and five UNIT_LOGIC 0xBBBC0000 records.
+- A UNIT_LOGIC record holds the fields 0xBBBC0002..000E, the guard points 0xBBBD0000 and the action points 0xBBBE0000.
+- MAGIC_TRAP is 0xBBAB0000. LEVER is 0xBBAC0000 (section 6.3).
+- The decimal constants of um-multitool (mob_file.hpp, mobdumper.cpp) and of um.dll agree with these ids.
 
 ## How to re-implement it (short version)
 
-1. **Every database file is the same tagged tree** (`Archive_ReadTagged` 0x409070 / `Archive_WriteTagged` 0x409110): `[tag byte][len*2
-   as 1 byte, or (len*2|1) as 4 bytes][len bytes]`, nested file -> block -> record -> field -> list item. Readers ask for fields by tag
-   (`Archive_SerializeBytes` 0x4092B0, `Archive_SerializeCString` 0x4093A0): a missing field is zero / "" (**no field is mandatory**),
-   unknown tags are skipped, order does not matter. Lists are a tagged section whose items are all tag 1 (`DbStream_SerializeCStringVector`
-   0x52DF40). The 10-byte trailer is `Archive_Close` 0x40A000 writing an empty tag-0 section and a tag-2 section holding `{tag 2: int
-   version = 1}` (`DbArchive +0x54`).
-2. **units.udb** = four blocks: 1 HitLocations (`UdbHitLocation` 0x44), 2 RaceModels (`UdbRaceModel` 0x168), 3 Monsters (`UnitProto`
-   0x120), 4 NPC (`UdbNpcRecord` 0x60); `UnitsDb::Load` 0x53A200 reads them into `g_0x7AF358` and then **resolves names to indices**:
-   `UnitProto +8` = RaceModels index of "Base Race", `UdbRaceModel +0x8c + k*0x10` = HitLocations index of the six "HL .. Type" names.
-   A unit takes its stats from the Monster and its race (combat.md 5), the client takes figure / skins / sounds from the race (section 3.6).
-3. **quests.qdb** = block 1 quests (`Quest` 0x38: id, exp, money, zone, order, places) and block 2 briefings (`Briefing` 0x6c: exp, money
-   and five name lists). `QuestsDb::Load` 0x6AE3A0 reads it once; every map's `quest.reg` is parsed on top by `QuestsDb::ParseQuestReg`
-   0x6AE8E0 (same fields, ini syntax). Quest *state* is not here: it is the player's named values `q.<zone>.<quest>` (ui-screens.md 8 / 9).
-4. **.mob descriptors** are ChunkFile readers (`OnChunk` slot 0, one switch per class, section 5): `CObjectDesc` 0xB0xx, `CUnitDesc`
-   0xBBBB + logic 0xBBBC / BBBD / BBBE, `CTorchDesc` 0xBBBF, `CMagicTrapDesc` 0xBBAB, `CLeverDesc` 0xBBAC, `CLightDesc` 0xAAxx,
-   `CSoundDesc` 0xCCxx, `CParticleDesc` 0xDDxx. Slot 7 `Spawn` calls `CWorldServer::CreateObjectFromDesc` 0x5927C0 by `kind +0x48`.
-5. **A particle system is one `CParticle`** (0x1f0, section 6): `Init` 0x485540 is a constant table per type `0x2000 + k` (texture,
-   spawn box, size, counts, life, three callbacks). `Update` 0x496EB0 spawns `max(round(speed / +0xd4), +0xd0)` particles per tick with
-   probability `+0xcc` % while fewer than `+0xd8` live, runs the step callback on every live particle (0 = dead), keeps the bounds.
-   `Render` 0x4976B0 interpolates each particle between the previous and the current tick by the frame fraction and draws one
-   screen-aligned quad per particle (`I3DFigureImpl::DrawParticleQuads` 0x502CA0) with an atlas frame (`+0xdc` frames of `+0xe0` columns).
-6. **Sound is Miles (AIL) with 15 channels** (`SoundChannel` 0x54 at `CSoundManager +0x24c`, section 7): `Play3D` 0x6B8600 /
-   `Play2D` 0x6B8250 pick the lowest-priority channel, load the wav through an 8 MB LRU sample cache (`LoadSample` 0x6B89F0), attenuate
-   (`UpdateChannel3D` 0x6B7FC0: linear between min / max range in the xy plane, times the camera-height curve 30..70, times the category
-   volume), start the sample; looping sounds that lose their channel are kept as pending records and resumed by `Update` 0x6B9B10.
-   Music is an mp3 stream fed by its own thread (`MusicThreadProc` 0x6BB910, 100 ms, three buffers) and directed by `CMusicSystem`
-   (`music.reg`: calm / combat / briefing / constructor tracks per zone, `Update` 0x6B5350).
+1. **Every database file is the same tagged tree** (section 2).
+   - An entry is `[tag byte][len*2 as 1 byte, or (len*2|1) as 4 bytes][len bytes]` (`Archive_ReadTagged` 0x409070 /
+     `Archive_WriteTagged` 0x409110).
+   - The entries nest: file -> block -> record -> field -> list item.
+   - Readers ask for a field by its tag (`Archive_SerializeBytes` 0x4092B0, `Archive_SerializeCString` 0x4093A0). A missing field
+     reads as zero or "": **no field is mandatory**. Unknown tags are skipped. The order of the fields does not matter.
+   - A list is a tagged section whose items all have tag 1 (`DbStream_SerializeCStringVector` 0x52DF40).
+   - The 10-byte trailer is written by `Archive_Close` 0x40A000. It is an empty tag-0 section and a tag-2 section that holds
+     `{tag 2: int version = 1}` (`DbArchive +0x54`).
+2. **units.udb has four blocks** (section 3): 1 HitLocations (`UdbHitLocation` 0x44), 2 RaceModels (`UdbRaceModel` 0x168),
+   3 Monsters (`UnitProto` 0x120) and 4 NPC (`UdbNpcRecord` 0x60).
+   - `UnitsDb::Load` 0x53A200 reads them into `g_0x7AF358`. Then it **resolves names to indices**: `UnitProto +8` becomes the
+     RaceModels index of "Base Race", and `UdbRaceModel +0x8c + k*0x10` becomes the HitLocations index of the six "HL .. Type" names.
+   - A unit takes its stats from its Monster record and its race (combat.md 5). The client takes the figure, the skins and the
+     sounds from the race (section 3.2).
+3. **quests.qdb has two blocks** (section 4): block 1 holds the quests (`Quest` 0x38: id, exp, money, zone, order, places), block 2
+   the briefings (`Briefing` 0x6c: exp, money and five name lists).
+   - `QuestsDb::Load` 0x6AE3A0 reads it once.
+   - `QuestsDb::ParseQuestReg` 0x6AE8E0 then parses the `quest.reg` of every map on top. It has the same fields in ini syntax.
+   - The quest *state* is not stored here. It is the player's named values `q.<zone>.<quest>` (ui-screens.md 8 / 9).
+4. **The .mob descriptors are ChunkFile readers** (section 6). Each class has one `switch` in its `OnChunk` (slot 0).
+   - The chunk families: `CObjectDesc` 0xB0xx, `CUnitDesc` 0xBBBB with the logic 0xBBBC / BBBD / BBBE, `CTorchDesc` 0xBBBF,
+     `CMagicTrapDesc` 0xBBAB, `CLeverDesc` 0xBBAC, `CLightDesc` 0xAAxx, `CSoundDesc` 0xCCxx, `CParticleDesc` 0xDDxx.
+   - Slot 7 `Spawn` calls `CWorldServer::CreateObjectFromDesc` 0x5927C0, which selects by `kind +0x48`.
+5. **A particle system is one `CParticle`** (0x1f0, section 7).
+   - `Init` 0x485540 is a table of constants per type `0x2000 + k`: texture, spawn box, size, counts, life and three callbacks.
+   - `Update` 0x496EB0 makes `max(round(speed / +0xd4), +0xd0)` spawn tries per tick. Each try spawns a particle with probability
+     `+0xcc` %. Nothing spawns while `+0xd8` or more particles live. It runs the step callback on every live particle (a return of
+     0 = dead) and keeps the bounds.
+   - `Render` 0x4976B0 places each particle between the previous and the current tick by the frame fraction. It draws one
+     screen-aligned quad per particle (`I3DFigureImpl::DrawParticleQuads` 0x502CA0) with a frame of the atlas (`+0xdc` frames,
+     `+0xe0` columns).
+6. **Sound is Miles (AIL) with 15 channels** (`SoundChannel` 0x54 at `CSoundManager +0x24c`, section 8).
+   - `Play3D` 0x6B8600 and `Play2D` 0x6B8250 take the channel with the lowest priority.
+   - They load the wav through an 8 MB LRU sample cache (`LoadSample` 0x6B89F0).
+   - They attenuate the sound (`UpdateChannel3D` 0x6B7FC0): linear between the min and max range in the xy plane, times the
+     camera-height curve 30..70, times the category volume. Then they start the sample.
+   - A looping sound that loses its channel is kept as a pending record. `Update` 0x6B9B10 resumes it later.
+   - Music is an mp3 stream. Its own thread feeds it (`MusicThreadProc` 0x6BB910, every 100 ms, three buffers).
+   - `CMusicSystem` chooses the tracks (`Update` 0x6B5350). `music.reg` lists the calm, combat, briefing and constructor tracks per
+     zone.
 
 ## 1. Conventions
 
 | Thing | Value |
 |---|---|
-| databases | `CMappedResource` archives `<res dir>database.res` (`g_0x79BC94` dir) or `databaseLMP.res` (the units / perks / spells / items loaders take the name; `Databases_LoadAll` 0x57CB50 reloads those four when the session switches); quests / levers / acks / prints always `database.res` [V] |
-| database globals | UnitsDb `g_0x7AF358` (0x80), QuestsDb `g_0x7C87A8` (0x40), LeversDb `g_0x79C1A0` (0x20), ItemsDb `g_0x7C86D8`, SpellsDb `g_0x7C8510`, PerksDb `g_0x7AF268`, CAcksDb `g_0x7C8A60`, CPrintsDb `g_0x7C89C8` (all loaded by `main` 0x456440) [V] |
-| name maps | STLport hash_map<std::string, record*> (0x18 nodes {next, string, value}, 100/101 buckets); lookups copy the C string into a std::string first; a lookup inserts a null slot when missing [V] |
-| record strings | MFC `CString` (4-byte pointer, length at -8) in the udb / ldb / idb records; `std::string` (12 bytes) in the quest records [V] |
+| databases | `CMappedResource` archives: `<res dir>database.res` (the dir is `g_0x79BC94`) or `databaseLMP.res`. The units, perks, spells and items loaders take the file name as an argument; `Databases_LoadAll` 0x57CB50 reloads those four when the session switches. Quests, levers, acks and prints always use `database.res` [V] |
+| database globals | UnitsDb `g_0x7AF358` (0x80), QuestsDb `g_0x7C87A8` (0x40), LeversDb `g_0x79C1A0` (0x20), ItemsDb `g_0x7C86D8`, SpellsDb `g_0x7C8510`, PerksDb `g_0x7AF268`, CAcksDb `g_0x7C8A60`, CPrintsDb `g_0x7C89C8`. `main` 0x456440 loads all of them [V] |
+| name maps | STLport hash_map<std::string, record*>: 0x18-byte nodes {next, string, value}, 100/101 buckets. A lookup first copies the C string into a std::string. A lookup of a missing name inserts a null slot [V] |
+| record strings | MFC `CString` (a 4-byte pointer, the length at -8) in the udb / ldb / idb records; `std::string` (12 bytes) in the quest records [V] |
 | lists in records | STLport `vector<CString>` / `vector<float>` = 3 pointers (begin, end, cap) [V] |
-| .mob node | `{u32 id, u32 length incl. header, payload}`; a descriptor's `OnChunk` sees `+4` = the child id; vec3 = 3 floats, quaternion = 4 floats, byte = 1, dword = 4, string = raw cp1251 (no terminator), string array = count + (id, len, bytes) items [V] |
-| particle tick | the client world tick (`CWorldClient::Update` calls `CParticleManager::RemoveFinished` which runs every `Update`); render interpolation fraction from `g_0x7AF61C` / `g_0x7AFCA8` [V] |
+| .mob node | `{u32 id, u32 length incl. header, payload}`. A descriptor's `OnChunk` sees the child id at `+4`. vec3 = 3 floats, quaternion = 4 floats, byte = 1 byte, dword = 4 bytes, string = raw cp1251 without a terminator, string array = a count + (id, len, bytes) items [V] |
+| particle tick | the client world tick: `CWorldClient::Update` calls `CParticleManager::RemoveFinished`, which runs every system's `Update`. The render interpolation fraction comes from `g_0x7AF61C` / `g_0x7AFCA8` [V] |
 | particle colour | packed ARGB in the record `+0x58`; `-1` = white |
 | sound volume | percent 0..100 -> AIL 0..127 = `round(p * 1.27)`; pan -100..100 -> `(pan + 100) * 127 / 200` [V] |
-| sound id | `CSoundManager +0x268` counter, one per started sample or pending record; `-1` = failed; stream slots return `generation << 8 \| slot` [V] |
-| random | ISAAC words `g_0x7A9D48[g_0x7A9D44--]` (`Isaac_RandRange` 0x488970 for floats; `rand % n` for choices); `GetStepSoundName` uses CRT `rand()` [V] |
+| sound id | the counter `CSoundManager +0x268`, one id per started sample or pending record; `-1` = failed. Stream slots return `generation << 8 \| slot` [V] |
+| random | ISAAC words `g_0x7A9D48[g_0x7A9D44--]` (`Isaac_RandRange` 0x488970 for floats, `rand % n` for choices). `GetStepSoundName` uses the CRT `rand()` [V] |
 
-## 2. The tagged database archive (`DbArchive` 0x98, `_cpr` name; "Archive_*" functions at 0x409000)
+## 2. The tagged database archive (`DbArchive` 0x98; the `Archive_*` functions at 0x409000)
 
-`DbArchive::ctor` 0x53A7B0 (was Archive_ctor) builds two CMemStream-like objects: `+0` the object table stream (class id, object id pairs: file chunk tag 0) and `+0x28`
-the tagged data stream used for both reading and writing (its buffer `+0x40` is the base of every entry). Then the open-section stack
-`+0x50` (STLport list sentinel, 0x18-byte nodes `{next, prev, +8 tag, +0xc offset, +0x10 size, +0x14 occurrence}`; the back node is
-the current section), `+0x54` version, `+0x58` loading flag, `+0x5C` the object id -> object hash of the object references, `+0x70` the
-queue of objects to write [V, T7 lib01]. `Archive_Open` 0x409AE0 (archive, CMemStream, loading = 1, version = 1) binds the stream; the
-loaders then call one `XVector_Serialize(archive, blockTag, vector)` per block and `Archive_Close` 0x40A000 [V].
+`DbArchive` is the name this project gives to the archive object. `DbArchive::ctor` 0x53A7B0 (was Archive_ctor) builds it [V]:
+
+| off | field |
+|---|---|
+| +0 | a CMemStream-like object: the object table stream (pairs of class id and object id; file chunk tag 0) |
+| +0x28 | a second CMemStream-like object: the tagged data stream, used for both reading and writing. Its buffer `+0x40` is the base of every entry |
+| +0x50 | the stack of open sections: an STLport list sentinel with 0x18-byte nodes `{next, prev, +8 tag, +0xc offset, +0x10 size, +0x14 occurrence}`. The back node is the current section |
+| +0x54 | version |
+| +0x58 | loading flag |
+| +0x5C | the hash object id -> object, for the object references |
+| +0x70 | the queue of objects to write |
+
+A loader works like this [V]:
+
+1. `Archive_Open` 0x409AE0 (archive, CMemStream, loading = 1, version = 1) binds the stream.
+2. The loader calls one `XVector_Serialize(archive, blockTag, vector)` per block.
+3. It calls `Archive_Close` 0x40A000.
 
 | primitive | behaviour [V] |
 |---|---|
-| `Archive_ReadTagged` 0x409070 | reads `tag` (1 byte) and the length byte `L`: odd `L` -> the length is the 4-byte LE value `>> 1`, even -> `L >> 1`; returns the payload pointer / size, false at the end of the enclosing section |
-| `Archive_WriteTagged` 0x409110 | `len*2 < 0x100` -> 1 length byte, else 4 bytes `len*2 \| 1`; **every** entry (file, block, record, field, list item, leaf) is written the same way |
-| `Archive_BeginTag` 0x4098D0 | pushes a section node; loading: scans the current section for the n-th occurrence of the tag (false when absent, so the section body is skipped) |
-| `Archive_CountTag` 0x409A60 | number of children with that tag in the current section (list sizes) |
-| `Archive_SerializeBytes` 0x4092B0 | loading: copies `size` bytes of the n-th child with that tag, **zero-fills when absent**; storing: writes them |
-| `Archive_SerializeCString` 0x4093A0 | the same for a CString (`len + 1` bytes written, i.e. with the terminator; "" when absent) |
-| `DbStream_SerializeCStringVector` 0x52DF40 | section `tag` with every string as a tag-1 child (`Archive_CountTag(1)` items on load) |
-| `Archive_Open` 0x409AE0 | loading: file chunk tag 0 -> the object stream, chunk tag 2 -> the data stream; every (class id, id) pair creates an object with the factory `g_0x79B284[class id]` (hash `+0x5C[id]`), the tag-1 sections of chunk 2 are their bodies; version from tag 2 when the argument is 1; then the main chunk tag 1 is loaded (`Archive_SkipToTag`) [T7 lib01] |
-| `Archive_Close` 0x40A000 | storing: writes the data stream as file chunk tag 1 (the main tree), then serializes every object queued in `+0x70` (class id from `g_0x79B270[vtable]` + object address into the object stream; a tag-1 section {tag 0 id, tag 1 object Serialize} into the cleared data stream), `SerializeBytes(2, &version, 4)`, then chunk tag 0 = object table and chunk tag 2 = object data + version -> for databases without objects the shipped `00 00 02 0C 02 08 01 00 00 00` trailer [T7 lib01] |
+| `Archive_ReadTagged` 0x409070 | reads `tag` (1 byte) and the length byte `L`. Odd `L`: the length is the 4-byte LE value `>> 1`. Even `L`: the length is `L >> 1`. Returns the payload pointer and size; false at the end of the enclosing section |
+| `Archive_WriteTagged` 0x409110 | `len*2 < 0x100` -> 1 length byte, else 4 bytes `len*2 \| 1`. **Every** entry (file, block, record, field, list item, leaf) is written the same way |
+| `Archive_BeginTag` 0x4098D0 | pushes a section node. Loading: scans the current section for the n-th occurrence of the tag. It returns false when the tag is absent, so the section body is skipped |
+| `Archive_CountTag` 0x409A60 | the number of children with that tag in the current section (list sizes) |
+| `Archive_SerializeBytes` 0x4092B0 | loading: copies `size` bytes of the n-th child with that tag and **fills zeros when it is absent**. Storing: writes the bytes |
+| `Archive_SerializeCString` 0x4093A0 | the same for a CString. It writes `len + 1` bytes, with the terminator; "" when absent |
+| `DbStream_SerializeCStringVector` 0x52DF40 | the section `tag` with every string as a tag-1 child (`Archive_CountTag(1)` items on load) |
+| `Archive_Open` 0x409AE0 | loading: file chunk tag 0 goes to the object stream, chunk tag 2 to the data stream. Every (class id, id) pair creates an object with the factory `g_0x79B284[class id]` (hash `+0x5C[id]`). The tag-1 sections of chunk 2 are the bodies of these objects. The version comes from tag 2 when the argument is 1. Then the main chunk, tag 1, is loaded (`Archive_SkipToTag`) |
+| `Archive_Close` 0x40A000 | storing: (1) writes the data stream as file chunk tag 1 (the main tree); (2) serializes every object queued in `+0x70`: the class id from `g_0x79B270[vtable]` and the object address go into the object stream, and a tag-1 section {tag 0 id, tag 1 object Serialize} goes into the cleared data stream; (3) `SerializeBytes(2, &version, 4)`; (4) writes chunk tag 0 = the object table and chunk tag 2 = the object data + version. For a database without objects this gives the shipped trailer `00 00 02 0C 02 08 01 00 00 00` |
 
-Consequences for an editor: field order inside a record is free (the game searches by tag), fields may be omitted (zero), a wide
-length without the `|1` flag is **misread** by the game (it would take one length byte), and the trailer is `[0][2:{2:int 1}]`.
+What this means for an editor:
+
+- The order of the fields inside a record is free. The game searches by tag.
+- A field may be left out. It then reads as zero.
+- A wide length without the `|1` flag is **misread** by the game. The game would take one length byte.
+- The trailer is `[0][2:{2:int 1}]`.
 
 ## 3. units.udb (`UnitsDb` 0x80 at `g_0x7AF358`, `UnitsDb::Load` 0x53A200) [V]
 
@@ -91,14 +151,20 @@ length without the `|1` flag is **misread** by the game (it would take one lengt
 | 3 | Monsters | `UnitProto` | 0x120 | `+0` / `+0xc` (`g_0x7AF358`) | `UnitProto::SerializeFields` 0x52D740 |
 | 4 | NPC | `UdbNpcRecord` | 0x60 | `+0x20` / `+0x2c` (`g_0x7AF384` map) | `UdbNpcRecord::SerializeFields` 0x52DA60 |
 
-The blocks are read in that order, each as its own `Archive_Open / Close` pass over the same memory stream (so block order in the file
-does not matter). After the four passes: `UnitProto +8 = index of FindRaceModelByName(+4)` (-1 unknown) and for every race model and
-`k < 6`: `+0x8c + k*0x10 = index of FindHitLocationByName(+0x88 + k*0x10)` (-1 unknown). The sheet values of those two fields are
-therefore ignored. `UnitsDb::CountSoundVariants` 0x53A8E0 (after the load and after `CWorldClient::InitClientResources`) lists `*.wav` of
-every sound archive and stores per race model `+0x144[i]` = the number of wav files whose lower-cased name starts with the step stem `+0x138[i]`.
+The blocks are read in that order. Each block is its own `Archive_Open / Close` pass over the same memory stream, so the order of
+the blocks in the file does not matter. After the four passes the loader resolves the names:
 
-The field ids below are the sheet's `FLDx-y` (= the tag byte x, list index y); the sheet titles are those of `dbheaders.txt`
-(um-multitool `db_headers_generated.hpp`), which match the game's use.
+- `UnitProto +8 = index of FindRaceModelByName(+4)` (-1 when unknown).
+- For every race model and `k < 6`: `+0x8c + k*0x10 = index of FindHitLocationByName(+0x88 + k*0x10)` (-1 when unknown).
+
+So the game ignores the sheet values of those two fields.
+
+`UnitsDb::CountSoundVariants` 0x53A8E0 runs after the load and after `CWorldClient::InitClientResources`. It lists the `*.wav` files
+of every sound archive. For each race model it stores in `+0x144[i]` the number of wav files whose lower-cased name starts with the
+step stem `+0x138[i]`.
+
+The field ids below are the sheet's `FLDx-y`: x is the tag byte, y the list index. The sheet titles are those of `dbheaders.txt`
+(um-multitool `db_headers_generated.hpp`). They match the game's use.
 
 ### 3.1 Monsters (`UnitProto` 0x120) [V]
 
@@ -120,22 +186,22 @@ The field ids below are the sheet's `FLDx-y` (= the tag byte x, list index y); t
 | 19 / 20 | Damage Min / Max | +0x80 / +0x84 | float[2] | natural damage min, spread |
 | 21 / 22 / 23 / 24 | Skills General / Steal / Tame / Peripheral | +0x88 / +0x8c / +0x90 / +0x94 | float | skill bases |
 | 25 | Senses Sight Infra SenseLife Hearing Smell Tracking | +0x98 | float[6] | perception bases -> `UnitStats +0xb0` pairs |
-| 26 | Detections (same six) | +0xb0 | float[6] | detectability bases -> `UnitStats +0xe0` pairs; the first (Sight, +0xb0) is also the **footprint strength** of `CUnitClientSpecific::UpdateAnimSounds` 0x534B60 (x0.5 crawling, x0.75 sneaking; machine code 0x535080 on the `GetProto` 0x530930 record) [V, 2026-11-06] |
-| 27 / 28 | Common / Rare loot Probability Mask Min Max | +0xc8 / +0xd8 | float[4] | TypeList(21) sub-tags 0..3: the **money of a corpse**. `CHoover::CollectUnitLoot` 0x461CB0 reads them [V, disassembly 2026-11-05: `fcomp [ebx+0xc8]` at 0x461E78, `[ebx+0xd0]` / `[ebx+0xd4]` at 0x461DBE..0x461DE9, `[ebx+0xd8]` at 0x461F47, `[ebx+0xe0]` / `[ebx+0xe4]` at 0x461E8A..0x461EB5]: money = rand(Min..Max) when rand % 100 + 1 <= Probability, for each of the two rows, summed, clamped >= 0. Mask (+0xcc / +0xdc) is not read there. (The apparent use in the old `UnitProto::ApplyTo` was a type mix-up, that function works on the .mob stats block.) |
+| 26 | Detections (same six) | +0xb0 | float[6] | detectability bases -> `UnitStats +0xe0` pairs. The first one (Sight, +0xb0) is also the **footprint strength** of `CUnitClientSpecific::UpdateAnimSounds` 0x534B60: x0.5 when crawling, x0.75 when sneaking (machine code 0x535080, on the `GetProto` 0x530930 record) [V] |
+| 27 / 28 | Common / Rare loot Probability Mask Min Max | +0xc8 / +0xd8 | float[4] | TypeList(21) sub-tags 0..3: the **money of a corpse**. `CHoover::CollectUnitLoot` 0x461CB0 reads them [V, disassembly: `fcomp [ebx+0xc8]` at 0x461E78, `[ebx+0xd0]` / `[ebx+0xd4]` at 0x461DBE..0x461DE9, `[ebx+0xd8]` at 0x461F47, `[ebx+0xe0]` / `[ebx+0xe4]` at 0x461E8A..0x461EB5]. For each of the two rows: money = rand(Min..Max) when rand % 100 + 1 <= Probability. The two results are summed and clamped to >= 0. Mask (+0xcc / +0xdc) is not read there |
 | 29 | Items | +0xe8 | vector<CString> | "proto.material[count]" (`Unit_GiveProtoEquipment`) |
 | 30 | Skills Elemental Senses Astral | +0xf4 | float[3] | magic skill bases |
 | 31 | Spells | +0x100 | vector<CString> | "code{mods}" (`MobUnitStats_ApplyTo` 0x477B00 adds them) |
 | 32 | Equipment Wears | +0x10c | vector<CString> | armor names |
-| 33 / 42 | Weapon 1 / 2 | +0x118 / +0x11c | CString | weapons (the `+0x118` read of 0x537500 is not this field but the RaceModel's Skin Type, see 3.2) |
+| 33 / 42 | Weapon 1 / 2 | +0x118 / +0x11c | CString | weapons. The `+0x118` read of 0x537500 is not this field: it is the RaceModel's Skin Type (3.2) |
 | 34 | Info Window Scale | +0x20 | float | unit info window |
 | 35 | Altitude | +0x24 | float | flying height (>= 1.5: not meleeable) |
 | 37 / 38 | Dialog Camera Distance / Height | +0x28 / +0x2c | float | dialog camera |
-| 40 | Detonation | +0x30 | **float** | camera-shake strength of the unit's footsteps and step / hit animation events (`UpdateAnimSounds`: `CCamera::AddShake(pos, 5.0, value, 0.25)` when > 0; shipped values 0, 0.1 .. 2.5) [V] |
+| 40 | Detonation | +0x30 | **float** | the camera-shake strength of the unit's footsteps and of its step / hit animation events (`UpdateAnimSounds` calls `CCamera::AddShake(pos, 5.0, value, 0.25)` when it is > 0). Shipped values: 0, 0.1 .. 2.5 [V] |
 | 41 | Base Level | +0x50 | int | `CUnit::GetLevel` 0x532D40 for monsters |
 | 43 | Exp | +0x54 | float | experience given to the killer |
 
-Gap `+0x38..+0x44` is never written or read [V]. The record is exactly 0x120 bytes (`vector<UnitProto 0x120>`): the earlier
-`speedMult +0x120` row belongs to the next record (correction below).
+The gap `+0x38..+0x44` is never written or read [V]. The record is exactly 0x120 bytes (`vector<UnitProto 0x120>`). There is no
+field at `+0x120`: that offset is the start of the next record (section 10).
 
 ### 3.2 RaceModels (`UdbRaceModel` 0x168; was "UnitDbEntry") [V]
 
@@ -153,15 +219,15 @@ Gap `+0x38..+0x44` is never written or read [V]. The record is exactly 0x120 byt
 | 31 / 32 | Primary / Secondary textures | +0xec / +0xf8 | vector<CString> | skin texture names (`CWorldClient::PrebuildUnitSkinsAndModels` 0x568800) |
 | 33 | Model Shift | +0x104 | float | `Unit_ApplyPrototype` 0x513B60: model offset `(0, -shift, 0)` |
 | 34 | SFX Path | +0x124 | CString | sound folder |
-| 35 | Steps | +0x138 | vector<CString> | step sound stems; counts in `+0x144` (`GetStepSoundName` 0x534590: `"<stem>%d.wav"`, `"steps\human\crawl%d.wav"` when crawling, kind 2 when the unit is on a bridge above the terrain) |
+| 35 | Steps | +0x138 | vector<CString> | step sound stems; the counts are in `+0x144`. `GetStepSoundName` 0x534590 builds `"<stem>%d.wav"`, or `"steps\human\crawl%d.wav"` when crawling; it uses kind 2 when the unit is on a bridge above the terrain |
 | 36 | Animation Speed Attack Cast Hit Death Cross Special | +0x2c | float[6] | `CUnit +0x4b0` (CreateObjectFromDesc) |
 | 37 / 38 | Sounds Probability Idle / Attack | +0x150 / +0x154 | int | voice chance |
 | 39 | Defence Piercing .. General | +0x6c | float[7] | |
 | 40 / 41 / 42 / 43 | Blood Type / Cast Type / Footprint Type / Leg Segments | +0x108 / +0x114 / +0x10c / +0x110 | int | prints.db kinds |
-| 44 / 45 / 46 | Skin Type / First Step Right / Head Height | +0x118 / +0x11c / +0x120 | CString / byte / float | Skin Type = the **hit-sound material** of `CUnitClientSpecific` slot 46 0x537500 (through `CUnit::GetProto` 0x530970, the race record): `Crystal` / `Bone` / `Stone` -> `stone`, `Metal` -> `Metal`, anything else -> `leather` (`weapons\<kind>\<material>\1.wav`); heroes use the material of the armour covering the hit part first. Shipped: 79 Leather, 6 Stone. First Step Right swaps the left / right foot of the footprints |
+| 44 / 45 / 46 | Skin Type / First Step Right / Head Height | +0x118 / +0x11c / +0x120 | CString / byte / float | Skin Type is the **hit-sound material** of `CUnitClientSpecific` slot 46 0x537500. It is read from the race record through `CUnit::GetRaceModel` 0x530970 (was the second `CUnit::GetProto`). `Crystal` / `Bone` / `Stone` -> `stone`, `Metal` -> `Metal`, anything else -> `leather` (`weapons\<kind>\<material>\1.wav`). Heroes first use the material of the armour that covers the hit part. Shipped: 79 Leather, 6 Stone. First Step Right swaps the left and right foot of the footprints |
 | 47..50 | Unk47..50 | +0x158.. | int[4] | unused |
 
-`+0x128..+0x134` is not serialised (copied by `operator=` only) [V]; `+0x144` is the runtime step-sound count vector.
+`+0x128..+0x134` is not serialised. Only `operator=` copies it [V]. `+0x144` is the runtime vector of step-sound counts.
 
 ### 3.3 HitLocations (`UdbHitLocation` 0x44) and the slot record [V]
 
@@ -172,11 +238,13 @@ Gap `+0x38..+0x44` is never written or read [V]. The record is exactly 0x120 byt
 | 2 | the same "2" columns | +0x24 | float[7] (armor tier 2) |
 | 3 / 4 | Unk3-0 / Unk4-0 | +0x40 / +4 | int: cripple mask / part kind |
 
-`Unit_InitStatsFromProto` 0x5136D0 / `Hero_InitStatsFromProto` 0x513DA0 index `g_0x7AF3B8` by the slot's resolved index to build the
-body part armor tiers (combat.md 5: `+0x110` parts, 3 tiers of 7 values); the HitLocations row gives the part kind (`+4`, Unk4 -> part `+0`) and the cripple mask
-(`+0x40`, Unk3 -> part `+4`); the unit's own slot record {HL Type, -, Weight, Vitality} gives the HP fraction (Weight -> part `+0xEC`) and
-the penalty / healing rate (Vitality -> part `+0xF0`) [V, 0x5136D0, corrected 2026-11-06: neither is a hit weight; the hit location
-comes from a fixed 20-slot table, combat.md].
+`Unit_InitStatsFromProto` 0x5136D0 and `Hero_InitStatsFromProto` 0x513DA0 index `g_0x7AF3B8` by the slot's resolved index. They
+build the armor tiers of the body parts from it (combat.md 5: `+0x110` parts, 3 tiers of 7 values) [V, 0x5136D0]:
+
+- The HitLocations row gives the part kind (`+4`, Unk4 -> part `+0`) and the cripple mask (`+0x40`, Unk3 -> part `+4`).
+- The unit's own slot record {HL Type, -, Weight, Vitality} gives the HP fraction (Weight -> part `+0xEC`) and the penalty / healing
+  rate (Vitality -> part `+0xF0`).
+- Neither Weight nor Vitality is a hit weight. The hit location comes from a fixed 20-slot table (combat.md).
 
 ### 3.4 NPC (`UdbNpcRecord` 0x60; was "HeroRecord", which collides with the party record) [V]
 
@@ -195,26 +263,39 @@ comes from a fixed 20-slot table, combat.md].
 
 ### 3.5 Who reads the units database [V]
 
-`Unit_InitStatsFromProto` 0x5136D0 (stats, combat.md 5), `Unit_ApplyPrototype` 0x513B60 (model, offset, morph, equipment),
-`MobUnitStats_ApplyTo` 0x477B00 (the `.mob` UNIT_STATS block `CUnitDesc +0x210`, 0xac bytes = a packed stats record, applied over the
-prototype), `CUnit::GetProto` 0x530930 (the Monsters record of `CUnit +0x18`, 43 callers) / the second `CUnit::GetProto` 0x530970 (its race: Monsters `+8` -> RaceModels, 12 callers) / `GetProto2` 0x5309E0 (Monsters by `+0x23c`), `CUnit::SetProtoIndex` 0x5308A0 (`+0x23c = (proto -
-base) / 0x120`), `CUnitClientSpecific::v46_PlayHitEffect` 0x537500 (race Skin Type) / `UpdateAnimSounds` 0x534B60 (Detonation, footprints) / `GetStepSoundName` / `BuildSkinTextures` 0x536670 / `GetAnimSoundName`
-0x534760 (client), `CWorldClient::CreateHeroUnits` 0x566F70, `CPlayerClient::OnMsg40_UnitCreate` 0x667EC0, `CParty::InitHeroFromProto`,
-`UIUnitPreview::PickFaceFigure` 0x5ED7B0 ('unhuma' / 'unhufe' -> face figures), `CUnit::PlayAck` 0x6D8430 (was CAcksDb::PlayUnitHitSound; the unit event code -> acks.db sound, combat.md 9).
+- `Unit_InitStatsFromProto` 0x5136D0: the stats (combat.md 5).
+- `Unit_ApplyPrototype` 0x513B60: the model, the offset, the morph and the equipment.
+- `MobUnitStats_ApplyTo` 0x477B00: the `.mob` UNIT_STATS block `CUnitDesc +0x210` (0xac bytes = a packed stats record), applied over
+  the prototype.
+- `CUnit::GetProto` 0x530930: the Monsters record of `CUnit +0x18` (43 callers).
+- `CUnit::GetRaceModel` 0x530970 (was the second `CUnit::GetProto`): its race, Monsters `+8` -> RaceModels (12 callers).
+- `GetProto2` 0x5309E0: the Monsters record by `+0x23c`.
+- `CUnit::SetProto` 0x5308A0 (was `CUnit::SetProtoIndex`): `+0x23c = (proto - base) / 0x120`.
+- The client: `CUnitClientSpecific::v46_PlayHitEffect` 0x537500 (the race Skin Type), `UpdateAnimSounds` 0x534B60 (Detonation,
+  footprints), `GetStepSoundName`, `BuildSkinTextures` 0x536670 and `GetAnimSoundName` 0x534760.
+- `CWorldClient::CreateHeroUnits` 0x566F70, `CPlayerClient::OnMsg40_UnitCreate` 0x667EC0, `CParty::InitHeroFromProto`.
+- `UIUnitPreview::DrawFaceFigure` 0x5ED7B0 (was `UIUnitPreview::PickFaceFigure`): 'unhuma' / 'unhufe' -> the face figures.
+- `CUnit::PlayAck` 0x6D8430 (was CAcksDb::PlayUnitHitSound): the unit event code -> an acks.db sound (combat.md 9).
 
-### 3.6 What um-multitool assumes (`viewer/unit_db.hpp`) - verified
+### 3.6 What um-multitool assumes (`viewer/unit_db.hpp`) [V]
 
-Block 2 = races (fields 0 name, 30 mask, 31 / 32 textures) and block 3 = monsters (0 name, 1 race, 3 skin, 4 hair, 32 wears, 33 / 42
-weapons): all correct. Not modelled there: the race index at Monsters field 2 and the HL index at RaceModels fields 12..17 sub-field 1 are
-**recomputed by the game** (any value compiles fine), and the complection (5..7) / model shift (RaceModels 33) that the viewer could use.
+um-multitool reads block 2 as the races (fields 0 name, 30 mask, 31 / 32 textures) and block 3 as the monsters (0 name, 1 race,
+3 skin, 4 hair, 32 wears, 33 / 42 weapons). All of this is correct. Two things are not modelled there:
+
+- The race index at Monsters field 2 and the HL index at RaceModels fields 12..17 sub-field 1 are **recomputed by the game**. Any
+  value compiles fine.
+- The complection (5..7) and the model shift (RaceModels 33). The viewer could use them.
 
 ## 4. quests.qdb and quest.reg (`QuestsDb` 0x40 at `g_0x7C87A8`) [V]
 
-`QuestsDb::Load` 0x6AE3A0 (main, once): `database.res` -> "quests.qdb" -> tag 1 `QuestVector_Serialize` 0x6B1F20 -> `+0`
-(`vector<Quest 0x38>`, map `+0xc` = `g_0x7C87B4`), tag 2 `BriefingVector_Serialize` 0x6B2010 -> `+0x20` (`vector<Briefing 0x6c>`, map
-`+0x2c` = `g_0x7C87D4`). quests.qdb is **not** one of DBEditor's seven databases (`dbfiles.txt`); the same records are also produced
-from text by `QuestsDb::ParseQuestReg` 0x6AE8E0 (was QuestsDb_ParseIni; `this` = the global, lost by Ghidra), which `QuestFiles_Scan`
-0x5810A0 runs on `<map>\quest.reg` (through `CTextManager::OpenText`) for every map of the lobby map list [V].
+`main` calls `QuestsDb::Load` 0x6AE3A0 once. It reads `database.res` -> "quests.qdb":
+
+- tag 1: `QuestVector_Serialize` 0x6B1F20 -> `+0` (`vector<Quest 0x38>`, map `+0xc` = `g_0x7C87B4`);
+- tag 2: `BriefingVector_Serialize` 0x6B2010 -> `+0x20` (`vector<Briefing 0x6c>`, map `+0x2c` = `g_0x7C87D4`).
+
+quests.qdb is **not** one of DBEditor's seven databases (`dbfiles.txt`). `QuestsDb::ParseQuestReg` 0x6AE8E0 (was
+QuestsDb_ParseIni) builds the same records from text. Its `this` is the global; Ghidra lost it. `QuestFiles_Scan` 0x5810A0 runs it
+on `<map>\quest.reg` (through `CTextManager::OpenText`) for every map of the lobby map list [V].
 
 ### 4.1 Quest (0x38) [V]
 
@@ -222,9 +303,9 @@ from text by `QuestsDb::ParseQuestReg` 0x6AE8E0 (was QuestsDb_ParseIni; `this` =
 |---|---|---|---|
 | 0 | name | +0 | std::string: the quest id (`q.<zone>.<id>` state key, "quest <id>" text section) |
 | 1 | exp | +0xc | **float** (`quest.reg` GetNumber, stored as a float; the quest log tests `> 0.0`) |
-| 2 | - | +0x10 | dword: serialized only, never written by `quest.reg` nor read; 0 in all 109 shipped quests [V] |
+| 2 | - | +0x10 | dword: only serialized. `quest.reg` never writes it and nothing reads it. It is 0 in all 109 shipped quests [V] |
 | 3 | zone index | +0x18 | int |
-| 4 | - | +0x2c | std::string: the designers' Russian quest title ("Дойти до деревни" for q0g); not read from quest.reg, never read by the game [V] |
+| 4 | - | +0x2c | std::string: the designers' Russian quest title ("Дойти до деревни" for q0g). It is not read from quest.reg, and the game never reads it [V] |
 | 5 | money | +0x14 | **float** (quest log `obj_cost_money`) |
 | 6 | order | +0x1c | int |
 | 7 | questplaces "{x;y}{x;y}" | +0x20 | vector<float> (tag-1 items; pairs) |
@@ -237,17 +318,23 @@ from text by `QuestsDb::ParseQuestReg` 0x6AE8E0 (was QuestsDb_ParseIni; `this` =
 | 1 / 2 | exp / money | +0xc / +0x10 | **float** | party exp / money += ("brief_get_exp" / "brief_get_money"); the money goes to `CParty +0x50` |
 | 3 | give items | +0x14 | vector<CString> | `CItemManager::CreateItemByName` -> `CPlayer::AddItems` ("brief_get_item") |
 | 4 | - | +0x5c | std::string | |
-| 5 | remove items | +0x20 | vector<CString> | each name is created as an item and **only quest items (typeId 0x14)** are removed (`CPlayer::RemoveQuestItemById(item +0x4C)`); other names do nothing ("brief_lost_item") |
+| 5 | remove items | +0x20 | vector<CString> | each name is created as an item. **Only quest items (typeId 0x14)** are removed (`CPlayer::RemoveQuestItemById(item +0x4C)`). Other names do nothing ("brief_lost_item") |
 | 6 | give quests | +0x2c | vector<CString> | quest ids set (`q.*` = 1, "brief_get_quest") |
 | 7 | complete quests | +0x38 | vector<CString> | quest ids completed (= 2, "brief_complete_quest") |
 | 8 | available zones | +0x44 | vector<CString> | zones made reachable (named value = **1.0**) |
 | 9 | complete zones | +0x50 | vector<CString> | zones completed (named value = 2.0) |
-| 10 | - | +0x68 | int | specials text: when > 0 the briefing dialog (`DialogScreen` 0x604C50, at 0x605862) prints the text key `brief_get_specials_<N>` [V]; display only, the server never reads it [V, whole-exe index: the only reader] |
+| 10 | - | +0x68 | int | the specials text: when > 0, the briefing dialog (`DialogScreen::ParseDialogScript` 0x604C50 (was `DialogScreen`), at 0x605862) prints the text key `brief_get_specials_<N>` [V]. Display only: the server never reads it [V, whole-exe index: the only reader] |
 
-ParseQuestReg appends a quest / briefing only when its name is new (`BriefingTable_AddUnique` 0x6B0600; quests: map lookup first), so
-quests.qdb entries win over quest.reg duplicates [V]. Readers: the quest log rewards (`CQuestLogWin::FillObjectives` 0x64DC60:
-`g_0x7C87B4[id]` exp / money), the briefing rewards in dialogs (ui-screens.md 5: `g_0x7C87D4[topic]`), `LobbyServer::OnMapRecord`
-0x418ED0 (map records). The quest texts come from `CTextManager::OpenText("quest <id>")`, the markers from `map.txt` (ui-screens.md 8 / 9).
+ParseQuestReg appends a quest or a briefing only when its name is new (`BriefingTable_AddUnique` 0x6B0600; for quests, a map lookup
+first). So quests.qdb entries win over quest.reg duplicates [V].
+
+Readers:
+
+- the quest log rewards: `CQuestLogWin::FillObjectives` 0x64DC60 reads exp / money from `g_0x7C87B4[id]`;
+- the briefing rewards in dialogs: `g_0x7C87D4[topic]` (ui-screens.md 5);
+- `LobbyServer::OnMapRecord` 0x418ED0 (map records).
+
+The quest texts come from `CTextManager::OpenText("quest <id>")`. The markers come from `map.txt` (ui-screens.md 8 / 9).
 
 ## 5. database.res: every table and its loader [V]
 
@@ -262,29 +349,68 @@ quests.qdb entries win over quest.reg duplicates [V]. Readers: the quest log rew
 | acks.db | `CAcksDb::Load` 0x6D7620 | `g_0x7C8A60` | 1 Answers 0x1c4, 2 Cryes 0x5c, 3 Others 0x38 | terrain-lighting.md |
 | quests.qdb | `QuestsDb::Load` 0x6AE3A0 | `g_0x7C87A8` (0x40) | 1 quests 0x38, 2 briefings 0x6c | section 4 |
 
-The "0x6CC000 loaders" of findings.md are the prints / acks ones; the 0x463000 module only holds Levers.ldb. **LeverPrototypes**
-(`LeverRecord` 0x2c, `LeverRecord::SerializeFields` 0x463030): tag 0 Name (+0; the lever **model name**: `CLeverObject +0xa4`), 1
-Place1-1 Place1-2 Place2-1 Place2-2 (+4 float[4]), 2 Unk2-0 (+0x14 int), 3 Scale (+0x18 float), 4 Switch Time (+0x1c int), 5 Material
-(+0x20), 6 Switch Sound (+0x24), 7 Lever Text (+0x28). Readers [V] (the record is found by model name with
-`LeversDb_FindByName` 0x52CA40 / `FindByName2` 0x52CB40, whose only callers are below):
+The "0x6CC000 loaders" of findings.md are the prints and acks loaders. The 0x463000 module only holds Levers.ldb.
+
+**LeverPrototypes** (`LeverRecord` 0x2c, `LeverRecord::SerializeFields` 0x463030):
+
+| tag | field | off | type |
+|---|---|---|---|
+| 0 | Name: the lever **model name** (`CLeverObject +0xa4`) | +0 | CString |
+| 1 | Place1-1 Place1-2 Place2-1 Place2-2 | +4 | float[4] |
+| 2 | Unk2-0 | +0x14 | int |
+| 3 | Scale | +0x18 | float |
+| 4 | Switch Time | +0x1c | int |
+| 5 | Material | +0x20 | |
+| 6 | Switch Sound | +0x24 | |
+| 7 | Lever Text | +0x28 | |
+
+The game finds a record by its model name with `LeversDb_FindByName` 0x52CA40 or `LeversDb_FindByName2` 0x52CB40. Their only
+callers are these readers [V]:
+
 - `CLeverObject::SwitchState` 0x52B7A0: a negative duration argument becomes the record's Switch Time (10 when the model has no
   record).
-- `CLeverObject::AttachPoints` 0x52BBE0: the **places** are up to two interaction points (forward / right offsets from the
-  lever, `Unk2-0` = how many are used), the offsets scaled by `(1 - h) + h * Scale` with h = the lever's height complection
-  (`+0xCC`); `CUnitServer::FindInteractPoint` 0x54DF50 (order kind 6) tries them as path goals: where a unit stands to pull it.
-- `CLeverObject::ReadNetState` 0x52B650 (client): plays **Switch Sound** with `Play3D` at the lever when the phase changes.
-- Material and Lever Text have no reader (the two lookups above are the only users of the table).
+- `CLeverObject::AttachPoints` 0x52BBE0: the **places** are up to two interaction points. They are forward / right offsets from the
+  lever; `Unk2-0` is how many are used. The offsets are scaled by `(1 - h) + h * Scale`, with h = the lever's height complection
+  (`+0xCC`). `CUnitServer::FindInteractPoint` 0x54DF50 (order kind 6) tries them as path goals: they are where a unit stands to
+  pull the lever.
+- `CLeverObject::ReadNetState` 0x52B650 (client): plays the **Switch Sound** with `Play3D` at the lever when the phase changes.
+- Material and Lever Text have no reader. The two lookups above are the only users of the table.
 
 ## 6. The .mob descriptors (module 0x469000) [V]
 
-Class tree (vtables): `CDescBase` 0x73C5C4 (0x4c: ChunkFile base, `+0x18` id, `+0x1c` object, `+0x20` pos, `+0x2c` quaternion, `+0x3c`
-name, `+0x40` comment, `+0x48` kind) -> `CObjectDesc` 0x73C5F0 (0x8c, kind 1) -> `CTorchDesc` 0x73C620 (0xa0, kind 6),
-`CMagicTrapDesc` 0x73C650 (0xd0, kind 7), `CLeverDesc` 0x73C6B0 (0xa4, kind 8), `CUnitDesc` 0x73C6E0 (0x324, kind 5); `CDescBase` ->
-`CEffectDesc` 0x73C728 (`+0x4c` effect, `+0x50` enabled) -> `CParticleDesc` 0x73C758 (kind 4), `CLightDesc` 0x73C788 (kind 2),
-`CSoundDesc` 0x73C7B8 (kind 3). Slots (re-checked by the generic sweep 2026-11-01 against vt 0x73C5C4..0x73C7B8): 0 OnChunk (one `switch` on the child id), 2 GetObject, 3 empty one-arg slot, 4 GetTypeName / GetDisplayName, 5 MoveBy,
-7 Spawn, 6 Remove, 8 MarkDirty, 9 Write / WriteChunk, 10 deleting dtor, 11 WriteFields. `MobFile_ParseChunks` 0x481F00 creates them per OBJECTSECTION child and
-`CreateObjectFromDesc` 0x5927C0 turns them into objects (world-server.md 4.4, not repeated). The readers are tolerant: unknown children
-are ignored, missing ones keep the ctor defaults listed below.
+The class tree (the addresses are the vtables):
+
+- `CDescBase` 0x73C5C4 (0x4c): the ChunkFile base. `+0x18` id, `+0x1c` object, `+0x20` pos, `+0x2c` quaternion, `+0x3c` name,
+  `+0x40` comment, `+0x48` kind.
+  - `CObjectDesc` 0x73C5F0 (0x8c, kind 1).
+    - `CTorchDesc` 0x73C620 (0xa0, kind 6).
+    - `CMagicTrapDesc` 0x73C650 (0xd0, kind 7).
+    - `CLeverDesc` 0x73C6B0 (0xa4, kind 8).
+    - `CUnitDesc` 0x73C6E0 (0x324, kind 5).
+  - `CEffectDesc` 0x73C728: `+0x4c` effect, `+0x50` enabled.
+    - `CParticleDesc` 0x73C758 (kind 4).
+    - `CLightDesc` 0x73C788 (kind 2).
+    - `CSoundDesc` 0x73C7B8 (kind 3).
+
+The slots, checked against the vtables 0x73C5C4..0x73C7B8:
+
+| slot | function |
+|---|---|
+| 0 | OnChunk (one `switch` on the child id) |
+| 2 | GetObject |
+| 3 | an empty slot with one argument |
+| 4 | GetTypeName / GetDisplayName |
+| 5 | MoveBy |
+| 6 | Remove |
+| 7 | Spawn |
+| 8 | MarkDirty |
+| 9 | Write / WriteChunk |
+| 10 | deleting dtor |
+| 11 | WriteFields |
+
+`MobFile_ParseChunks` 0x481F00 creates one descriptor per OBJECTSECTION child. `CreateObjectFromDesc` 0x5927C0 turns them into
+objects (world-server.md 4.4; not repeated here). The readers are tolerant: they ignore unknown children, and a missing child keeps
+the ctor default listed below.
 
 ### 6.1 OBJECT 0xB001 (`CObjectDesc::OnChunk` 0x46AB20 / `WriteFields` 0x46A940) [V]
 
@@ -318,17 +444,31 @@ are ignored, missing ones keep the ctor defaults listed below.
 | 0xBBBB0007 UNIT_SPELLS | `+0x2e4` | |
 | 0xBBBB0008 UNIT_WEAPONS | `+0x2f8` | |
 | 0xBBBB0009 UNIT_ARMORS | `+0x30c` | |
-| 0xBBBB000A UNIT_NEED_IMPORT | `+0x320` byte -> int | read by `MobUnitStats_ApplyTo` 0x477B00 [V, 2026-11-11]: set and the stats block not empty (int +4, floats +16 / +20) -> `CUnit::DropAllItems`, the stored UNIT_STATS copied in, then the map's spells, quick items, quest items, UNIT_ARMORS (+0x30c) and UNIT_WEAPONS (+0x2f8) given; not set -> the prototype's stats and equipment (`Unit_ApplyPrototype`, `Unit_GiveProtoEquipment`) stay, only the quick and quest items are added. um-multitool calls it "Map Stats & Gear" |
-| 0xBBBC0000 UNIT_LOGIC | `+0x90 + n*0x4c`, n = `+0x8c`++ | up to 5 `MobLogicSlot`s, read by `MobLogicSlot_OnChunk` 0x46CBC0 with `+0x28 = 0`, `+0x48 = 4` (-> 0 when no 000E chunk) |
+| 0xBBBB000A UNIT_NEED_IMPORT | `+0x320` byte -> int | read by `MobUnitStats_ApplyTo` 0x477B00 [V]. When it is set and the stats block is not empty (int +4, floats +16 / +20): `CUnit::DropAllItems`, the stored UNIT_STATS are copied in, then the map's spells, quick items, quest items, UNIT_ARMORS (+0x30c) and UNIT_WEAPONS (+0x2f8) are given. When it is not set: the prototype's stats and equipment (`Unit_ApplyPrototype`, `Unit_GiveProtoEquipment`) stay, and only the quick and quest items are added. um-multitool calls it "Map Stats & Gear" |
+| 0xBBBC0000 UNIT_LOGIC | `+0x90 + n*0x4c`, n = `+0x8c`++ | up to 5 `MobLogicSlot`s, read by `MobLogicSlot_OnChunk` 0x46CBC0 with `+0x28 = 0` and `+0x48 = 4` (-> 0 when there is no 000E chunk) |
 | anything else | `CObjectDesc::OnChunk` | |
 
-UNIT_LOGIC children (unit-ai.md 3.6 has the meanings): 0xBBBC0001 byte (legacy, clamps AggrMode to 0), 0002 byte `+0x24` cyclic, 0003
-dword `+0` model, 0004 float `+0x2c` guard radius, 0005 vec3 `+0x18` guard point, 0006 byte `+0x34` NumAlarm, 0007 byte `+0x38` Use,
-0008 / 0009 bytes (legacy revenge / fear), 000A float `+0x30` wait, 000B byte `+0x40` AlarmCondition, 000C float `+0x3c` help radius,
-000D byte -> bit 3 of `+0x28` AlwaysActive, 000E byte `+0x48` AgressionMode; **0xBBBD0000 GUARD_PT** appends a `MobLogicPoint` (0x20:
-0xBBBD0001 position + a CArray of `MobLookAtRecord` 0x14, one per **0xBBBE0000 ACTION_PT**: 0xBBBE0001 look-at vec3, 0002 wait
-segments (dword -> short `+0x10`), 0003 turn speed float `+0xc`, 0004 flags byte `+0x12`) (`MobLogicPoint_OnChunk` 0x46C7F0,
-`MobLookAtRecord_OnChunk` 0x46C610).
+The UNIT_LOGIC children (unit-ai.md 3.6 has their meanings):
+
+| chunk | type | field |
+|---|---|---|
+| 0xBBBC0001 | byte | legacy; clamps AggrMode to 0 |
+| 0002 | byte | `+0x24` cyclic |
+| 0003 | dword | `+0` model |
+| 0004 | float | `+0x2c` guard radius |
+| 0005 | vec3 | `+0x18` guard point |
+| 0006 | byte | `+0x34` NumAlarm |
+| 0007 | byte | `+0x38` Use |
+| 0008 / 0009 | bytes | legacy revenge / fear |
+| 000A | float | `+0x30` wait |
+| 000B | byte | `+0x40` AlarmCondition |
+| 000C | float | `+0x3c` help radius |
+| 000D | byte | -> bit 3 of `+0x28` AlwaysActive |
+| 000E | byte | `+0x48` AgressionMode |
+
+**0xBBBD0000 GUARD_PT** appends a `MobLogicPoint` (0x20; `MobLogicPoint_OnChunk` 0x46C7F0). It holds the 0xBBBD0001 position and a
+CArray of `MobLookAtRecord` 0x14, one per **0xBBBE0000 ACTION_PT** (`MobLookAtRecord_OnChunk` 0x46C610). The ACTION_PT children:
+0xBBBE0001 look-at vec3, 0002 wait segments (dword -> short `+0x10`), 0003 turn speed float `+0xc`, 0004 flags byte `+0x12`.
 
 ### 6.3 The other object kinds [V]
 
@@ -341,30 +481,58 @@ segments (dword -> short `+0x10`), 0003 turn speed float `+0xc`, 0004 flags byte
 | SOUND 0xCC01 (`CSoundDesc::OnChunk` 0x46E190) | CC02 id, CC03 position, CC04 range dword `+0x68`, CC05 name, CC06 min `+0x74`, CC07 max `+0x78`, CC08 comment, CC0A wave list -> CStringArray `+0x54` (cleared first), CC0B range2 `+0x6c`, CC0D ambient byte `+0x84`, CC0E music byte `+0x85` -> `CEffectSound` (0x48) or `CEffectSoundSeq` (0x49) when ambient; spawned only when the list is non-empty |
 | PARTICL 0xDD01 (`CParticleDesc::OnChunk` 0x46D730) | DD02 id, DD03 position, DD04 comment, DD05 name, DD06 type dword `+0x54` (0x2000 + k), DD07 scale float `+0x58` (1) -> `CEffectParticle +0x158 / +0x15c` |
 
-`CEffectDesc::MoveBy` 0x46D420 clamps z up to the terrain height; the Spawn slots of the three effect descriptors only create the effect
-once (`+0x1c == 0`) and afterwards just push the position / parameters into the existing `CEffect` and `CEffect::MarkDirty` (editor /
-script moves). Spawn names "light / efcu0", "sound / efcu2", "particles / efcu3" are built and dropped (debug leftovers) [V].
+How `CreateObjectFromDesc` uses the SOUND children RANGE, RANGE2 (SOUND_RANGE2), MIN and MAX [V, machine code 0x5931CC..0x593304]:
+
+- A plain sound (`CEffectSound` 0x48) plays the **first** wave of the list. Its `+0x24C` (min range) = float(RANGE `+0x68`) and its
+  `+0x250` (max range) = float(RANGE2 `+0x6C`). MIN and MAX are not used.
+- An ambient sound (`CEffectSoundSeq` 0x49) takes the whole wave list. `+0x160 / +0x164` = RANGE / RANGE2 and `+0x168 / +0x16C` =
+  MIN / MAX.
+- `CSoundDesc +0x70` is set to 1 by the ctor. It is never read, loaded or saved: a dead field.
+
+`CEffectDesc::MoveBy` 0x46D420 clamps z up to the terrain height. The Spawn slots of the three effect descriptors create the effect
+only once (`+0x1c == 0`). Later calls only push the position and the parameters into the existing `CEffect` and call
+`CEffect::MarkDirty` (moves by the editor or a script). The Spawn slots build the names "light / efcu0", "sound / efcu2" and
+"particles / efcu3" and drop them (debug leftovers) [V].
 
 ## 7. The particle system (`CParticle` 0x1f0, `CParticleManager` at `g_0x7AF754`, module 0x484000) [V]
 
 ### 7.1 Objects and the per-frame loop
 
-`CParticleManager::CreateParticleSystem` 0x498400 (type) = the manager factory `CreateByKind` 0x4981B0 (new `CParticle`, `Reset`,
-`+0x10 = type`) + `Init` + refcount + the id set `+0xcc`. Clients: `CEffectParticle::CreateParticleSystem` 0x678EC0 (spells.md: it sets
-the position, `ScaleParams(scale / +0x128)`, `+0x118` intensity, `+0x11c` radius, attaches to the unit and pre-runs up to 30 `Update`s to
-catch up with the server tick), the buff auras (`UpdateBuffEffects`), tornado, weather. Per frame: `CWorldClient::Update` ->
-`RemoveFinished` 0x498480 (every system's `Update`; dead ones released), `CWorldClient::Render` -> `SortByDepth` 0x498940 (depth = dot
-with the camera up axis `g_0x79B2DC`, introsort, back to front, blend mode switched between additive `(5, 2)` and normal `(5, 6)` groups,
-systems on invisible units skipped) -> `Render`. `RemoveUnreferenced` 0x498630 on zone load drops systems only the manager holds.
-`EnableWeather` 0x498B20 / `DisableWeather` 0x498BB0 mute / unmute the rain, snow and fog types (0x2001 / 0x2004 / 0x2003) (indoor maps).
-Particle records (0x64) come from the manager pool `+0xb4` (`AllocParticle` 0x498870 / `ReleaseParticle` 0x4987C0; `new(100)` when empty).
+`CParticleManager::CreateParticleSystem` 0x498400 (type) does four things:
 
-### 7.2 `CParticle` fields that matter (full list in the structs batch)
+1. It calls the manager factory `CreateByKind` 0x4981B0: new `CParticle`, `Reset`, `+0x10 = type`.
+2. It calls `Init`.
+3. It takes a reference (refcount).
+4. It adds the system to the id set `+0xcc`.
+
+Its clients:
+
+- `CEffectParticle::CreateParticleSystem` 0x678EC0 (spells.md). It sets the position, `ScaleParams(scale / +0x128)`, `+0x118`
+  intensity and `+0x11c` radius. It attaches the system to the unit and runs up to 30 `Update`s ahead to catch up with the server
+  tick.
+- the buff auras (`UpdateBuffEffects`), the tornado and the weather.
+
+Per frame:
+
+- `CWorldClient::Update` -> `RemoveFinished` 0x498480. It runs every system's `Update` and releases the dead ones.
+- `CWorldClient::Render` -> `SortByDepth` 0x498940 -> `Render`. The depth is the dot product with the camera up axis `g_0x79B2DC`.
+  The systems are sorted with introsort and drawn back to front. The blend mode is switched between the additive `(5, 2)` group and
+  the normal `(5, 6)` group. Systems on invisible units are skipped.
+
+`RemoveUnreferenced` 0x498630 runs on zone load. It drops the systems that only the manager holds. `EnableWeather` 0x498B20 /
+`DisableWeather` 0x498BB0 mute / unmute the rain, snow and fog types (0x2001 / 0x2004 / 0x2003) (for indoor maps). The particle
+records (0x64) come from the manager pool `+0xb4` (`AllocParticle` 0x498870 / `ReleaseParticle` 0x4987C0; `new(100)` when the pool is
+empty).
+
+The wind comes from the world block [V]: `CWorld +0x24` windDir (3 floats) and `+0x30` windStrength (SetWind, net message 0x72) are
+copied into `CParticle +0x140`.
+
+### 7.2 `CParticle` fields that matter (the full list is in structs.tsv)
 
 | off | field | meaning |
 |---|---|---|
 | +8 | flags | 1 emitting, 2 emit only while attached, 4 keep alive when detached (`Mute` 0x485440 = `(f & ~1) \| 4`, `Unmute` 0x485450 = `f \| 5`, `Stop` 0x485360 = `f & ~5` + detach), 8 removable, 0x10 use the carrier attach offset (`Init` clears 8 and 0x10 first), 0x20 freeze off-screen (`Update` returns at once while `+0xe8 > 56`; only the rain 0x2038 sets it), 0x40 hidden |
-| +0x1c / +0x94 / +0x13c | position / carrier / attach mode | position is relative to the carrier: `GetCarrierOffset` 0x484C00 [V, deep-read 2026-11-06]: without flag 0x10 the carrier position; with it, for units (typeId 0x50) by mode: 0 `CUnit::GetAttachPoint2`, 1 part `hd` (head), 2 `hd` + 1 m up, 3 `lh2`, 4 `rh2`, 5 `ll2`, 6 `rl2`, 7 `bd` (each: the part's `TransformSpecificPoint`, else part `bd`, else position + height `+0x14c`), 8..12 `Carrier_GetAttachPoint` 0x484B40 with `body00`..`body04`; non-units and other modes: position with z + (`+0x134 * 1.6` when byte `+0x124 & 1`, else `+0x14c - +0x140`) |
+| +0x1c / +0x94 / +0x13c | position / carrier / attach mode | the position is relative to the carrier. `GetCarrierOffset` 0x484C00 [V]: without flag 0x10, the carrier position; with it, for units (typeId 0x50) by mode: 0 `CUnit::GetAttachPoint2`, 1 part `hd` (head), 2 `hd` + 1 m up, 3 `lh2`, 4 `rh2`, 5 `ll2`, 6 `rl2`, 7 `bd` (each: the part's `TransformSpecificPoint`, else part `bd`, else position + height `+0x14c`), 8..12 `Carrier_GetAttachPoint` 0x484B40 with `body00`..`body04`; non-units and other modes: position with z + (`+0x134 * 1.6` when byte `+0x124 & 1`, else `+0x14c - +0x140`) |
 | +0x98 / +0xa4 / +0xc8 / +0xb0 / +0xbc | world pos / delta / speed / side / up | recomputed every Update from the carrier; the emitters use them for trails |
 | +0xcc / +0xd0 / +0xd4 / +0xd8 | spawn probability % / min tries / distance per extra try / max live | `tries = max(round(speed / +0xd4), +0xd0)`; each try spawns with `rand % 100 < +0xcc`; one forced when `+0xcc > 50` and none spawned; nothing while `+0x1c0 >= +0xd8` |
 | +0xdc / +0xe0 / +0x1d0 | frames / columns / uv rects | atlas of `+0xdc` frames, `+0xe0` per row; rect `i` = `{(i % c) / c, 1 - (i / c) / c, ..}` inset 1/512 |
@@ -378,26 +546,50 @@ Particle records (0x64) come from the manager pool `+0xb4` (`AllocParticle` 0x49
 | +0x1e0 / +0x1e4 / +0x1e8 | emit / step / tick callbacks | `emit(record, arg) -> bool`, `step(record) -> alive`, `tick(emitter record)` |
 | +0x1ec | texture | `CTextureHolder::SetTextureByName(name, 6)` |
 
-`ParticleRecord` (0x64 = 25 floats): `+0` pos, `+0xc` size, `+0x10` prev pos, `+0x1c` prev size, `+0x20` / `+0x2c` / `+0x38` per-type
-velocity / parameter / velocity2 triples, `+0x44` frame, `+0x48` render frame, `+0x4c` counter, `+0x50` life, `+0x54` variant, `+0x58`
-colour, `+0x5c` prev colour, `+0x60` dead [V]. `Update` copies pos -> prev pos, size -> prev size, colour -> prev colour, frame -> render
-frame **before** the step callback, and restores them when the step returns 0 (the particle is drawn one last time unchanged) [V].
+`ParticleRecord` (0x64 = 25 floats) [V]:
 
-`Update` 0x496EB0 details [V, deep-read 2026-11-06]: flag 0x20 and `+0xe8 > 56` -> returns 1 untouched (frozen off-screen). Bounds
-reset; a carrier flagged dying (`+8 & 1`) is detached; world position = carrier offset + `+0x1c` (or `+0x1c` alone), `+0xa4` = its
-change, `+0xc8` = speed, side axis = `(vy, -vx, 0)` normalised (a fallback cross product when vertical), up = velocity x side; the tick
-callback on every `+0x154` record; the live loop: a record flagged dead is unlinked and returned to the pool **but the loop goes on with
-it** (prev copy and one more step call on the pooled record: harmless, `InitParticleRecord` resets it); spawning: `tries =
-max(round(speed / +0xd4), +0xd0)`, each `rand % 100 < +0xcc` calls `emit(record, successes so far)` with `ecx` = the system (emitters
-that read the index use it to seed their record arrays on 0), a 0 return gives the record back; when no try succeeded and `+0xcc > 50`
-one more forced call with index 0. Return: detached systems live while flag 4 or particles remain; attached ones die when not emitting
-and empty.
+| off | field |
+|---|---|
+| +0 | pos |
+| +0xc | size |
+| +0x10 | prev pos |
+| +0x1c | prev size |
+| +0x20 / +0x2c / +0x38 | per-type triples: velocity / parameter / velocity2 |
+| +0x44 | frame |
+| +0x48 | render frame |
+| +0x4c | counter |
+| +0x50 | life |
+| +0x54 | variant |
+| +0x58 | colour |
+| +0x5c | prev colour |
+| +0x60 | dead |
+
+**Before** the step callback, `Update` copies pos -> prev pos, size -> prev size, colour -> prev colour and frame -> render frame.
+When the step returns 0 it restores them, so the particle is drawn one last time unchanged [V].
+
+`Update` 0x496EB0 step by step [V]:
+
+1. With flag 0x20 and `+0xe8 > 56` it returns 1 and changes nothing (frozen off-screen).
+2. It resets the bounds. A carrier flagged dying (`+8 & 1`) is detached.
+3. World position = carrier offset + `+0x1c` (or `+0x1c` alone). `+0xa4` = its change, `+0xc8` = the speed. The side axis =
+   `(vy, -vx, 0)` normalised (a fallback cross product when the motion is vertical). Up = velocity x side.
+4. It runs the tick callback on every `+0x154` record.
+5. The live loop: a record flagged dead is unlinked and returned to the pool, **but the loop goes on with it**. The prev copy and one
+   more step call run on the pooled record. This is harmless: `InitParticleRecord` resets it.
+6. Spawning: `tries = max(round(speed / +0xd4), +0xd0)`. Each try with `rand % 100 < +0xcc` calls `emit(record, successes so far)`
+   with `ecx` = the system. Emitters that read the index use it to seed their record arrays on 0. A return of 0 gives the record
+   back. When no try succeeded and `+0xcc > 50`, one more call is forced with index 0.
+7. The return value: a detached system lives while flag 4 is set or particles remain. An attached one dies when it does not emit and
+   is empty.
 
 ### 7.3 The type table (`CParticle::Init` 0x485540) [V]
 
-Common prologue: `Reset`, bounds empty, `+0xe0 = 4`, `+0xcc = 100`, `+0xd8 = 500`, `+0xdc = 16`, flag 1. Then per type (only the values
-the type sets; the `LAB_` callbacks were code without a function symbol: since 2026-11-03 all 60 are defined in Ghidra and named
-`ParticleEmit_<type><Name>` / `ParticleStep_<type><Name>` in functions.tsv, e.g. `LAB_48C800` = `ParticleEmit_2000Fireball`):
+Every type first runs the same prologue: `Reset`, empty bounds, `+0xe0 = 4`, `+0xcc = 100`, `+0xd8 = 500`, `+0xdc = 16`, flag 1.
+The table lists only the values that each type then sets.
+
+The `LAB_` names in the table are the labels of callbacks that had no function symbol at first. All 60 are now defined in Ghidra.
+functions.tsv names them `ParticleEmit_<type><Name>` / `ParticleStep_<type><Name>`; for example `LAB_48C800` =
+`ParticleEmit_2000Fireball`. Their emit and step bodies were read from the code [V].
 
 | type | texture | emit / step / tick | constants |
 |---|---|---|---|
@@ -406,14 +598,14 @@ the type sets; the `LAB_` callbacks were code without a function symbol: since 2
 | 0x2002 blast | Explosion | LAB_48C090 / `ParticleStep_Grow` 0x48C590 | box -0.02..0.02, size 0.6, growth 1, damping 0.8, min 60, max 600, 15 records, life 15 |
 | 0x2005 volcano | Vulkan | `ParticleEmit_Burst` 0x48BD50 / LAB_48C010 | box (0.2, 0.5, 0)..(0.3, 4, 0), size 2.5, growth intensity/64, damping 0.99, min 2, max 400, life 16 |
 | 0x2006 healing | Healing | `ParticleEmit_Healing` 0x48B630 ("Particle effect Healing without carrier": a silent trace stub, the emit returns 0) / LAB_48BBE0 | min inf, life 8, size 0.5, additive, flags 3. First call: `n = round(size * 6 + 2)` ring records around the carrier extent (`GetCarrierExtent`, angle step 360/n, z jitter +-0.2 x 2r), growth `+0x110 = 2.2r / 36`, damping `(size + 1) / 144`, then min tries `= 3n`; the next n emissions put one rising head particle per ring point (life 36, size `(size + 1) * 0.1`), then sparkles at random ring points (frame 8, life 8, size `(size + 1) * 0.07`) [V] |
-| 0x2007 acid fog, 0x2008 poison cloud | PoisonCloud | `ParticleEmit_GridFill` 0x48B080 / `ParticleStep_FadeColour` 0x48B570 | prob 50, min 1, max inf, frames 15, life 3236. `GridFill` [V, deep-read 2026-11-06] ignores the record it is given (returns 0) and, only while the live list is empty, inserts one particle per cell of the grid `-n..n` (`n = trunc(size +0x10c)`, i.e. the scale = the spell radius; spacing 1, jitter +-0.25) inside the circle of radius `+0x10c`: size 0.75..1.25, z = client terrain height + size, white with alpha `min(255, round(intensity * 160))` (0x2008: opaque white), random frame, life `+0xec` |
+| 0x2007 acid fog, 0x2008 poison cloud | PoisonCloud | `ParticleEmit_GridFill` 0x48B080 / `ParticleStep_FadeColour` 0x48B570 | prob 50, min 1, max inf, frames 15, life 3236. `GridFill` [V] ignores the record it is given (returns 0) and, only while the live list is empty, inserts one particle per cell of the grid `-n..n` (`n = trunc(size +0x10c)`, i.e. the scale = the spell radius; spacing 1, jitter +-0.25) inside the circle of radius `+0x10c`: size 0.75..1.25, z = client terrain height + size, white with alpha `min(255, round(intensity * 160))` (0x2008: opaque white), random frame, life `+0xec` |
 | 0x2009 fireworks | Fireworks | LAB_48A8F0 / LAB_48ADA0 | box -0.1..0.1 (z -0.02..0.02), growth 0.3, min 20, interval 100, 3 records, additive |
 | 0x200a tornado | Tornado | `ParticleEmit_Sparks` 0x489F70 / `ParticleStep_Trail` 0x48A310 | min 4, max 800, growth 0.2, 6 records, interval = packed colour |
 | 0x200b | FireSmoke | LAB_489320 / LAB_489A50 | min inf, life -1 |
 | 0x200c acid column | AcidRay | LAB_488F90 / `ParticleStep_Bounce` 0x489190 / `ParticleTick_Decay` 0x4892E0 | min 128, max 400, growth 1, 1 record |
 | 0x200d banshee | Banshee | LAB_489BE0 / LAB_489EF0 | min inf, no records |
 | 0x200e change hero, 0x2052 explosion | ChangeHero / Explosion | LAB_4889D0 / LAB_488DB0 / `ParticleTick_Explosion` 0x488F00 (camera shake) | min 10, max 4000, growth 1 |
-| 0x200f, 0x2031..0x2033 **blood spurts** (race Blood Type 1/5, 2/6, 3/7, 4/8; `v46_PlayHitEffect` 0x537500, world-client-players.md) | RainSnow (atlas frames 12 / 13 / 14 / 15 by type) | `ParticleEmit_Streams` 0x48EEA0 / LAB_48F300 / tick LAB_48F380 | box -0.2..0.2, min 10, max 300, interval 15, life 6, attach 7 (`bd`), flags 0x13. First emission: `max(1, round(intensity * 8))` random unit directions (stored in the records), min tries = 10 x that; each particle: a random direction + jitter +-0.03, times size, velocity = that normalised x `size / 6` (x1.5 one time in 8), start at the system position + rand(0..1) x velocity, size = `+0x11c` [V, 2026-11-06] |
+| 0x200f, 0x2031..0x2033 **blood spurts** (race Blood Type 1/5, 2/6, 3/7, 4/8; `v46_PlayHitEffect` 0x537500, world-client-players.md) | RainSnow (atlas frames 12 / 13 / 14 / 15 by type) | `ParticleEmit_Streams` 0x48EEA0 / LAB_48F300 / tick LAB_48F380 | box -0.2..0.2, min 10, max 300, interval 15, life 6, attach 7 (`bd`), flags 0x13. First emission: `max(1, round(intensity * 8))` random unit directions (stored in the records), min tries = 10 x that; each particle: a random direction + jitter +-0.03, times size, velocity = that normalised x `size / 6` (x1.5 one time in 8), start at the system position + rand(0..1) x velocity, size = `+0x11c` [V] |
 | 0x2011 fire arrow, 0x204e | FireArrowSmoke / RikArrowSmoke | LAB_48CBA0 / `ParticleStep_Respawn` 0x48CED0 | box -0.2..0.2, size 0.3, damping 1.03, dist 0.06, frames 15, life 15, `+0x12c = 0` |
 | 0x2012 acid ray | AcidRay | LAB_48D050 / LAB_48D330 | box -1..1, size 0.3, dist 0.06, frames 15, life 15 |
 | 0x2013 stench | Stench | LAB_48D420 / LAB_48D7F0 | box -1..1, size 1, prob 80, min 5, interval 3, life 45 |
@@ -423,14 +615,14 @@ the type sets; the `LAB_` callbacks were code without a function symbol: since 2
 | 0x2019 teleport | Teleport | `ParticleEmit_Ring` 0x48FDB0 / LAB_490060 | min 20, max 320, life 14, 1 record |
 | 0x201b .. 0x2026 modifiers (12 types) | (none) | `ParticleEmit_Modifier` 0x490130 ("Particle effect Modifier without carrier") / LAB_490990 | min 80, interval 2, life 14, flags 3. First call: `max(1, trunc(abs(size)))` records on a ring of radius 2 x carrier extent (x 1/23 when size < 0) perpendicular to z (0x201B..0x201E; height +0.8 extent for 0x201C / 0x201D, -0.8 for 0x201E) or to the carrier's forward axis (0x201F..0x2022); the first emissions put one icon per record (frame = type - 0x201B, i.e. 0..11 of the atlas; life 25, size 0.125 or 0.2), later ones sparkles (frames 12..15, life 5) between a record's previous and current position [V] |
 | 0x2027 .. 0x202a casting 4 / 7 / fire / 8 | Casting4 / Casting7 / FireSmoke / Casting8 | LAB_4918E0 / LAB_492030 | min 20 (6 for 0x202a), interval 5 / 1, life 5, attach 0 / 2, additive |
-| 0x202b .. 0x202e casting rings | Casting2 / Casting3 / Casting6 / Casting1 (in type order) | LAB_490C10 / LAB_491230 / tick LAB_491390 | box -0.04..0.04, min 10, max 600; `+0xec` = 2 / 1 / 2 / 1 is the **ring point count**, not a life [V, T7 g05]: the first emissions place the ring points around the carrier (radius 0.5 x extent, height 0.4 x extent, 1.6 x for 0x202C), then sparks rise from random ring points (life 28, accelerating x 1.03 per tick) |
+| 0x202b .. 0x202e casting rings | Casting2 / Casting3 / Casting6 / Casting1 (in type order) | LAB_490C10 / LAB_491230 / tick LAB_491390 | box -0.04..0.04, min 10, max 600; `+0xec` = 2 / 1 / 2 / 1 is the **ring point count**, not a life [V]: the first emissions place the ring points around the carrier (radius 0.5 x extent, height 0.4 x extent, 1.6 x for 0x202C), then sparks rise from random ring points (life 28, accelerating x 1.03 per tick) |
 | 0x202f | Teleport | LAB_491420 / LAB_491830 | min 25, life 14 |
-| 0x2030 invoke lightning / storm | TendriLight | `ParticleEmit_Weather` 0x4923B0 / LAB_492B80 | box -0.2..0.2, size 1, prob 88, min 250, max 600, frames 15, life 15, additive. `ParticleEmit_Weather` (the name is historical) [V, 2026-11-06]: 10 **impact points** = random points of a disk of radius `0.3 x size` around the system (the first at the centre) on the terrain + 0.3, each with an outward-up direction; the first 20 emissions put a core and a spark (frames 12..15, size `(0.5..1) x size x 0.2`, 0.4 x size for the centre) on each point (life 10); then, while fewer than 200 live and record 0 `+0x34 < 5`, debris thrown outward (alpha 0x40, frame 8, life `round(9 - 3k)`, k = 1 - rand^2) and otherwise sparks along a point's path (frame 1, life 6) |
+| 0x2030 invoke lightning / storm | TendriLight | `ParticleEmit_Weather` 0x4923B0 / LAB_492B80 | box -0.2..0.2, size 1, prob 88, min 250, max 600, frames 15, life 15, additive. `ParticleEmit_Weather` (the name is historical) [V]: 10 **impact points** = random points of a disk of radius `0.3 x size` around the system (the first at the centre) on the terrain + 0.3, each with an outward-up direction; the first 20 emissions put a core and a spark (frames 12..15, size `(0.5..1) x size x 0.2`, 0.4 x size for the centre) on each point (life 10); then, while fewer than 200 live and record 0 `+0x34 < 5`, debris thrown outward (alpha 0x40, frame 8, life `round(9 - 3k)`, k = 1 - rand^2) and otherwise sparks along a point's path (frame 1, life 6) |
 | 0x2034 .. 0x2037 rain / snow fall | RainSnow | LAB_48F3B0 / `ParticleStep_Fall` 0x48F670 / `ParticleTick_RandomDrift` 0x48F6F0 | box -0.2..0.2, min 45, max 300, interval 15, life 6, attach 7, records = intensity |
 | 0x2038 rain | (none) | `ParticleEmit_Rain` 0x492D30 / LAB_492F40 | min 10, max 600, box `+0x118 x +0x11c` (5 x 5) |
-| 0x2039 **path debug trail** (pathfinding.md 5.4, debug flag `0x79BE70`) | ShapeChange atlas | `ParticleEmit_2039PathDebug` 0x492FC0 / `ParticleStep_RampAlpha` 0x493280 (ramp `g_0x78AA78`) | min 2500, max 2500: particle k sits on the ground at the carrier's predicted position for tick `g_0x7AF61C + k` (`CUnit::GetDisplayPos`), colour by `+0x118`: 0 grey, 1 green, 2 orange [V, T7 g05] |
-| 0x203a / 0x203b **path target marker** | ShapeChange atlas | `ParticleEmit_203APathTarget` 0x493300 / `ParticleStep_Ground` 0x4933F0 / `ParticleTick_SurfaceNormal` 0x4934F0 | min 128 / 256, 1 record: a 128-dot circle (0x203B adds 4 diagonal rays of 32 dots) expanding on the ground [V, T7 g05] |
-| 0x203c **fly swarm** (`CEffectMoshka +0x150`) | (none) | `ParticleEmit_203CMoshka` 0x493560 / `ParticleStep_203CMoshka` 0x493770 | min 100, max 800, 80 records = 80 flies: one head per fly plus short trails [V, T7 g05] |
+| 0x2039 **path debug trail** (pathfinding.md 5.4, debug flag `0x79BE70`) | ShapeChange atlas | `ParticleEmit_2039PathDebug` 0x492FC0 / `ParticleStep_RampAlpha` 0x493280 (ramp `g_0x78AA78`) | min 2500, max 2500: particle k sits on the ground at the carrier's predicted position for tick `g_0x7AF61C + k` (`CUnit::GetDisplayPos`), colour by `+0x118`: 0 grey, 1 green, 2 orange [V] |
+| 0x203a / 0x203b **path target marker** | ShapeChange atlas | `ParticleEmit_203APathTarget` 0x493300 / `ParticleStep_Ground` 0x4933F0 / `ParticleTick_SurfaceNormal` 0x4934F0 | min 128 / 256, 1 record: a 128-dot circle (0x203B adds 4 diagonal rays of 32 dots) expanding on the ground [V] |
+| 0x203c **fly swarm** (`CEffectMoshka +0x150`) | (none) | `ParticleEmit_203CMoshka` 0x493560 / `ParticleStep_203CMoshka` 0x493770 | min 100, max 800, 80 records = 80 flies: one head per fly plus short trails [V] |
 | 0x203d | Casting6 | LAB_493D10 / LAB_493D50 | min 1, max 1 |
 | 0x203e | Teleport | LAB_494470 / `ParticleStep_Spiral` 0x494770 / `CObject3D::SetIntFromFloat` 0x494930 (tick) | min 50, max 800, interval 3, life 10, additive, 1 record |
 | 0x203f / 0x2040 | Casting1 / Casting2 | LAB_493DE0 / LAB_494170 | min 30, max 600, 2 records |
@@ -448,118 +640,215 @@ the type sets; the `LAB_` callbacks were code without a function symbol: since 2
 
 ### 7.4 Drawing (`CParticle::Render` 0x4976B0, `I3DFigureImpl::DrawParticleQuads` 0x502CA0) [V]
 
-Culled when `+0x1c0 == 0` or `CViewFrustum::CullBox(+0x17c) == 2`. Frame fraction `f = clamp(g_0x7AF61C + g_0x7AFCA8 - tick, 0, 1)`;
-per particle: position / size = `f * current + (1 - f) * previous`, colour interpolated likewise and packed to ARGB, uv rect pointer =
-`+0x1d0 + renderFrame * 16`. Two static arrays hold up to 0x1000 `{x, y, z, size}` and `{colour, uv*}` entries (grown on demand);
-`DrawParticleQuads(additive, positions, records)` transforms the points through the renderer's pipeline and emits four screen-aligned
-corners per point (`size / w`), FVF 0x1C4, one indexed triangle list per system; the blend modes are set per group by `SortByDepth`.
-There is no sorting inside a system and no per-particle rotation [V].
+- A system is culled when `+0x1c0 == 0` or `CViewFrustum::CullBox(+0x17c) == 2`.
+- The frame fraction is `f = clamp(g_0x7AF61C + g_0x7AFCA8 - tick, 0, 1)`.
+- Per particle: position / size = `f * current + (1 - f) * previous`. The colour is interpolated the same way and packed to ARGB.
+  The uv rect pointer is `+0x1d0 + renderFrame * 16`.
+- Two static arrays hold up to 0x1000 `{x, y, z, size}` and `{colour, uv*}` entries. They grow on demand.
+- `DrawParticleQuads(additive, positions, records)` transforms the points through the renderer's pipeline. It emits four
+  screen-aligned corners per point (`size / w`), FVF 0x1C4, one indexed triangle list per system.
+- `SortByDepth` sets the blend modes per group.
+- There is no sorting inside a system and no per-particle rotation [V].
 
 ## 8. Sound (`CSoundManager` at `g_0x7AF784`, module 0x6B4000; Miles Sound System 6 "AIL") [V]
 
 ### 8.1 Setup
 
-`CSoundManager::ctor` 0x6B6040 (was named Init) builds the sub-objects (section 8 of the structs batch) and `AIL_startup`; `Open`
-0x6B6A30 (hwnd, reverb, device index (-1 default, else from `DirectSoundEnumerateA`), rate <= 44100, bits): `AIL_waveOutOpen` into
-`+0x1c`, `AIL_set_DirectSound_HWND`, `MusicInitMiles` 0x6BAAC0 (the ".mp3" ASI codec, two sample handles `+0x104` output / `+0x1ac`
-decoder, three buffers `+0x110` of `2 * AIL_minimum_sample_buffer_size`) and the music thread (`AfxBeginThread`, priority 15), then the
-**15** `SoundChannel`s (0x54) at `+0x24c` each with an `AIL_allocate_sample_handle` (user data 0 = manager, 1 = channel), `+0x898 = 1`.
-`main` then `AddSoundArchive` 0x6B7AB0 (a `CMappedResource` per sounds*.res, list `+0xe8`) and sets the three volumes from the config
-(`g_0x79BCC8` effects, `g_0x79BCCC` voice, `g_0x79BCC4` music) [V].
+`CSoundManager::ctor` 0x6B6040 (was named Init) builds the sub-objects (listed in structs.tsv) and calls `AIL_startup` [V].
+
+`Open` 0x6B6A30 takes hwnd, reverb, the device index (-1 = default, else from `DirectSoundEnumerateA`), the rate (<= 44100) and the
+bits. It does this [V]:
+
+1. `AIL_waveOutOpen` into `+0x1c`, then `AIL_set_DirectSound_HWND`.
+2. `MusicInitMiles` 0x6BAAC0: the ".mp3" ASI codec, two sample handles (`+0x104` output, `+0x1ac` decoder) and three buffers `+0x110`
+   of `2 * AIL_minimum_sample_buffer_size`.
+3. The music thread (`AfxBeginThread`, priority 15).
+4. The **15** `SoundChannel`s (0x54) at `+0x24c`. Each gets an `AIL_allocate_sample_handle` (user data 0 = manager, 1 = channel).
+5. `+0x898 = 1`.
+
+Then `main` calls `AddSoundArchive` 0x6B7AB0 (one `CMappedResource` per sounds*.res, list `+0xe8`). It sets the three volumes from the
+config: `g_0x79BCC8` effects, `g_0x79BCCC` voice, `g_0x79BCC4` music [V].
+
+The reverb `+0x8a8..+0x8b0` is set by `CSoundManager::SetReverbParams` 0x6B69E0. Its only caller is `CWorldClient::LoadZone`
+0x567AB0, once per zone [V].
 
 ### 8.2 Channels, playing, attenuation
 
-`SoundChannel` 0x54: `+0` name (std::string), `+0xc` HSAMPLE, `+0x10` raw volume, `+0x14` volume % (2D) / attenuation (3D), `+0x18`
-pan, `+0x1c` priority, `+0x20` loaded, `+0x24` loop, `+0x28` category (0 effects `+0x8b4`, 1 voice `+0x8b8`), `+0x2c` duration s,
-`+0x30` done (EOS callback `Miles_MarkSampleDone` 0x6B75E0), `+0x34` is2D, `+0x38` height attenuation, `+0x3c` pos, `+0x48` / `+0x4c`
-min / max range, `+0x50` id [V].
+`SoundChannel` 0x54 [V]:
+
+| off | field |
+|---|---|
+| +0 | name (std::string) |
+| +0xc | HSAMPLE |
+| +0x10 | raw volume |
+| +0x14 | volume % (2D) / attenuation (3D) |
+| +0x18 | pan |
+| +0x1c | priority |
+| +0x20 | loaded |
+| +0x24 | loop |
+| +0x28 | category: 0 effects (`+0x8b4`), 1 voice (`+0x8b8`) |
+| +0x2c | duration in s |
+| +0x30 | done (set by the EOS callback `Miles_MarkSampleDone` 0x6B75E0) |
+| +0x34 | is2D |
+| +0x38 | height attenuation |
+| +0x3c | pos |
+| +0x48 / +0x4c | min / max range |
+| +0x50 | id |
 
 | call | arguments | what happens |
 |---|---|---|
-| `Play3D` 0x6B8600 (was PlaySound) | name, priority, float[3] pos, min range, max range, loop, category | `FindChannelSlot(priority)`; pos / ranges / is2D = 0; `UpdateChannel3D`; **volume 0 and not looping -> -1 without loading**; `LoadSample`; loop -> `AIL_set_sample_loop_count(0)`; volume, pan, EOS callback, reverb (`+0x8a0`), random start (`+0x8bc`), `AIL_start_sample`; returns the id |
-| `Play2D` 0x6B8250 (was PlaySound3D) | name, priority, volume %, pan -100..100, loop, heightAttenuate, category, variant | is2D = 1; raw = `volume * categoryVolume * 1.27` (x the height curve when heightAttenuate); then as above. UI: priority 1000 volume 100 (`UI_PlaySound` 0x5F7E60); voices: priority 1, category 1 (`PlayVoice` 0x5380D0); ambient slots: priority 1, volume 50..100, pan 0..100 |
-| `FindChannelSlot` 0x6B7D10 | priority | the channel with the **lowest** priority (free = none); `-1` when `priority <= lowest` (so equal priority never steals); a stolen **looping** channel is saved as a `SoundPendingRecord` (0x48: all parameters + `AIL_sample_position`) in `+0x884` under its id; `Play*` without a channel also create a pending record for looping requests (returned id) |
-| `UpdateChannel3D` 0x6B7FC0 | channel | `d = \|(pos - listener).xy\|`: `d > max` -> 0; `d >= min` -> `100 * (1 - (d - min) / (max - min))`; else 100; x the camera-height curve (`listener z < 30`: 1, 30..70: linear to 0, > 70: 0) x category volume x 1.27 -> `+0x10`; pan from `acos(dot(listener right, dir) / d)` mapped to +-100 **but then forced to 0** (3D sounds are centred) |
-| `LoadSample` 0x6B89F0 (was LoadSoundGroup) | channel, name, decompressMp3 | sample cache [V, deep-read 2026-11-06]: map `+0x870` name -> `SampleCacheNode` (0x1c: +0 data, +4 name, +0x10 last tick (`GetTickCount`), +0x14 size, +0x18 refcount), LRU list `+0x854` (head = most recent). **Hit**: the node moves to the head, tick refreshed, refcount++, duration from `AIL_WAV_info` (IMA ADPCM 0x11: samples / rate, else `len * 8 / (bits * channels) / rate`), `AIL_set_named_sample_file`. **Miss**: the first archive of `+0xe8` whose `vt[5] OpenFile` finds the name (none -> fail); eviction walks from the **oldest** node: it stops at the first node when `+0x850 + size < 8 MB` **and** that node is younger than 60 s, otherwise frees it if its refcount < 1 (referenced nodes are skipped) and goes on; the bytes are copied into `AIL_mem_alloc_lock` memory, a node (refcount 1) is put at the head and `AIL_set_named_sample_file`; `+0x2c = Wav_GetDuration` 0x6B96E0. With `decompressMp3` (only `Play2D`'s last argument, passed by the dialog speech of `DialogScreen` 0x604C50): miss -> `AIL_decompress_ASI(.mp3)`, no eviction pass, the node goes to the **tail**, `AIL_set_sample_file`; **hit -> nothing is attached** to the freshly `AIL_init_sample`d channel (bug, verified 2026-11-06 at 0x6B8A8E, [evidence/t5-bug-checks.md](evidence/t5-bug-checks.md) 14: decoded mp3s are cached, so the second play of the same dialog voice line is silent). Always: name copied, `+0x20 = 1`, `+0x50 = +0x268++` |
+| `Play3D` 0x6B8600 (was PlaySound) | name, priority, float[3] pos, min range, max range, loop, category | `FindChannelSlot(priority)`; sets pos, ranges and is2D = 0; `UpdateChannel3D`. **Volume 0 and not looping -> returns -1 without loading.** Then `LoadSample`; loop -> `AIL_set_sample_loop_count(0)`; volume, pan, EOS callback, reverb (`+0x8a0`), random start (`+0x8bc`), `AIL_start_sample`. Returns the id |
+| `Play2D` 0x6B8250 (was PlaySound3D) | name, priority, volume %, pan -100..100, loop, heightAttenuate, category, variant | is2D = 1; raw = `volume * categoryVolume * 1.27` (times the height curve when heightAttenuate); then as above. Callers: the UI uses priority 1000, volume 100 (`UI_PlaySound` 0x5F7E60); voices use priority 1, category 1 (`PlayVoice` 0x5380D0); the ambient slots use priority 1, volume 50..100, pan 0..100 |
+| `FindChannelSlot` 0x6B7D10 | priority | takes the channel with the **lowest** priority (a free channel has none). Returns `-1` when `priority <= lowest`, so an equal priority never steals. A stolen **looping** channel is saved as a `SoundPendingRecord` (0x48: all parameters + `AIL_sample_position`) in `+0x884` under its id. When `Play*` finds no channel for a looping request, it also creates a pending record and returns its id |
+| `UpdateChannel3D` 0x6B7FC0 | channel | `d = \|(pos - listener).xy\|`. `d > max` -> 0; `d >= min` -> `100 * (1 - (d - min) / (max - min))`; else 100. This is multiplied by the camera-height curve (`listener z < 30`: 1, 30..70: linear down to 0, > 70: 0), by the category volume and by 1.27 -> `+0x10`. The pan comes from `acos(dot(listener right, dir) / d)`, mapped to +-100. The machine code (0x6B8215..0x6B8243) rounds it into `pan +0x18` and negates it when the cross product is negative. 3D sounds are panned +-100 [V] |
+| `LoadSample` 0x6B89F0 (was LoadSoundGroup) | channel, name, decompressMp3 | the sample cache [V]: the map `+0x870` name -> `SampleCacheNode` (0x1c: +0 data, +4 name, +0x10 last tick (`GetTickCount`), +0x14 size, +0x18 refcount) and the LRU list `+0x854` (head = most recent). **Hit**: the node moves to the head, its tick is refreshed, refcount++, the duration comes from `AIL_WAV_info` (IMA ADPCM 0x11: samples / rate, else `len * 8 / (bits * channels) / rate`), then `AIL_set_named_sample_file`. **Miss**: it takes the first archive of `+0xe8` whose `vt[5] OpenFile` finds the name (none -> fail). Eviction walks from the **oldest** node. It stops at the first node when `+0x850 + size < 8 MB` **and** that node is younger than 60 s. Otherwise it frees the node if its refcount < 1 (referenced nodes are skipped) and goes on. The bytes are copied into `AIL_mem_alloc_lock` memory, a node (refcount 1) is put at the head, then `AIL_set_named_sample_file`; `+0x2c = Wav_GetDuration` 0x6B96E0. **With `decompressMp3`** (only `Play2D`'s last argument, passed by the dialog speech of `DialogScreen::ParseDialogScript` 0x604C50 (was `DialogScreen`)): a miss runs `AIL_decompress_ASI(.mp3)` with no eviction pass, puts the node at the **tail** and calls `AIL_set_sample_file`. A **hit attaches nothing** to the freshly `AIL_init_sample`d channel. This is a bug [V at 0x6B8A8E, [evidence/t5-bug-checks.md](evidence/t5-bug-checks.md) 14]: decoded mp3s are cached, so the second play of the same dialog voice line is silent. Always: the name is copied, `+0x20 = 1`, `+0x50 = +0x268++` |
 | `SetChannelPosition` 0x6B92F0 / `SetChannelVolume` 0x6B9100 (was Stop3DSound) | id, pos / ranges; id, volume % | move / re-attenuate a playing channel (`CEffectSound::Update`, `CEffectSoundSeq`) |
-| `StopSound` 0x6B94A0 | id | `AIL_end_sample`, cache refcount--, id -1; the pending record of that id dropped (25 callers) |
-| `SetListener` 0x6B9750 | float[3] pos, float[3] right | `+0x250` / `+0x25c` (normalised xy), every loaded channel re-attenuated (`CCamera::Update`) |
-| `SetEffectsVolume` 0x6B7740 (was SetMasterVolume) / `SetVoiceVolume` 0x6B78A0 (was SetEffectsVolume) / `SetMusicVolume` 0x6B7A00 | % | `+0x8b4` / `+0x8b8` + re-attenuate all; music `SoundVolume +0x144` + `AIL_set_sample_volume(+0x104)`, 0 stops the music |
-| `StopAll` 0x6B71C0, `PauseAll` 0x6B7320, `ResumeAll` 0x6B7380 | | all channels; pending map and slots cleared by StopAll |
+| `StopSound` 0x6B94A0 | id | `AIL_end_sample`, cache refcount--, id -1. The pending record of that id is dropped (25 callers) |
+| `SetListener` 0x6B9750 | float[3] pos, float[3] right | `+0x250` / `+0x25c` (normalised xy). Every loaded channel is re-attenuated (`CCamera::Update`) |
+| `SetEffectsVolume` 0x6B7740 (was SetMasterVolume) / `SetVoiceVolume` 0x6B78A0 (was SetEffectsVolume) / `SetMusicVolume` 0x6B7A00 | % | `+0x8b4` / `+0x8b8`, then all channels are re-attenuated. Music: `SoundVolume +0x144` + `AIL_set_sample_volume(+0x104)`; 0 stops the music |
+| `StopAll` 0x6B71C0, `PauseAll` 0x6B7320, `ResumeAll` 0x6B7380 | | all channels. StopAll also clears the pending map and the slots |
 
-`Update` 0x6B9B10 (per frame from `CWorldClient::Update`): (1) channels marked done -> released (refcount--); (2) every free channel
-takes the pending record with the **highest priority** from `+0x884` and resumes it (`LoadSample`, loop 0, saved sample position);
-(3) the 8 `StreamSlot`s (`+0x5f0`, 0x4c: a wav list played file after file in 3D; `StartStreamSlot` 0x6BA2D0 / `StreamSlot_PlayNext`
-0x6BA140 / `StopStreamSlot` 0x6BA7C0; `CEffectSoundSeq`, buff loops) start their next file when the current id is gone; (4) every 100 ms
-the 16 `AmbientSlot`s (`+0x26c`, 0x38: name list, pos, min / max distance, min / max interval; `StartAmbientSlot` 0x6B9950,
-`CEffectAmbientSound`) [V, deep-read 2026-11-06]: `d` = xy distance to the listener; `d > max - 0.001` -> nothing; for `d >= min` both intervals
-are **multiplied** by `f = (max - min) / (max - d)` (>= 1, so far sounds are rarer; nothing when `f > 255`); with `e` = ms since the
-slot last played: `e < minInterval` -> nothing; `minInterval <= e < maxInterval` -> a 1-in-`n` chance per 100 ms step with `n = (maxI -
-minI) / 100` (sure when `n <= 1`); `e >= maxInterval` -> sure; then `Play2D(random name of the list, priority 1, volume 50 + rand % 51,
-pan rand % 101, no loop)`. The pan is **0..100 only**, so ambient one-shots are never placed on the left half of the stereo field
-(right half with the default `+0x8a4` sign) [V; bug candidate, 9]. Step (2) restores every saved field of the pending record (loop =
-1), re-attenuates (3D: `UpdateChannel3D`, 2D: the camera-height curve and the category volume), `LoadSample`, keeps the record's id,
-`AIL_set_sample_position(saved byte offset)` and starts it.
+`Update` 0x6B9B10 runs every frame, called from `CWorldClient::Update`. It has four steps:
+
+1. Channels marked done are released (refcount--).
+2. Every free channel takes the pending record with the **highest priority** from `+0x884` and resumes it (`LoadSample`, loop 0,
+   the saved sample position). In detail: it restores every saved field of the pending record (loop = 1) and re-attenuates (3D:
+   `UpdateChannel3D`; 2D: the camera-height curve and the category volume). Then `LoadSample`. It keeps the record's id, calls
+   `AIL_set_sample_position(saved byte offset)` and starts the sample.
+3. The 8 `StreamSlot`s (`+0x5f0`, 0x4c each) start their next file when the current id is gone. A stream slot plays a wav list
+   file after file in 3D (`StartStreamSlot` 0x6BA2D0 / `StreamSlot_PlayNext` 0x6BA140 / `StopStreamSlot` 0x6BA7C0; used by
+   `CEffectSoundSeq` and the buff loops).
+4. Every 100 ms: the 16 `AmbientSlot`s (`+0x26c`, 0x38 each: name list, pos, min / max distance, min / max interval;
+   `StartAmbientSlot` 0x6B9950, `CEffectAmbientSound`) [V]:
+   - `d` = the xy distance to the listener. `d > max - 0.001` -> nothing.
+   - For `d >= min`, both intervals are **multiplied** by `f = (max - min) / (max - d)`. f is >= 1, so far sounds are rarer.
+     Nothing plays when `f > 255`.
+   - `e` = the ms since the slot last played. `e < minInterval` -> nothing. `minInterval <= e < maxInterval` -> a 1-in-`n` chance
+     per 100 ms step, with `n = (maxI - minI) / 100` (sure when `n <= 1`). `e >= maxInterval` -> sure.
+   - Then `Play2D(random name of the list, priority 1, volume 50 + rand % 51, pan rand % 101, no loop)`.
+   - The pan is **0..100 only**. So ambient one-shots are never placed on the left half of the stereo field (they are on the right
+     half with the default `+0x8a4` sign) [V; bug candidate, 9].
 
 ### 8.3 Music: the stream player (`CSoundManager +0x100..+0x1c8`) and the director (`CMusicSystem` 0x58) [V]
 
-The player block is addressed through the manager (`this` = CSoundManager in every function): state `+0x100` (0 stopped, 1 playing,
-2 switching), output sample `+0x104`, stream `+0x108` / decoder vtable `+0x10c` (read `+4`, seek `+8`, close `+0xc`), buffers `+0x110`
-x 3 of `+0x11c` bytes, `+0x120` sample frames per buffer (`+0x11c / +0x13c` bytes per frame), play position `+0x130` and switch position `+0x134` in frames, loop point `+0x138`, silence byte `+0x140`, `SoundVolume +0x144` (+0 percent, +4 raw
-0..127, +8 scale, +0xc step, +0x10 fade mode, +0x14 faded-out flag, +0x18 deadline; every fade uses step **1/96 per 100 ms = 9.6 s**
-from full to silent; past the deadline the scale snaps back to 1), current / pending names `+0x160` / `+0x164`, `Markers1` / `Markers2` float vectors `+0x168` / `+0x178`, mode
-`+0x1a0`, critical sections `+0x188` (names) / `+0x1b0` (stream), stop flag `+0x248`.
+The player block lives in the manager. In every player function `this` is the CSoundManager.
+
+| off | field |
+|---|---|
+| +0x100 | state: 0 stopped, 1 playing, 2 switching |
+| +0x104 | output sample |
+| +0x108 / +0x10c | stream / decoder vtable (read `+4`, seek `+8`, close `+0xc`) |
+| +0x110 | 3 buffers of `+0x11c` bytes |
+| +0x120 | sample frames per buffer (`+0x11c / +0x13c` bytes per frame) |
+| +0x130 / +0x134 | play position / switch position, in frames |
+| +0x138 | loop point |
+| +0x140 | silence byte |
+| +0x144 | `SoundVolume`: +0 percent, +4 raw 0..127, +8 scale, +0xc step, +0x10 fade mode, +0x14 faded-out flag, +0x18 deadline. Every fade uses the step **1/96 per 100 ms = 9.6 s** from full to silent. Past the deadline the scale snaps back to 1 |
+| +0x160 / +0x164 | current / pending name |
+| +0x168 / +0x178 | `Markers1` / `Markers2` float vectors |
+| +0x1a0 | mode |
+| +0x188 / +0x1b0 | critical sections: names / stream |
+| +0x248 | stop flag |
 
 | function | behaviour |
 |---|---|
-| `MusicPlayTrack` 0x6BB020 (name, mode) | [V, re-read 2026-11-06 with `MusicFillBuffer`] music volume 0 -> ignored. Same name while playing -> state 1 (fade in when the last mode was 2). The same pending name with a mode <= the pending one -> ignored. Then by mode (positions in sample frames, `+0x120` frames per buffer): **1** = switch when the current track's data runs out (`+0x134 = INT_MAX`); **2** = fade out (step 1/96) and switch once faded out (`+0x134 = INT_MAX`); **3** = switch at the first `Markers1` entry >= play position + one buffer (none after it -> the first entry; no `Markers1` at all -> mode 1); **4** = switch at the start of the next buffer (`+0x134 = position + buffer`), i.e. almost at once. While stopped (state 0) every request is treated as mode 4. Sets state 2, `+0x1a0` mode, `+0x164` name, `+0x134` |
+| `MusicPlayTrack` 0x6BB020 (name, mode) | [V, read together with `MusicFillBuffer`] Music volume 0 -> ignored. The same name while playing -> state 1 (fade in when the last mode was 2). The same pending name with a mode <= the pending one -> ignored. Then by mode (positions in sample frames, `+0x120` frames per buffer): **1** = switch when the current track's data runs out (`+0x134 = INT_MAX`); **2** = fade out (step 1/96) and switch once faded out (`+0x134 = INT_MAX`); **3** = switch at the first `Markers1` entry >= play position + one buffer (none after it -> the first entry; no `Markers1` at all -> mode 1); **4** = switch at the start of the next buffer (`+0x134 = position + buffer`), so almost at once. While stopped (state 0), every request is treated as mode 4. It sets state 2, the mode `+0x1a0`, the name `+0x164` and `+0x134` |
 | `MusicSetMode` 0x6BB240 (mode) | 4 = stop (close the stream, state 0, fade out with a 2 s deadline); other modes = `MusicPlayTrack("", mode)` = switch to silence |
 | `MusicThreadProc` 0x6BB910 | every 100 ms: `SoundVolume::Update` + `AIL_set_sample_volume`; for each ready AIL buffer: rotate the three indices, `+0x130 += +0x120`, `AIL_load_sample_buffer`, `MusicFillBuffer` |
-| `MusicFillBuffer` 0x6BB3A0 (was StartStream) | [V, deep-read 2026-11-06] state 0: the buffer is filled with the silence byte. Otherwise the buffer of `N` frames is split at the first event inside it: the loop point `+0x138` (= `Markers2[0]`, `INT_MAX` without it) -> seek to 0, play position 0, the rest read from the start; the switch position `+0x134` (state 2) -> the rest comes from the new track; state 2 + mode 2 once the fade-out flag is set (or no stream at all) -> the whole buffer is the new track and the fade deadline is set to now + 4 s (the new track starts at the faded-out volume and jumps back to full at the deadline). A short read (end of file): state 2 + mode 1 -> switch there; otherwise the track **loops** from its start, silence-padded. Opening the new track: an empty name or `CResourceBase::OpenFile(+0x24, musicPath + name)` failing -> silence, state 0, stream closed, current name ""; else state 1, current = pending, `Markers1` / `Markers2` from the registry `+0xcc` (section = the track name), loop point, switch position -1, the decoder opened (`vt[0](manager, Mp3Stream_ReadCallback)`), rate / channels / bits queried -> `AIL_set_sample_type` (16-bit / stereo flags), playback rate, volume 127, pan 64, frame size `bits * channels / 8`, frames per buffer, silence byte 0 (16-bit) or 0x7f. No fade-in is started here. Markers are a float array in the registry but are compared as integer frame positions; the shipped `music.reg` has no `Markers1` / `Markers2` keys, so mode 3 = mode 1 and every track loops at its end |
+| `MusicFillBuffer` 0x6BB3A0 (was StartStream) | [V] State 0: the buffer is filled with the silence byte. Otherwise the buffer of `N` frames is split at the first event inside it. (a) The loop point `+0x138` (= `Markers2[0]`, `INT_MAX` without it): seek to 0, play position 0, the rest is read from the start. (b) The switch position `+0x134` (state 2): the rest comes from the new track. (c) State 2 + mode 2 once the fade-out flag is set (or when there is no stream at all): the whole buffer is the new track, and the fade deadline is set to now + 4 s. The new track starts at the faded-out volume and jumps back to full at the deadline. A short read (end of file): state 2 + mode 1 -> switch there; otherwise the track **loops** from its start, padded with silence. Opening the new track: an empty name, or a failing `CResourceBase::OpenFile(+0x24, musicPath + name)` -> silence, state 0, the stream closed, the current name "". Else: state 1, current = pending, `Markers1` / `Markers2` from the registry `+0xcc` (section = the track name), the loop point, switch position -1, the decoder opened (`vt[0](manager, Mp3Stream_ReadCallback)`), rate / channels / bits queried -> `AIL_set_sample_type` (16-bit / stereo flags), the playback rate, volume 127, pan 64, frame size `bits * channels / 8`, frames per buffer, silence byte 0 (16-bit) or 0x7f. No fade-in is started here. The markers are a float array in the registry but are compared as integer frame positions. The shipped `music.reg` has no `Markers1` / `Markers2` keys, so mode 3 = mode 1 and every track loops at its end |
 | `MusicGetCurrentTrack` 0x6BAEA0 | the current name when state 1 / 2 (the director polls it) |
 | `MusicStartFadeOut` 0x6BAFA0 / `MusicStartFadeIn` 0x6BAFE0 | fade mode 2 / 1, step 1/96 per 100 ms (9.6 s), no deadline |
-| `SequenceThreadProc` 0x6BBCB0, `SequenceRestart` 0x6BBB80 | an XMIDI sequence player (`+0x1cc..+0x22c`, `AIL_*_sequence`) with the same marker registry. **Dead** [V]: the thread procs are entered through two undefined 3-instruction trampolines
-(`mov ecx,[esp+4]; call; xor eax,eax; ret`): 0x6B6A10 -> `MusicThreadProc` (pushed by `CSoundManager::Open` at 0x6B6B71) and
-0x6B6A20 -> `SequenceThreadProc`; a byte search of the whole file finds no pointer to 0x6B6A20 nor to `SequenceStart` 0x6BBC70,
-so no XMIDI sequence ever plays |
+| `SequenceThreadProc` 0x6BBCB0, `SequenceRestart` 0x6BBB80 | an XMIDI sequence player (`+0x1cc..+0x22c`, `AIL_*_sequence`) with the same marker registry. **Dead** [V]. The thread procs are entered through two undefined 3-instruction trampolines (`mov ecx,[esp+4]; call; xor eax,eax; ret`): 0x6B6A10 -> `MusicThreadProc` (pushed by `CSoundManager::Open` at 0x6B6B71) and 0x6B6A20 -> `SequenceThreadProc`. A byte search of the whole file finds no pointer to 0x6B6A20 and none to `SequenceStart` 0x6BBC70. `SequenceStart` has no caller, `SequenceThreadProc` has no reference, and the thread handle `+0x1D8` is only zeroed (`InitFields`). So no XMIDI sequence ever plays |
 
-`CMusicSystem` (vt_CMusicSystem, a CBaseObject created with the world; `Init` 0x6B4710 reads `<g_0x7AF45C>music.reg`: `[Common]
-Credits / MainMenu`, then per zone section two `MusicZoneRecord`s (0x38: name, dungeon flag, Briefing, Constructor, CalmOpen or
-CalmDungeon list `+0x10`, Combat list `+0x24`)). `Init` [V, deep-read 2026-11-06]: FatalError "CMusicSystem::Create(): Unable to ...music.reg" when missing; the section name is compared with `common` case-insensitively; missing keys are ""; both records of a zone share the name, Briefing, Constructor and the Combat list, the second (dungeon flag 1) takes `CalmDungeon` instead of `CalmOpen`. `SetZone` 0x6B4E30 (zone, dungeon) selects the record (fatal when missing) and
-stops the music; `Update` 0x6B5350 (slot 6, every tick): combat = `g_0x7AFC9C == 2` (the battle state = `CWorldClient +0x6E4`, the party mode of the server's message 0x60, written only by `OnMsg60_PartyStatus` 0x668E99: 2 while the party fights, 1 hurt, 0 calm; seen live 2026-11-06: 0 -> 2 -> 1 -> 0 over a fight): entering -> a random Combat
-track with mode 3 (= mode 1 with the shipped data: it waits for the end of the calm track being played, at once when silent) [V live 2026-11-06: a fight started during a calm track set `CSoundManager +0x1A0` mode 3 with the switch position `+0x134` = -1 and state `+0x100` 1 while the calm track went on; a fight started in silence switched at once (state 1, mode 4)], leaving -> `MusicSetMode(2)` (fade out) and a silence timer `+0x54 = now + 120 s +
-rand 60 s`; while calm and silent, when the timer expires a random calm track plays with mode 4 then `MusicSetMode(1)` (= silence once that track ends: each calm track plays once).
-`PlayBriefing` 0x6B4F90 (dialogs), `PlayConstructor` 0x6B5080 (camp), `PlayMainMenu` 0x6B51F0, `PlayCredits` 0x6B5170 play the named
-track + ".mp3" with mode 4 after `MusicSetMode(4)`; `PlayForcedTrack` 0x6B5270 (server message 0x0D, script music) replaces the zone
-playlist until the track ends; `Stop` 0x6B4F70 [V].
+**The director.** `CMusicSystem` (vt_CMusicSystem) is a CBaseObject created with the world.
+
+`Init` 0x6B4710 reads `<g_0x7AF45C>music.reg` [V]:
+
+- `[Common]` holds Credits and MainMenu. The section name is compared with `common` case-insensitively.
+- Every zone section gives two `MusicZoneRecord`s (0x38: name, dungeon flag, Briefing, Constructor, the CalmOpen or CalmDungeon list
+  `+0x10`, the Combat list `+0x24`). Both records of a zone share the name, Briefing, Constructor and the Combat list. The second
+  one (dungeon flag 1) takes `CalmDungeon` instead of `CalmOpen`.
+- A missing key reads as "".
+- A missing file is fatal: FatalError "CMusicSystem::Create(): Unable to ...music.reg".
+
+`SetZone` 0x6B4E30 (zone, dungeon) selects the record (fatal when it is missing) and stops the music.
+
+`Update` 0x6B5350 (slot 6) runs every tick:
+
+- Combat = `g_0x7AFC9C == 2`. This is the battle state, `CWorldClient +0x6E4`: the party mode of the server's message 0x60. Only
+  `OnMsg60_PartyStatus` writes it (at 0x668E99): 2 while the party fights, 1 hurt, 0 calm. In the running game it went
+  0 -> 2 -> 1 -> 0 over a fight [V live].
+- Entering combat: a random Combat track with mode 3. With the shipped data this is mode 1: it waits for the end of the calm track
+  that is playing, or switches at once when the music is silent [V live: a fight started during a calm track set
+  `CSoundManager +0x1A0` mode 3, with the switch position `+0x134` = -1 and state `+0x100` 1, while the calm track went on. A fight
+  started in silence switched at once (state 1, mode 4)].
+- Leaving combat: `MusicSetMode(2)` (fade out) and a silence timer `+0x54 = now + 120 s + rand 60 s`.
+- While calm and silent: when the timer expires, a random calm track plays with mode 4, then `MusicSetMode(1)`. That means silence
+  once that track ends, so each calm track plays once.
+
+`PlayBriefing` 0x6B4F90 (dialogs), `PlayConstructor` 0x6B5080 (camp), `PlayMainMenu` 0x6B51F0 and `PlayCredits` 0x6B5170 call
+`MusicSetMode(4)`, then play the named track + ".mp3" with mode 4. `PlayForcedTrack` 0x6B5270 (server message 0x0D, script music)
+replaces the zone playlist until the track ends. `Stop` 0x6B4F70 [V].
 
 ## 9. What is not known
 
-* RaceModels `+0x158..+0x164` (Unk47..50) and the udb NPC `+4` / HitLocations `+4` / `+0x40` fields: no reader in the modules
-  read. The RaceModels values are filled in the shipped database (databaselmp dump: 84 of the 85 rows hold 56 / 156 / 32 / 16, one
-  holds 120 / 64 / 40 / 24), so it is data the game carries but never uses. (Settled 2026-11-03: the Monsters loot fields `+0xc8` /
-  `+0xd8` have no gameplay reader; the Levers fields, section 4.)
-* `DescRecordA` 0x4694F0 (0x74) / `DescRecordB` 0x4698F0 (0x48): editor-side records, no runtime caller [untestable].
-* `Scene3ds_BuildFigures` 0x46F1F0 (10 KB): a 3DS -> CFigure converter never reached by the game [untestable].
-* ~~Particle world block~~ settled [V]: `CWorld +0x24` windDir (3 floats) + `+0x30` windStrength = the wind (SetWind, net message 0x72) copied into `CParticle +0x140`. ~~The `LAB_` emit / step bodies stay unread~~: read from code in T7 g05 (2026-11-07, `full/t7/read-g05.tsv`); the tick callbacks registered only as `sub_` (e.g. 0x48F380, 0x491390, 0x4918D0, 0x4921D0) are still unread.
-* ~~3D pan zeroed~~ settled [V] from the machine code (0x6B8215..0x6B8243): `pan +0x18 = round(...)`, then `neg` when the cross product is negative, then `ret`: there is NO zeroing (decompiler artefact). 3D sounds are panned +-100.
-* Reverb `+0x8a8..+0x8b0`: set by `CSoundManager::SetReverbParams` 0x6B69E0, whose only caller is `CWorldClient::LoadZone` 0x567AB0 (per zone) [V]. The XMIDI sequence player (`+0x1cc..`) can never run [V]: `SequenceStart` 0x6BBC70 has no caller, `SequenceThreadProc` 0x6BBCB0 no reference, and the thread handle `+0x1D8` is only zeroed (`InitFields`).
-* ~~`CSoundDesc +0x70` and the use of SOUND_RANGE2 / MIN / MAX~~ settled 2026-11-06 [V, machine code 0x5931CC..0x593304 in `CreateObjectFromDesc`]: a plain sound (`CEffectSound` 0x48) plays the **first** wave of the list, with `+0x24C` (min range) = float(RANGE `+0x68`) and `+0x250` (max range) = float(RANGE2 `+0x6C`); MIN / MAX are not used. An ambient sound (`CEffectSoundSeq` 0x49) takes the whole wave list, `+0x160 / +0x164` = RANGE / RANGE2 and `+0x168 / +0x16C` = MIN / MAX. `CSoundDesc +0x70` is set to 1 by the ctor and never read, loaded or saved: a dead field.
-* Bug candidates from the 2026-11-06 deep read (not fixed; not in docs/SpellAddonInfo.en.md):
-  - `LoadSample` 0x6B89F0 with `decompressMp3` (dialog speech, `DialogScreen` 0x604C50 -> `Play2D(.., 1)`): on a cache **hit** the
-    function jumps straight to its common tail (`if (param_5 != 0) goto LAB_006b904a`) without `AIL_set_sample_file`, after `Play2D`
-    has `AIL_init_sample`d the channel: a speech line replayed while its decoded copy is still cached should play nothing [V code, I
-    effect; live row]. The decoded copy also bypasses the 8 MB eviction pass.
-  - Ambient slots (`Update` 0x6B9B10): `Play2D(.., pan = rand % 101)` -> pan 0..100 of -100..100: ambient one-shots only ever come
-    from the centre to one side [V code; audible check in the live list].
-* Music markers (`Markers1` / `Markers2`) are read with `CFileRegistry::GetFloatArray` but compared as integers with the frame
-  positions [V]; harmless today (no shipped track has them), but a modder adding markers must write the raw float bits of the frame
-  number, or the switch / loop points never trigger [V: `GetFloatArray` copies the floats as they are and 0x6BB020 compares them as ints].
+- **Unused data fields.** RaceModels `+0x158..+0x164` (Unk47..50), the udb NPC `+4` and the HitLocations `+4` / `+0x40` fields
+  have no reader in the modules that were read. The RaceModels values are filled in the shipped database (databaselmp dump: 84 of
+  the 85 rows hold 56 / 156 / 32 / 16, one holds 120 / 64 / 40 / 24). So it is data the game carries but never uses.
+- `DescRecordA` 0x4694F0 (0x74; `DescRecordA::ctor` in functions.tsv) and `DescRecordB` 0x4698F0 (0x48; `DescRecordB::ctor`):
+  editor-side records with no runtime caller [untestable].
+- `Scene3ds_BuildFigures` 0x46F1F0 (10 KB): a 3DS -> CFigure converter that the game never reaches [untestable].
+- **Particle tick callbacks.** The per-emitter tick callbacks (`CParticle +0x1e8`, set in `CParticle::Init`) are read in
+  `functions.tsv` but not yet described on this page: for example `ParticleTick_StopAfter5_48F380` (stops the emitter after
+  5 ticks), `ParticleTick_Orbit_491390` (rotates the offset), `ParticleTick_Age_4918D0` (counts the age) and
+  `ParticleTick_Wander_4921D0` (moves the offset).
+- **Bug candidates** (not fixed; not in docs/SpellAddonInfo.en.md):
+  - `LoadSample` 0x6B89F0 with `decompressMp3` (dialog speech: `DialogScreen::ParseDialogScript` 0x604C50 (was `DialogScreen`) ->
+    `Play2D(.., 1)`). On a cache **hit** the function jumps straight to its common tail (`if (param_5 != 0) goto LAB_006b904a`)
+    without `AIL_set_sample_file`. `Play2D` has already `AIL_init_sample`d the channel. So a speech line that is replayed while its
+    decoded copy is still cached should play nothing [V code, I effect; live row]. The decoded copy also bypasses the 8 MB eviction
+    pass.
+  - Ambient slots (`Update` 0x6B9B10): `Play2D(.., pan = rand % 101)` gives a pan of 0..100 out of -100..100. So ambient one-shots
+    only ever come from the centre to one side [V code; audible check in the live list].
+- **Music markers.** `Markers1` / `Markers2` are read with `CFileRegistry::GetFloatArray` but compared as integers with the frame
+  positions [V]. This is harmless today, because no shipped track has them. A modder who adds markers must write the raw float bits
+  of the frame number, or the switch and loop points never trigger [V: `GetFloatArray` copies the floats as they are, and 0x6BB020
+  compares them as ints].
 
 ## 10. Corrections to earlier notes
 
+History of this page:
+
+- 2026-11-01: the first version, written from the typed Ghidra decompiles. Its private work files were the batch function list (now
+  in functions.tsv) and the batch struct list (now in structs.tsv). The same day, the .mob chunk ids were checked by parsing
+  basecam-mp.mob (intro), and a generic sweep checked the descriptor slots against the vtables (section 6).
+- 2026-11-03: all 60 `LAB_` particle callbacks were defined in Ghidra and named (7.3). A note of that day said the Monsters loot
+  fields `+0xc8` / `+0xd8` had no gameplay reader; that was wrong (table below). The same note settled the Levers fields (section 5;
+  the note said "section 4").
+- 2026-11-05: the loot fields were read in the disassembly of `CHoover::CollectUnitLoot` (3.1).
+- 2026-11-06 (the T5 deep read and the cross-notes of that day): `GetCarrierOffset` and `Update` of the particles (7.2), the
+  GridFill, blood spurt and Weather emitters (7.3), `LoadSample` (8.2; the bug was verified at 0x6B8A8E,
+  [evidence/t5-bug-checks.md](evidence/t5-bug-checks.md) 14), the ambient slots (8.2), `MusicPlayTrack` and `MusicFillBuffer`
+  (8.3) and `CMusicSystem::Init` (8.3). The footprint strength was read (3.1). The HitLocation slot fields were corrected (3.3). The
+  battle state 0 -> 2 -> 1 -> 0 and the mode-3 combat switch were seen live (8.3). The use of the SOUND ranges in
+  `CreateObjectFromDesc` and the dead `CSoundDesc +0x70` were settled from the machine code (6.3). The bug candidates of section 9
+  come from that deep read.
+- 2026-11-07, round T7 g05: the `LAB_` emit and step bodies were read from the code (7.3; the private T7 read log, merged into
+  functions.tsv). That round also gave the ring point count of 0x202B..0x202E and the path debug types 0x2039..0x203C.
+- Round T7 lib01: the `DbArchive` layout, `Archive_Open` and `Archive_Close` (section 2).
+- 2026-11-11: UNIT_NEED_IMPORT was read in `MobUnitStats_ApplyTo` (6.2).
+- The 3D pan was settled from the machine code (8.2): it is not zeroed. The particle wind block was settled (7.1). The reverb
+  setter and the dead XMIDI player were confirmed (8.1, 8.3).
+
 | file | wrong | right |
 |---|---|---|
+| this page, note at the top | LEVER 0xBBAB0000 | LEVER is 0xBBAC0000 (6.3); 0xBBAB0000 is MAGIC_TRAP |
+| `docs/file-formats/mob-format.md` hex column | the hex values of the chunk ids | only the hex column was wrong; the decimal values are right (3149594624 is 0xBBBB0000) |
+| this page, short version | the .mob descriptors in "section 5", the particles in "section 6", the sound in "section 7"; the race data of the client in "section 3.6" | sections 6, 7 and 8; the race fields are in 3.2 |
+| this page 8.2 `UpdateChannel3D` | the 3D pan is "forced to 0 (3D sounds are centred)" | a decompiler artefact. The machine code (0x6B8215..0x6B8243) does `pan +0x18 = round(...)`, then `neg` when the cross product is negative, then `ret`. There is no zeroing: 3D sounds are panned +-100 |
+| this page 9 (2026-11-03) | the Monsters loot fields `+0xc8` / `+0xd8` have no gameplay reader | `CHoover::CollectUnitLoot` 0x461CB0 reads them: the money of a corpse (3.1). The apparent use in the old `UnitProto::ApplyTo` was a type mix-up: that function works on the .mob stats block |
+| this page 3.3 | the slot's Weight / Vitality is a hit weight | neither is a hit weight: Weight is the HP fraction, Vitality the penalty / healing rate. The hit location comes from a fixed 20-slot table (combat.md) |
+| this page, names | `CUnit::SetProtoIndex` 0x5308A0, `UIUnitPreview::PickFaceFigure` 0x5ED7B0, `DialogScreen` 0x604C50, the second `CUnit::GetProto` 0x530970, `FindByName2` 0x52CB40 | the functions.tsv names: `CUnit::SetProto`, `UIUnitPreview::DrawFaceFigure`, `DialogScreen::ParseDialogScript`, `CUnit::GetRaceModel`, `LeversDb_FindByName2` |
 | `docs/file-formats/database-format.md` | "scalar leaf values and anonymous list items never receive the odd +1 flag even when wide" | the game's reader (`Archive_ReadTagged` 0x409070) decides the length width by the low bit of the first byte for **every** entry; a wide length without the flag is misread. The engine writer (`Archive_WriteTagged`) always sets it |
 | `database-format.md` | the 10-byte trailer "does not encode anything" | `Archive_Close`: an empty tag-0 section + a tag-2 section with `{tag 2: int version = 1}` (`DbArchive +0x54`) |
 | `database-format.md` | "Field 1 of every record is the Name" (Acks) / FLD numbering | in the six gameplay databases the name is tag 0 (`FLD0-0`), as the headers say; the game's record readers start at tag 0 |
@@ -576,7 +865,7 @@ playlist until the track ends; `Stop` 0x6B4F70 [V].
 | `findings.md` 0x6AE000 | quests.qdb "TODO: SerializeFields live in the items module" | 0x6AD7D0 / 0x6AD900 read above; and quests.qdb is loaded **once** by main, the per-map `quest.reg` is merged by `ParseQuestReg` |
 | this page 4.1 (ws cross-note, checked 2026-11-06 in `Quest::SerializeFields` 0x6AD7D0 / `ParseQuestReg` / `FillObjectives`) | tag 1 exp +0xc int, 2 money +0x10, 3 order +0x18, 5 zone index +0x14, 6 unknown +0x1c | tag 1 exp +0xc **float**, 2 = +0x10 unused (never written by quest.reg nor read), 3 zone index +0x18, 5 money +0x14 **float**, 6 order +0x1c |
 | this page 4.2 (ws cross-note, checked in `OnNamedEvent` 0x592090) | briefing exp / money int; available zones `= 2`; remove items "released from the party" | exp / money floats; available zones = 1.0 (complete zones 2.0); remove items only removes quest items (typeId 0x14), by the created item's id |
-| this page 3.1 (wcp-net cross-note, checked in the machine code) | Weapon 1 `+0x118` "also selects the animation set (`PlayAnimation` 0x537500)"; Detonation `+0x30` int | 0x537500 is slot 46 `v46_PlayHitEffect` and reads **RaceModel** +0x118 Skin Type through the second `CUnit::GetProto` **0x530970** (Monsters `+8` -> RaceModels; 0x530930 returns the Monsters record itself; both carry the same name in functions.tsv); Detonation is a float = camera-shake strength; Detections Sight `+0xb0` doubles as the footprint strength |
+| this page 3.1 (wcp-net cross-note, checked in the machine code) | Weapon 1 `+0x118` "also selects the animation set (`PlayAnimation` 0x537500)"; Detonation `+0x30` int | 0x537500 is slot 46 `v46_PlayHitEffect` and reads **RaceModel** +0x118 Skin Type through the second `CUnit::GetProto` **0x530970** (Monsters `+8` -> RaceModels; 0x530930 returns the Monsters record itself; both carried the same name in functions.tsv, which now names 0x530970 `CUnit::GetRaceModel`); Detonation is a float = camera-shake strength; Detections Sight `+0xb0` doubles as the footprint strength |
 | this page 8.2 (`Update` 0x6B9B10) | ambient "between min and max the intervals shrink by `(max - min) / (max - d)`" | the intervals are **multiplied** by that factor (>= 1: rarer with distance), skipped above 255; the 1-in-n chance only applies between the two intervals |
 | this page 8.3 / `functions.tsv` `MusicPlayTrack` | "mode 1 switch now ... 4 switch when the current track ends"; fade step 1/60 = 6 s; `MusicFillBuffer` "fade in" and "loops at Markers2 / stops at the end depending on the mode" | mode 1 = at the end of the current track's data, 4 = at the next buffer (almost at once; also forced while stopped); step 1/96 per 100 ms = 9.6 s; `MusicFillBuffer` starts no fade (a mode-2 switch sets a 4 s deadline that snaps the volume back); a track loops at `Markers2[0]` or at its end in every mode except a pending mode-1 switch |
 | this page 8.2 `LoadSample` | "eviction while `+0x850 + size > 8 MB` or a node is unreferenced and 60 s old" | from the oldest node, stop at the first node that is younger than 60 s while the cache fits; unreferenced visited nodes are freed; decoded mp3s skip eviction and go to the LRU tail |
