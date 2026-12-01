@@ -311,7 +311,7 @@ Sequence numbers [V]:
 |---|---|---|
 | skill | `CanCastSpell` 0x54B950 (from `QueueCastAt/On`, player units only) | `UnitStats_MagicSkill(proto +0x14) >= spell +0x50`, else message 0x13. Unit flag 0x10000000 (feeblemind) refuses every spell |
 | mana / charge | `CanAffordSpell` 0x54BF80 (`ValidateQueuedOrder` -> message 3) | `placement +0x34 >= cost * 25/int`. Wands: `charge +0x28 >= cost` |
-| range | `OrderReachDistance` (combat.md 3.4) | `spell +0x34` (10 without a spell). Monsters refuse targets beyond `sight * 1.05` (`CanCastAt` 0x54C2F0) |
+| range | `OrderReachDistance` (combat.md 3.3) | `spell +0x34` (10 without a spell). Monsters refuse targets beyond `sight * 1.05` (`CanCastAt` 0x54C2F0) |
 | line of sight | `ComputeCastTarget` 0x54BBC0 | only when `proto +0x40` (Req.Trace) is set: `CAIMap::TraceVisibility(casterEye, targetPoint + height) >= 0.1` |
 | stance | `UpdateStanceFlags` | humanoids cast from crawl -> stance 1 (combat.md 3.2) |
 
