@@ -103,7 +103,7 @@ proven that each of them crashes.
 If one of them shows up in a crash dump, the fix is the same as for groups 1 and 2: a replaced function or a patched
 inline lookup.
 
-`ArmorName_Format` 0x5686C0 does not belong to this group. It is dead code: nothing calls it. It formats the WEAPON model
+`WeaponItem_FormatPrefixedModelName` 0x5686C0 (was `ArmorName_Format`) does not belong to this group. It is dead code: nothing calls it. It formats the WEAPON model
 name, not an armour name [V].
 
 ## How to find out-of-range ids

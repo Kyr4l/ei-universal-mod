@@ -820,8 +820,8 @@ addr	size	name	kind	dead caller
 0x00566CB0	48	CWorldClient::SetNetStream	game	
 0x00566D30	79	CWorldClient::PlayRecordedStream2	game	Session_PlayRecordedStream
 0x00566F30	50	CWorldClient::PumpNet	game	
-0x005685E0	220	SpellName_Format	game	
-0x005686C0	320	ArmorName_Format	game	
+0x005685E0	220	ArmorItem_FormatPrefixedModelName	game	
+0x005686C0	320	WeaponItem_FormatPrefixedModelName	game	
 0x00569970	101	CWorldClient::ToggleWireframe	game	
 0x005699E0	3	EmptyMethod_RetC_5699E0	game	
 0x00569B60	266	CWorldClient::AllocateId_569B60	game	

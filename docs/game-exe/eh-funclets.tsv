@@ -7462,10 +7462,10 @@ addr	size	kind	owner	state	description
 0x007227CB	8	unwind	CWorldClient::LoadZone	25->24	mov ecx, dword ptr [ebp - 0x24]; jmp vector4_Deallocate
 0x007227D3	11	unwind	CWorldClient::LoadZone	26->23	mov ecx, dword ptr [ebp - 0x28]; add ecx, 4; jmp PoolFreeVector_004FDE90
 0x007227DE	10	stub	CWorldClient::LoadZone		mov eax, FuncInfo 0x762220; jmp __CxxFrameHandler (__CxxFrameHandler)
-0x007227F0	8	unwind	SpellName_Format	0->-1	lea ecx, [ebp - 0x10]; jmp CString::~CString
-0x007227F8	10	stub	SpellName_Format		mov eax, FuncInfo 0x762318; jmp __CxxFrameHandler (__CxxFrameHandler)
-0x00722810	8	unwind	ArmorName_Format	0->-1	lea ecx, [ebp - 0x10]; jmp CString::~CString
-0x00722818	10	stub	ArmorName_Format		mov eax, FuncInfo 0x762340; jmp __CxxFrameHandler (__CxxFrameHandler)
+0x007227F0	8	unwind	ArmorItem_FormatPrefixedModelName	0->-1	lea ecx, [ebp - 0x10]; jmp CString::~CString
+0x007227F8	10	stub	ArmorItem_FormatPrefixedModelName		mov eax, FuncInfo 0x762318; jmp __CxxFrameHandler (__CxxFrameHandler)
+0x00722810	8	unwind	WeaponItem_FormatPrefixedModelName	0->-1	lea ecx, [ebp - 0x10]; jmp CString::~CString
+0x00722818	10	stub	WeaponItem_FormatPrefixedModelName		mov eax, FuncInfo 0x762340; jmp __CxxFrameHandler (__CxxFrameHandler)
 0x00722830	11	unwind	CWorldClient::PrebuildUnitSkinsAndModels	0->-1	lea ecx, [ebp - 0x671]; jmp RetStub_56E7F0
 0x0072283B	11	unwind	CWorldClient::PrebuildUnitSkinsAndModels	1->0	lea ecx, [ebp - 0x63c]; jmp Vec3Vector_Free
 0x00722846	11	unwind	CWorldClient::PrebuildUnitSkinsAndModels	3->2	lea ecx, [ebp - 0x670]; jmp AlignedBuffer_Free
