@@ -799,9 +799,9 @@ replaces the zone playlist until the track ends. `Stop` 0x6B4F70 [V].
   editor-side records with no runtime caller [untestable].
 - `Scene3ds_BuildFigures` 0x46F1F0 (10 KB): a 3DS -> CFigure converter that the game never reaches [untestable].
 - **Particle tick callbacks.** The per-emitter tick callbacks (`CParticle +0x1e8`, set in `CParticle::Init`) are read in
-  `functions.tsv` but not yet described on this page: for example `ParticleTick_StopAfter5_48F380` (stops the emitter after
-  5 ticks), `ParticleTick_Orbit_491390` (rotates the offset), `ParticleTick_Age_4918D0` (counts the age) and
-  `ParticleTick_Wander_4921D0` (moves the offset).
+  `functions.tsv` but not yet described on this page: for example `ParticleTick_StopAfter5_48F380` 0x48F380 (stops the emitter after
+  5 ticks), `ParticleTick_Orbit_491390` 0x491390 (rotates the offset), `ParticleTick_Age_4918D0` 0x4918D0 (counts the age) and
+  `ParticleTick_Wander_4921D0` 0x4921D0 (moves the offset).
 - **Bug candidates** (not fixed; not in docs/SpellAddonInfo.en.md):
   - `LoadSample` 0x6B89F0 with `decompressMp3` (dialog speech: `DialogScreen::ParseDialogScript` 0x604C50 (was `DialogScreen`) ->
     `Play2D(.., 1)`). On a cache **hit** the function jumps straight to its common tail (`if (param_5 != 0) goto LAB_006b904a`)
