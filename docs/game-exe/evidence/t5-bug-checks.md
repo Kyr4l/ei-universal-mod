@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # T5 bug candidates: verification (2026-11-06)
 
 Offline read of the Russian game.exe (decompiles in `dec2/`, machine code of `navmesh/game_engine.exe` disassembled with capstone).

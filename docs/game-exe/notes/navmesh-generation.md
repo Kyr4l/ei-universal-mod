@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # Evil Islands navmesh (AI_GRAPH) generation — reverse-engineering notes
 Binary: Engine/game.exe (copy: game_engine.exe here). Decompiled outputs: g_<addr>.c (scripts g_<addr>.rz,
 run: ../tools/rz.sh game_engine.exe g_<addr>.rz — no `aaa` needed, `af @ addr` + `pdg` is instant).

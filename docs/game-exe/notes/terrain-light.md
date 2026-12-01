@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # AREA terrain-light: how bright / dark a terrain vertex, an object or a unit is (game.exe, Russian build)
 
 Everything below was read from `_cpr/claude-re/dec2/*.c`, `full/*`, `dll/dec/3dfpfpu` (+ rizin on `3dfpfpu.dll` for the functions the

@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # Renderer init and the tester's crash at 0x456D8D (2026-10-23, read from dec2/ + game.dis; nothing run)
 
 Crash: game.exe 0x456D8D `mov eax,[eax+0xC]` with eax = [0x7AF080] = 0 (access violation, read 0xC), exit code -1073741819, no message box.

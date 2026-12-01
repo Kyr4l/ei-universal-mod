@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # Shadow receivers and draw (area `receivers`) - reverse notes
 
 Sources: `dec2/*.c`, plus direct disassembly of game.exe (Russian OBT-1 Engine exe, `objdump -d -M intel`) wherever the decompile was unclear. Everything marked UNCERTAIN is a guess.

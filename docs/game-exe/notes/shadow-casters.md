@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # Shadow CASTER side of game.exe (Russian exe) - reverse notes
 
 Area `casters`. Sources: dec2/*.c, the exact asm in `_cpr/game-src/asm/*.s` (used to settle decompiler doubts), the two helper DLLs

@@ -1,3 +1,5 @@
+> Raw working note, published as written (2026-12-01). The pages of docs/game-exe are the reviewed, current text; where they differ, the pages win. Paths in this note may point at private work files.
+
 # net-transport round: progress note (2026-11-01, stopped early by the user's shutdown)
 
 On disk: `batch-net.tsv` (135 rows, names/purposes verified in dec2), `batch-net-structs.tsv` (178 rows). The page
