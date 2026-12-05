@@ -205,7 +205,7 @@ static const MobScriptFunction kMobScriptFunctions[] = {
     {"SendEvent", 'v', "ff"},
     {"SendStringEvent", 'v', "fs"},
     {"Sentry", 'v', "off"},
-    {"SetBackgroudColor", 'v', "fff"},
+    {"SetBackGroundColor", 'v', "fff"},
     {"SetCameraOrientation", 'v', "f"},
     {"SetCameraPosition", 'v', "fff"},
     {"SetCP", 'v', "offf"},

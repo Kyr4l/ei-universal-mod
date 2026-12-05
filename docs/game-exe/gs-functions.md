@@ -698,8 +698,9 @@ input are not counted. For each command, `script-usage.tsv` gives the number of 
   `Engine\EI_Plugin.asi`, which add them to the script language. A map that uses them needs those plugins. Only
   LostInAstral uses any of them: `GameOver` (35 calls) and `GameOverMSG` (1).
 - Spelling: the names in game.exe are `QFinish` and `SetBackGroundColor`. The lexer matches names case-insensitively, so
-  `Qfinish` works. But the ATD spelling `SetBackgroudColor` (in um.dll's checker table and in the multitool's map-editor
-  list) is not a prefix of any name and would not compile. No shipped map uses either spelling.
+  `Qfinish` works. The ATD spelling `SetBackgroudColor` (formerly in um.dll's checker table and in the multitool's map-editor
+  list) is not a prefix of any name and would not compile; both tables use `SetBackGroundColor` since 2026-12-05 (#163). No
+  shipped map uses either spelling.
 
 ## 5. What is not known
 

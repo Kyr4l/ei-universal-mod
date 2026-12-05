@@ -55,11 +55,29 @@ inline std::string DecodeEntities(const std::string& s) {
                     } else {
                         cp = strtol(ent.c_str() + 1, nullptr, 10);
                     }
-                    // Codepoints here are Windows-1251-mapped text re-encoded as UTF-8 by the XML
-                    // writer only for the XML layer itself; our data is plain ASCII/Cyrillic-1251
-                    // taken from <t> text directly (not numeric refs) in practice, but support the
-                    // common single-byte case defensively.
-                    if (cp >= 0 && cp < 256) { out += static_cast<char>(cp); i = semi + 1; continue; }
+                    // A numeric reference is a Unicode code point. Excel / LibreOffice write letters
+                    // directly (UTF-8), but other writers (openpyxl) write "&#1044;" for Cyrillic:
+                    // encode it as UTF-8 like the direct text, so both compile the same (#165: the
+                    // Russian lever names came out as literal "&#1044;..." before).
+                    if (cp > 0 && cp < 0x80) { out += static_cast<char>(cp); i = semi + 1; continue; }
+                    if (cp >= 0x80 && cp < 0x800) {
+                        out += static_cast<char>(0xC0 | (cp >> 6));
+                        out += static_cast<char>(0x80 | (cp & 0x3F));
+                        i = semi + 1; continue;
+                    }
+                    if (cp >= 0x800 && cp < 0x10000) {
+                        out += static_cast<char>(0xE0 | (cp >> 12));
+                        out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+                        out += static_cast<char>(0x80 | (cp & 0x3F));
+                        i = semi + 1; continue;
+                    }
+                    if (cp >= 0x10000 && cp < 0x110000) {
+                        out += static_cast<char>(0xF0 | (cp >> 18));
+                        out += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+                        out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+                        out += static_cast<char>(0x80 | (cp & 0x3F));
+                        i = semi + 1; continue;
+                    }
                 }
             }
         }
