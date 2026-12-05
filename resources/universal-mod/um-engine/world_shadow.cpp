@@ -205,6 +205,45 @@ void SetDrawerSize(int w, int h) {
     if (vt) reinterpret_cast<void (__attribute__((thiscall)) *)(void*, float, float)>(vt[1])(drawer, static_cast<float>(w), static_cast<float>(h));
 }
 
+// Particles (#173). The drawer's slot 24 (3DfpFPU PointsToQuads, +0x9E40; called by I3DFigureImpl::DrawParticleQuads 0x502CA0) makes a
+// screen square of half size `size * rhw * half the drawer width` per particle. With the band the drawer is wider than the screen
+// (SetDrawerSize above) while the positions keep the screen's pixel scale, so every particle grew by (screen + band) / screen, more when
+// zoomed in (the band grows). The wrapper below scales the sizes back by screen / drawer width while the band is applied; w is the same
+// with and without the band (V, V', T and W leave the w row alone), so this is exact.
+typedef unsigned (__attribute__((thiscall)) *PointsToQuadsFn)(void*, const float*, const float*, void*, void*, int);
+PointsToQuadsFn g_pointsToQuads = nullptr;
+float g_particleScale = 1.0f;
+
+unsigned __attribute__((thiscall)) UmPointsToQuads(void* self, const float* matrix, const float* points, void* out, void* codes, int n) {
+    static float scaled[512 * 4];   // DrawParticleQuads sends at most 511 points per call
+    if (!g_applied || g_particleScale == 1.0f || n <= 0 || n > 512) return g_pointsToQuads(self, matrix, points, out, codes, n);
+    for (int i = 0; i < n * 4; i += 4) {
+        scaled[i] = points[i]; scaled[i + 1] = points[i + 1]; scaled[i + 2] = points[i + 2];
+        scaled[i + 3] = points[i + 3] * g_particleScale;
+    }
+    return g_pointsToQuads(self, matrix, scaled, out, codes, n);
+}
+
+// Puts the wrapper into the drawer's vtable once (3DfpFPU.dll .rdata). Skipped when slot 24 is not the expected function (another build).
+void HookParticleQuads() {
+    static bool tried = false;
+    if (tried) return;
+    tried = true;
+    const uintptr_t globals = Read<uintptr_t>(0x7AF068);
+    void* drawer = globals ? Read<void*>(globals + 0xC) : nullptr;
+    void** vt = drawer ? Read<void**>(reinterpret_cast<uintptr_t>(drawer)) : nullptr;
+    HMODULE fp = GetModuleHandleA("3DfpFPU.dll");
+    if (!vt || !fp) { UmEngineLog("um-engine: guard band: particle size fix not applied (no 3DfpFPU drawer)"); return; }
+    void* expected = reinterpret_cast<char*>(fp) + 0x9E40;
+    if (vt[24] != expected) { UmEngineLog("um-engine: guard band: particle size fix not applied (3DfpFPU slot 24 is not PointsToQuads)"); return; }
+    DWORD old;
+    if (!VirtualProtect(&vt[24], sizeof(void*), PAGE_READWRITE, &old)) { UmEngineLog("um-engine: guard band: particle size fix not applied (VirtualProtect)"); return; }
+    g_pointsToQuads = reinterpret_cast<PointsToQuadsFn>(vt[24]);
+    vt[24] = reinterpret_cast<void*>(&UmPointsToQuads);
+    VirtualProtect(&vt[24], sizeof(void*), old, &old);
+    UmEngineLog("um-engine: guard band: particles keep their size (3DfpFPU slot 24 wrapped)");
+}
+
 struct StackSet { float m[6][3][16]; };
 const uintptr_t kSwapStacks[6] = { 0x14, 0x1C, 0x24, 0x3C, 0x44, 0x54 };
 const int kSwapLevels[6] = { 3, 3, 2, 2, 1, 1 };
@@ -378,6 +417,8 @@ extern "C" __attribute__((used, force_align_arg_pointer)) void UmGuardOn() {
     FlushPending();   // what the interface left queued is drawn without the shift
     WriteSet(g_big);
     SetDrawerSize(g_screenW + g_padL + g_padR, g_screenH + g_padT + g_padB);
+    HookParticleQuads();
+    g_particleScale = static_cast<float>(g_screenW) / static_cast<float>(g_screenW + g_padL + g_padR);
     g_guardFn(static_cast<float>(g_padL), static_cast<float>(g_padT));
     g_applied = true;
 }
