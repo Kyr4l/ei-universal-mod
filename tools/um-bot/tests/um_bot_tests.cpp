@@ -10,6 +10,7 @@
 #include "shop.hpp"
 #include "spells.hpp"
 #include "zone_exits.hpp"
+#include "net.hpp"
 
 static int g_fail = 0, g_run = 0;
 #define CHECK(cond) do { ++g_run; if (!(cond)) { ++g_fail; std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -115,6 +116,29 @@ int main(int argc, char** argv) {
         CHECK(zone::Contains(rot, 80, 10));
         std::vector<uint8_t> junk(200, 0x41); std::vector<zone::Exit> none;
         CHECK(!zone::ParseExits(junk, none));
+    }
+    // the entry's hero id (0.1.33): the 0x80 party the server answers an upload with holds the hero's world id (member u0); a placeholder id (0x3B9AF5CE, ChangeMap) is not one
+    {
+        mp::Character ch; std::string e;
+        if (mp::Load(root + "/Universal-Mod/mp/8.mp", ch, e) && !ch.members.empty()) {
+            auto blob = [&](uint32_t id) {
+                ch.members[0].u0 = id;
+                const std::vector<uint8_t> raw = mp::Serialize(ch);
+                std::vector<uint8_t> m{0x07, 0x80}; // something before it, then 0x80 + the 4-byte length (size x 2 + 1)
+                const uint32_t len = static_cast<uint32_t>(raw.size()) * 2 + 1;
+                for (int i = 0; i < 4; ++i) m.push_back(static_cast<uint8_t>(len >> (8 * i)));
+                m.insert(m.end(), raw.begin(), raw.end());
+                return m;
+            };
+            net::Client c;
+            c.ReadParty(blob(1000000016u));
+            CHECK(c.partyHero_ == 1000000016u && c.partyIn.size() == 1);
+            c.ReadParty(blob(0x3B9AF5CEu));
+            CHECK(c.partyHero_ == 1000000016u && c.partyIn.size() == 2);
+            CHECK(c.Where3() == "me ? host ? dHost ?"); // nothing known: no (0.0,0.0)
+            const std::string z = "....zone13.mpr"; std::vector<uint8_t> zs(z.begin(), z.end()); zs.push_back(0); for (char k : std::string("zone13-LMP.MOB")) zs.push_back(static_cast<uint8_t>(k)); zs.push_back(0);
+            CHECK(net::Client::ZoneStateIn(zs) && !net::Client::ZoneStateIn(blob(1000000016u))); // the zone state is told from the identity's party
+        }
     }
     std::printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
