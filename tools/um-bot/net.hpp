@@ -984,7 +984,7 @@ public:
                     const auto st = unitTarget_.find(worldUnit);
                     const uint32_t onWhat = modeNow == 3 && st != unitTarget_.end() ? st->second : 0;
                     const bool deadTarget = onWhat && !IsHero(onWhat) && (dead_.count(onWhat) || (unitHp_.count(onWhat) && unitHp_.at(onWhat) <= 0)); // only a unit known to be dead: a target we have no position for may be a real attacker (rig: unit 1000509)
-                    const bool stuck = leashed_ && Now() - stillSince_ > 3;
+                    const bool stuck = leashed_ && Now() - stillSince_ > 6; // (6 s: a far hero's walk reports come every ~4 s, and Where stops 1.2 s after the last one)
                     float hx, hy;
                     if (!stuck && !deadTarget) unstickTry_ = 0;
                     if (host && !lootTrip && !chatStay_ && (deadTarget || stuck) && Now() - unstickAt_ > 4 && HostWhere(hx, hy)) {
@@ -1003,7 +1003,7 @@ public:
                             float best = 1e9f;
                             for (const auto& t : hostTrail_) { const float dd = std::hypot(t.first - sx, t.second - sy); if (dd > 3.0f && dd < best) { best = dd; gx = t.first; gy = t.second; what = "to the nearest point of the host's trail"; } }
                         }
-                        char b[240]; std::snprintf(b, sizeof b, "unstick: %s; one move %s (%.1f,%.1f) replaces the server's order", deadTarget ? ("the server keeps attacking unit " + std::to_string(onWhat) + ", which is dead or gone").c_str() : "beyond the leash and not moving for 3 s", what, gx, gy);
+                        char b[240]; std::snprintf(b, sizeof b, "unstick: %s; one move %s (%.1f,%.1f) replaces the server's order", deadTarget ? ("the server keeps attacking unit " + std::to_string(onWhat) + ", which is dead or gone").c_str() : "beyond the leash and not moving for 6 s", what, gx, gy);
                         Log(b);
                         if (onWhat) ignored_[onWhat] = Now() + 60;
                         fightTarget_ = 0; lastOwnTarget_ = 0;
@@ -1470,10 +1470,15 @@ private:
             if (kv.first == worldUnit || dead_.count(kv.first) || IsHero(kv.first) || !unitEnemies_.count(kv.first) || !Hostile(kv.first)) continue;
             float x, y; if (Where(kv.first, x, y) && std::hypot(x - corpse_.x, y - corpse_.y) < 20) { corpse_.at = Now() - 20; return; } // look again in 5 s
         }
+        // Our own place first: a hero the server has just respawned stands at the zone's arrival point, and until its first report the bot does not know it
+        // (rig 2026-12-09: "30 units away" from a stale place, really ~300: the 25 s trip timed out after a third of the way).
+        float mx = 0, my = 0;
+        if (!Where(worldUnit, mx, my) || !unitPos.at(worldUnit).real) { corpse_.at = Now() - 22; return; } // look again in 3 s
         if (++corpse_.tries > 3) { Log("our body could not be looted: giving up"); corpse_.id = 0; return; }
-        float mx = 0, my = 0; const float trip = Where(worldUnit, mx, my) ? std::hypot(mx - corpse_.x, my - corpse_.y) : 30.0f;
+        const float trip = std::hypot(mx - corpse_.x, my - corpse_.y);
         corpse_.at = Now(); corpse_.arrivedAt = 0; fightTarget_ = 0; leashed_ = false;
-        holdUntil_ = lootUntil_ = Now() + std::min(90.0f, trip / 3.9f * 2.0f + 10.0f); // the server walks the hero to the body (its own pathing): nothing of ours may replace the order meanwhile
+        // The time allowed: the way at a walking pace (3 u/s: the server may path around rivers and cliffs) and a margin; at most 3 minutes.
+        holdUntil_ = lootUntil_ = Now() + std::min(180.0f, trip / 3.0f * 1.5f + 15.0f); // the server walks the hero to the body (its own pathing): nothing of ours may replace the order meanwhile
         Log("looting our body (" + std::to_string(corpse_.id) + "), " + std::to_string(static_cast<int>(trip)) + " units away (try " + std::to_string(corpse_.tries) + " of 3, at most " +
             std::to_string(static_cast<int>(lootUntil_ - Now())) + " s)");
         Loot(corpse_.id);
@@ -1489,7 +1494,7 @@ private:
     // A death the server leaves alone (no 0x83 in 6 s): the bot closes the link itself (client 0x01 -> CPlayerServer::Disconnect: PlayerOut, 0x80, state 3) and enters
     // the same way. Three re-entries within 90 s, or still dead after `deadGrace` s: leave and reconnect (a fresh connection always gave a living hero).
     double deadGrace = 45, deadAt_ = 0; bool respawnTried_ = false; uint32_t lastWorldUnit_ = 0;
-    double respawnWaitFrom_ = 0; uint32_t respawnOld_ = 0; // waiting for the hero the server respawned by itself (see WatchDeath)
+    double respawnWaitFrom_ = 0, adoptedAt_ = -99; uint32_t respawnOld_ = 0, respawnSeen_ = 0; // waiting for the hero the server respawned by itself (see WatchDeath)
     std::deque<double> reentries_;
     void BeginReentry(bool closeLink) {
         while (!reentries_.empty() && Now() - reentries_.front() > 90) reentries_.pop_front();
@@ -1514,11 +1519,26 @@ private:
         // with it: the bot then ordered a unit that no longer existed (the user's "it does not take control of its character after the respawn"; the host's minimap
         // showed no living hero of ours). So the new hero is ADOPTED: 09 and JOIN 0 with its id, no upload. Only when no new hero of ours shows up within 4 s
         // does the old re-entry run. The body stays ours (same connection): LootSteps can recover it.
+        // The adopted hero must be ours and alive: within 8 s a report must show it with health > 0. Otherwise (rig 2026-12-09: a ghost of an earlier test
+        // session took the id old + 1 000 000, the bot "adopted" that one's dead copy and stood with hp -1) the normal re-entry runs.
+        if (adoptedAt_ > 0 && Now() - adoptedAt_ > 1 && Now() - adoptedAt_ < 8.5) {
+            const auto ah = unitHp_.find(worldUnit); const auto ap = unitPos.find(worldUnit);
+            const bool bad = (ah != unitHp_.end() && ah->second <= 0) || dead_.count(worldUnit);
+            const bool silent = Now() - adoptedAt_ > 8 && (ap == unitPos.end() || ap->second.at < adoptedAt_);
+            if (bad || silent) {
+                Log(std::string("the adopted hero ") + std::to_string(worldUnit) + (bad ? " is dead" : " never reported") + ": not ours, entering again on this connection");
+                adoptedAt_ = -99; if (!std::getenv("UM_BOT_NORESPAWN")) BeginReentry(false);
+                return;
+            }
+        }
+        if (partyOutAt_ > 0 && respawnWaitFrom_ == 0 && Now() - adoptedAt_ < 3) { // the same respawn sends its party twice (rig 2026-12-09: 0.3 s after the adoption): not a new removal
+            partyOutAt_ = 0; Log("the respawn's second party message: ignored (our hero stays unit " + std::to_string(worldUnit) + ")"); return;
+        }
         if (partyOutAt_ > 0 && respawnWaitFrom_ == 0) {
             const bool alive = !dead && hp != unitHp_.end() && hp->second > 0;
             if (!alive && !dead) MarkDead(worldUnit); // no health update showed the death: the final party is the only sign
             Log(std::string("the server took our hero out of the world (its final party came, ") + (alive ? "the hero alive" : "after its death") + "): waiting for the server's respawned hero");
-            respawnWaitFrom_ = Now(); respawnOld_ = worldUnit;
+            respawnWaitFrom_ = Now(); respawnOld_ = worldUnit; // (respawnSeen_ may already hold the id from the snapshot that carried the party)
         }
         if (respawnWaitFrom_ > 0) {
             uint32_t fresh = 0;
@@ -1528,18 +1548,22 @@ private:
                 bool other = false; for (const auto& p : players) if (p.second.name != name_ && p.second.unitId == u) other = true;
                 if (!other) fresh = std::max(fresh, u);
             }
+            if (!fresh && respawnSeen_) fresh = respawnSeen_;
             if (fresh) {
-                respawnWaitFrom_ = 0; partyOutAt_ = 0;
+                respawnWaitFrom_ = 0; partyOutAt_ = 0; respawnSeen_ = 0;
+                if (!dead_.count(respawnOld_)) MarkDead(respawnOld_); // a respawn means the old hero died: its body (where it fell) is recorded for the loot trip
                 worldUnit = fresh; dead_.erase(fresh); unitHp_.erase(fresh); deadAt_ = 0; respawnTried_ = false;
                 fightTarget_ = 0; lastOwnTarget_ = 0; attackedTarget_ = 0; leashed_ = false; catchUp_ = false; leaderOf_ = leaderFor_ = 0; leaderPrevMode_ = 0; battleFor_ = 0; paceSent_ = -1;
                 lootUntil_ = holdUntil_ = 0; ownTrail_.clear(); unstickTry_ = 0; corpse_.tries = 0; corpse_.at = 0; corpse_.arrivedAt = 0;
-                StreamMessage({0x09}); SetJoin(0, fresh);
-                Log("the server respawned our hero as unit " + std::to_string(fresh) + ": taken over (09 and JOIN 0, no new upload)");
+                // No 09 here: the server put the hero in the world itself (PlayerIn); an 09 now is out of turn and the server dropped our link without a word (rig
+                // 2026-12-09: no update of the new hero came after it, while the dump run that sent nothing kept getting them). JOIN 0 is the lobby record: the host links our portrait to the hero.
+                SetJoin(0, fresh); adoptedAt_ = Now();
+                Log("the server respawned our hero as unit " + std::to_string(fresh) + ": taken over (JOIN 0, no 09, no new upload)");
                 return;
             }
             if (Now() - respawnWaitFrom_ > 4) {
                 respawnWaitFrom_ = 0; partyOutAt_ = 0;
-                Log("no respawned hero of ours within 4 s: entering again on this connection");
+                respawnSeen_ = 0; Log("no respawned hero of ours within 4 s: entering again on this connection");
                 if (!std::getenv("UM_BOT_NORESPAWN")) BeginReentry(false);
             }
             return;
@@ -1573,6 +1597,18 @@ private:
             if (rxParsed_ + 4 + clen > rx_.size()) { if (std::getenv("UM_BOT_RXLOG")) std::fprintf(stderr, "wait: parsed %zu clen %u ulen %u have %zu\n", rxParsed_, clen, ulen, rx_.size()); return; }
             const std::vector<uint8_t> m = ulen ? Unpack(rx_, rxParsed_ + 8, ulen) : std::vector<uint8_t>();
             if (!m.empty()) ReadUnits(m);
+            // While waiting for the hero the server respawned (WatchDeath): it comes in the new world snapshot 0x43 (rig dump 2026-12-08: 1001000019 at 115.4 s),
+            // not as a creation record, so its id is taken from the snapshot itself: the smallest hero id in old + 250 000 .. old + 3 000 000 that is no other player's.
+            // (The final party is read from this same message: partyOutAt_ is set by ReadUnits just above, before WatchDeath starts waiting, so both count.)
+            if ((respawnWaitFrom_ > 0 || partyOutAt_ > 0) && worldUnit && !m.empty() && m[0] == 0x43) {
+                const uint32_t old = respawnWaitFrom_ > 0 ? respawnOld_ : worldUnit;
+                for (size_t k = 1; k + 4 <= m.size(); ++k) {
+                    uint32_t v; std::memcpy(&v, &m[k], 4);
+                    if (v < old + 250000u || v > old + 3000000u) continue;
+                    bool other = false; for (const auto& pl : players) if (pl.second.name != name_ && pl.second.unitId == v) other = true;
+                    if (!other && (respawnSeen_ == 0 || v < respawnSeen_) && respawnSeen_ != old + 1000000u) respawnSeen_ = v; // exactly old + 1 000 000 wins (the server's usual pick) // the SMALLEST: other dwords of the snapshot can fall in the range (rig: 1002253888 next to the real 1001000019)
+                }
+            }
             if (const char* dir = std::getenv("UM_BOT_DUMP"); dir && ulen) { // research: every stream message, decompressed
                 char path[512]; std::snprintf(path, sizeof path, "%s/%05d-%.3f.bin", dir, dumped_++, Now());
                 if (FILE* f = std::fopen(path, "wb")) { std::fwrite(m.data(), 1, m.size(), f); std::fclose(f); }
