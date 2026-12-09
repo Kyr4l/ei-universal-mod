@@ -45,6 +45,9 @@ typedef int socklen_t;
 #include <unistd.h>
 #endif
 
+#include "game_files.hpp" // the game's and the mod's folders (the zone's map files); after winsock2.h (it includes windows.h)
+#include "nav_graph.hpp"  // the zone's navigation graph (its .mob's AIGRAPH) and a path search on it
+
 namespace net {
 
 // um-bot.log next to the program: every log line with the wall clock time (the previous run's log is kept as um-bot.log.1), to send with a bug report.
@@ -994,9 +997,25 @@ public:
                         // Where to: first toward the host; when that did not get us moving, a place we walked through before (8-20 units back on our own
                         // trail: walkable for sure), then the nearest point of the host's trail, then toward the host again. (Rig 2026-12-07: the hero stood
                         // on a rock ledge above the river after a "step closer" move; every path from there failed, the server's follow too.)
+                        // 0.1.35: with the zone's navigation graph, the first and third tries step along the map's way to the host instead (a waypoint
+                        // 20-30 units ahead, then a nearer one 8-15 ahead: a move straight "toward the host" from a ledge or a river bend is the path the
+                        // server already failed on); the trail kind stays in between, and the blind kinds stay for a zone without a graph or a way.
                         const int kind = deadTarget ? 0 : unstickTry_++ % 3;
                         float gx = hx, gy = hy; const char* what = "toward the host";
-                        if (kind == 1 && !ownTrail_.empty()) {
+                        std::string viaMap;
+                        if (stuck && !deadTarget && kind != 1 && nav_.Loaded()) {
+                            const nav::Path p = nav_.FindHeroPath(sx, sy, hx, hy);
+                            if (p.ok) {
+                                const nav::Point w = kind == 0 ? nav::PointAhead(p, 20.0f, 25.0f, 30.0f) : nav::PointAhead(p, 8.0f, 12.0f, 15.0f);
+                                gx = w.x; gy = w.y;
+                                char v[160]; std::snprintf(v, sizeof v, "along the map's way to the host (%d units, %d cells; the waypoint %.0f units from us)", static_cast<int>(p.length), p.cells, std::hypot(gx - sx, gy - sy));
+                                viaMap = v; what = viaMap.c_str();
+                            } else {
+                                Log("unstick: the navigation graph has no way to the host (" + p.why + "): the plain moves");
+                            }
+                        }
+                        if (!viaMap.empty()) {}
+                        else if (kind == 1 && !ownTrail_.empty()) {
                             for (auto it = ownTrail_.rbegin(); it != ownTrail_.rend(); ++it) {
                                 const float dd = std::hypot(it->first - sx, it->second - sy);
                                 if (dd > 8.0f) { gx = it->first; gy = it->second; what = "back to a place we walked through"; if (dd < 20.0f) break; }
@@ -1005,7 +1024,7 @@ public:
                             float best = 1e9f;
                             for (const auto& t : hostTrail_) { const float dd = std::hypot(t.first - sx, t.second - sy); if (dd > 3.0f && dd < best) { best = dd; gx = t.first; gy = t.second; what = "to the nearest point of the host's trail"; } }
                         }
-                        char b[240]; std::snprintf(b, sizeof b, "unstick: %s; one move %s (%.1f,%.1f) replaces the server's order", deadTarget ? ("the server keeps attacking unit " + std::to_string(onWhat) + ", which is dead or gone").c_str() : "beyond the leash and not moving for 6 s", what, gx, gy);
+                        char b[400]; std::snprintf(b, sizeof b, "unstick: %s; one move %s (%.1f,%.1f) replaces the server's order", deadTarget ? ("the server keeps attacking unit " + std::to_string(onWhat) + ", which is dead or gone").c_str() : "beyond the leash and not moving for 6 s", what, gx, gy);
                         Log(b);
                         if (onWhat) ignored_[onWhat] = Now() + 60;
                         fightTarget_ = 0; lastOwnTarget_ = 0;
@@ -1313,6 +1332,19 @@ public:
         }
         return false;
     }
+    // The map's name in a zone state ("<zone>.mpr\0<map>.mob\0": the .mob right after the .mpr's zero), "" when none; also for a zone without exits
+    // (ParseExits takes only a state that lists some).
+    static std::string ZoneMapName(const std::vector<uint8_t>& m) {
+        auto at = [&](size_t k, const char* t) { for (int i = 0; i < 5; ++i) if (std::tolower(m[k + static_cast<size_t>(i)]) != t[i]) return false; return true; };
+        for (size_t k = 0; k + 5 <= m.size(); ++k) {
+            if (!at(k, ".mpr\0")) continue;
+            for (size_t j = k + 5; j + 5 <= m.size() && j < k + 75; ++j) {
+                if (m[j] < 0x20 || m[j] > 0x7E) break;
+                if (at(j, ".mob\0")) return std::string(reinterpret_cast<const char*>(m.data()) + k + 5, j + 4 - (k + 5));
+            }
+        }
+        return "";
+    }
 private:
     void EntrySteps() {
         if (phase_ != Phase::Entering || worldUnit) return;
@@ -1364,10 +1396,34 @@ private:
         hostTrail_.clear();
         unitPos.clear(); unitInfo_.clear(); unitFields_.clear(); dead_.clear(); unitTarget_.clear(); unitAction_.clear();
         unitHp_.clear(); unitMana_.clear(); unitHpMax_.clear(); unitManaMax_.clear(); unitSide_.clear(); unitEnemies_.clear(); unitPace_.clear();
+        nav_.Clear(); navFor_.clear(); // another quest: its zone state brings its map (a state the bot does not recognise must not leave the old map in use)
     }
     // The zone exits (from the snapshot) and the host standing in one: the host cannot leave the zone while other players are still in it, so the bot leaves first,
     // as soon as the host has stayed 2.5 s in an exit it came into from outside (an exit may cover the arrival point: the host must have been seen outside first).
     std::vector<zone::Exit> exits_;
+public:
+    // The zone's navigation graph (0.1.35, PENDING #174): the map the zone state names, read from the mod's maps folder, else the game's. One zone at a time
+    // (an 88 x 112-cell zone is 1.5 MB); kept across the re-entries into the same map (a death, a reconnect). Only an aid: the server's follow stays the follow.
+    gamefiles::Files files_; bool filesSet_ = false; nav::Graph nav_; std::string navFor_;
+    void SetGameFiles(const gamefiles::Files& f) {
+        if (filesSet_ && f.modDir == files_.modDir && f.gameDir == files_.gameDir) return;
+        filesSet_ = true;
+        files_ = f; nav_.Clear(); navFor_.clear();
+        Log("game files: " + (f.Any() ? f.Describe() : std::string("no mod or game folder found (set GAME_DIR / MOD_DIR): no map features")));
+    }
+    void LoadZoneGraph(const std::string& mapName) {
+        if (mapName.empty() || gamefiles::Lower(mapName) == navFor_) return;
+        navFor_ = gamefiles::Lower(mapName); nav_.Clear();
+        if (!files_.Any()) return;
+        const std::string rel = mapName.find_first_of("/\\") == std::string::npos ? "maps/" + mapName : mapName; // the zone state names the file alone ("zone13-LMP.mob")
+        std::vector<uint8_t> bytes; std::string where, err;
+        if (!files_.Read(rel, bytes, &where)) { Log("navigation graph: " + rel + " is in neither the mod nor the game folder: no map features in this zone"); return; }
+        if (!nav_.Load(std::move(bytes), err)) { Log("navigation graph: " + where + " not used: " + err); nav_.Clear(); return; }
+        nav_.name = mapName; nav_.file = where;
+        char b[200]; std::snprintf(b, sizeof b, ": %d x %d cells of 4 units, %d walkable for a hero (layer %d) in %d connected parts", nav_.w, nav_.h, nav_.WalkableCells(nav::kHeroLayer), nav::kHeroLayer, nav_.Components(nav::kHeroLayer));
+        Log("navigation graph of " + mapName + " read from " + where + b);
+    }
+private:
     double exitSince_ = 0; bool exitArmed_ = false;
     double exitWait_ = 0; // we left because the host stands in an exit: the zone is not entered again until the host has left it (its quest state closes), or after 60 s
     bool ExitWaiting() {
@@ -1476,12 +1532,23 @@ private:
         // (rig 2026-12-09: "30 units away" from a stale place, really ~300: the 25 s trip timed out after a third of the way).
         float mx = 0, my = 0;
         if (!Where(worldUnit, mx, my) || !unitPos.at(worldUnit).real) { corpse_.at = Now() - 22; return; } // look again in 3 s
-        if (++corpse_.tries > 3) { Log("our body could not be looted: giving up"); corpse_.id = 0; return; }
         const float trip = std::hypot(mx - corpse_.x, my - corpse_.y);
+        // 0.1.35: the zone's navigation graph (the one the server paths on) says whether the body can be reached at all (a body in deep water or on a ledge
+        // cut off from where the respawned hero stands: the trip would run into its timeout three times) and how long the way really is.
+        float way = 0;
+        if (nav_.Loaded()) {
+            const nav::Path p = nav_.FindHeroPath(mx, my, corpse_.x, corpse_.y);
+            if (!p.ok) { Log("our body is not reachable (navigation graph: " + p.why + "): not looted"); corpse_.id = 0; return; }
+            way = p.length;
+        }
+        if (++corpse_.tries > 3) { Log("our body could not be looted: giving up"); corpse_.id = 0; return; }
         corpse_.at = Now(); corpse_.arrivedAt = 0; fightTarget_ = 0; leashed_ = false;
-        // The time allowed: the way at a walking pace (3 u/s: the server may path around rivers and cliffs) and a margin; at most 3 minutes.
-        holdUntil_ = lootUntil_ = Now() + std::min(180.0f, trip / 3.0f * 1.5f + 15.0f); // the server walks the hero to the body (its own pathing): nothing of ours may replace the order meanwhile
-        Log("looting our body (" + std::to_string(corpse_.id) + "), " + std::to_string(static_cast<int>(trip)) + " units away (try " + std::to_string(corpse_.tries) + " of 3, at most " +
+        // The time allowed: the way at a walking pace (3 u/s) and a margin; at most 3 minutes. Without a graph the straight distance x 1.5 (the server may path
+        // around rivers and cliffs); with one its way x 1.25 (the server's tile path is not exactly the graph's).
+        const float budget = way > 0 ? way / 3.0f * 1.25f + 15.0f : trip / 3.0f * 1.5f + 15.0f;
+        holdUntil_ = lootUntil_ = Now() + std::min(180.0f, budget); // the server walks the hero to the body (its own pathing): nothing of ours may replace the order meanwhile
+        Log("looting our body (" + std::to_string(corpse_.id) + "), " + std::to_string(static_cast<int>(trip)) + " units away" +
+            (way > 0 ? ", " + std::to_string(static_cast<int>(way)) + " by the map's way" : std::string()) + " (try " + std::to_string(corpse_.tries) + " of 3, at most " +
             std::to_string(static_cast<int>(lootUntil_ - Now())) + " s)");
         Loot(corpse_.id);
     }
@@ -1596,9 +1663,12 @@ private:
             // come, with an id in old + 250 000 .. old + 3 000 000 that is no other player's. Rig 2026-12-09: scanning the 0x43 snapshot for any dword in that range
             // picked stray data twice (1002253888, 1001979904) and once missed the real id; the update stream (41 53 0c aa 3b = 1001000019, dozens a second) never lies.
             // Three updates make it ours. (The final party is read from the message that starts the respawn, so partyOutAt_ counts as waiting too.)
-            if ((respawnWaitFrom_ > 0 || partyOutAt_ > 0) && worldUnit && m.size() >= 5 && m[0] == 0x41) {
+            // The update can also come wrapped: 0x42 + 4 bytes + the 0x41 update (dump 2026-12-08: 42 20 13 00 00 41 53 0c aa 3b at the respawn); a second respawn
+            // in one session was missed (rig 2026-12-09, run 20) when only the bare 0x41 counted.
+            const size_t updAt = !m.empty() && m[0] == 0x41 ? 1 : (m.size() >= 10 && m[0] == 0x42 && m[5] == 0x41 ? 6 : 0);
+            if ((respawnWaitFrom_ > 0 || partyOutAt_ > 0) && worldUnit && updAt && m.size() >= updAt + 4) {
                 const uint32_t old = respawnWaitFrom_ > 0 ? respawnOld_ : worldUnit;
-                uint32_t v; std::memcpy(&v, &m[1], 4);
+                uint32_t v; std::memcpy(&v, &m[updAt], 4);
                 if (v >= old + 250000u && v <= old + 3000000u) {
                     bool other = false; for (const auto& pl : players) if (pl.second.name != name_ && pl.second.unitId == v) other = true;
                     if (!other && ++respawnHits_[v] >= 3 && (respawnSeen_ == 0 || respawnHits_[v] > respawnHits_[respawnSeen_])) respawnSeen_ = v;
@@ -1622,7 +1692,7 @@ private:
                 // The zone state itself (SendZoneState: "<zone>.mpr\0<map>.mob\0" near its start): CWorldServer::ReplicateToPlayer puts the link into state 4 with it, the only
                 // state in which the server takes our 09 (OnMsg09_Ready returns 0 otherwise: the link is dropped). A big message without it (the identity's 00 + 0x80 party
                 // alone: the re-entries of 2026-12-02 had no zone line) is not the snapshot.
-                if (ZoneStateIn(snap)) zoneStateAt_ = Now();
+                if (ZoneStateIn(snap)) { zoneStateAt_ = Now(); LoadZoneGraph(ZoneMapName(snap)); } // the zone's navigation graph (a few ms: once per map)
                 // Our hero: the id of the 0x80 party the server answered our upload with (OnMsg08_HeroUpload gives the hero the next free world id; the .mp the bot saves
                 // holds the same id). Only when no party came: the old guess from the snapshot's ids (not another player's, not a body, not the hero we had).
                 uint32_t guess = 0;

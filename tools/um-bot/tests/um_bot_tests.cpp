@@ -140,6 +140,79 @@ int main(int argc, char** argv) {
             CHECK(net::Client::ZoneStateIn(zs) && !net::Client::ZoneStateIn(blob(1000000016u))); // the zone state is told from the identity's party
         }
     }
+    // 0.1.35 (#174): the game files (mod first, then the game: found by itself, or UM_BOT_TEST_GAME_DIR) and the zone's navigation graph
+    {
+        const char* gd = std::getenv("UM_BOT_TEST_GAME_DIR");
+        const gamefiles::Files gf = gamefiles::Detect("", gd ? gd : "", root + "/Universal-Mod/mp/10.mp");
+        std::printf("game files: %s\n", gf.Describe().c_str());
+        CHECK(!gf.modDir.empty() && gf.modFrom == "the character's folder");
+        bool inMod = false;
+        const std::string mob = gf.Find("maps/ZONE3XOBR-LMP.MOB", &inMod); // any case, as the zone state names it
+        CHECK(!mob.empty() && inMod && mob.find("zone3xobr-lmp.mob") != std::string::npos);
+        CHECK(gf.Find("maps/no-such-zone.mob").empty());
+        CHECK(gamefiles::ResolveCI(root, "UNIVERSAL-MOD\\Maps/zone3xobr.MPR") == root + "/Universal-Mod/maps/zone3xobr.mpr");
+        if (gf.gameDir.empty()) std::printf("SKIP the game-folder checks: no game folder found (set UM_BOT_TEST_GAME_DIR)\n");
+        else {
+            CHECK(gamefiles::LooksLikeGameFolder(gf.gameDir));
+            const std::string van = gf.Find("maps/basecam.mob", &inMod); // the mod has basecam-mp.mob only
+            CHECK(!van.empty() && !inMod);
+            std::vector<uint8_t> reg; std::string where;
+            CHECK(gf.ReadFromRes("res/aiinfo.res", "TILEDESC.REG", reg, &where) && reg.size() > 100 && where.find(gf.gameDir) == 0); // inside a vanilla-only archive
+            CHECK(!gf.ReadFromRes("res/aiinfo.res", "no-such-entry.reg", reg));
+        }
+        // z3xq1: maps/zone3xobr-lmp.mob of the mod, 11 x 14 sectors = 88 x 112 cells
+        std::vector<uint8_t> bytes; std::string where, err;
+        CHECK(gf.Read("maps/zone3xobr-lmp.mob", bytes, &where));
+        nav::Graph g;
+        const bool loaded = g.Load(std::move(bytes), err);
+        CHECK(loaded && g.w == 88 && g.h == 112);
+        if (loaded) {
+            CHECK(g.WalkableCells(nav::kHeroLayer) > 8000 && g.Components(nav::kHeroLayer) > 1);
+            // the arrival point (23, 267) to the far corner (322, 52): straight 368, the way longer (around the cliffs and water), but not absurd
+            const nav::Path p = g.FindHeroPath(23, 267, 322, 52);
+            const float straight = std::hypot(322.0f - 23.0f, 52.0f - 267.0f);
+            std::printf("z3xq1 way (23,267) -> (322,52): %s, %.1f units over %d cells (straight %.1f)\n", p.ok ? "found" : p.why.c_str(), p.length, p.cells, straight);
+            CHECK(p.ok && p.length > straight && p.length < straight * 1.6f && p.length > 260);
+            CHECK(p.ok && std::hypot(p.points.front().x - 23, p.points.front().y - 267) < 0.01f && std::hypot(p.points.back().x - 322, p.points.back().y - 52) < 0.01f);
+            // every point of the way is on a cell with steps, consecutive points at most a diagonal cell apart (plus the tile offsets)
+            bool onGraph = true, close = true;
+            for (size_t i = 1; i + 1 < p.points.size(); ++i) onGraph &= g.Walkable(nav::kHeroLayer, nav::Graph::CellOf(p.points[i].x), nav::Graph::CellOf(p.points[i].y));
+            for (size_t i = 1; i < p.points.size(); ++i) close &= std::hypot(p.points[i].x - p.points[i - 1].x, p.points[i].y - p.points[i - 1].y) < 12.0f;
+            CHECK(onGraph && close);
+            // the unstick's waypoint: 20-30 units along the way, on the way
+            const nav::Point a = nav::PointAhead(p, 20, 25, 30);
+            CHECK(std::hypot(a.x - 23, a.y - 267) > 10 && std::hypot(a.x - 23, a.y - 267) <= 30.5f && g.Walkable(nav::kHeroLayer, nav::Graph::CellOf(a.x), nav::Graph::CellOf(a.y)));
+            const nav::Point step = nav::PointAhead(p, 8, 12, 15);
+            CHECK(std::hypot(step.x - 23, step.y - 267) >= 5 && std::hypot(step.x - 23, step.y - 267) <= 15.5f);
+            nav::Path shortWay; shortWay.points = {{0, 0}, {5, 0}}; shortWay.ok = true;
+            CHECK(nav::PointAhead(shortWay, 20, 25, 30).x == 5); // a way shorter than the step: its end
+            // deep water (4.4 units at (142, 398), the .mpr's water vertices; 3.9 at (106, 374)): no step on the heroes' layer; the point is moved to the shore
+            // (within 8 units) and the way goes there; (142, 398)'s shore has no way to the arrival point. Outside the map: no path.
+            int cx, cy; bool moved;
+            CHECK(!g.Walkable(nav::kHeroLayer, nav::Graph::CellOf(106), nav::Graph::CellOf(374)));
+            CHECK(g.Snap(nav::kHeroLayer, 106, 374, cx, cy, moved) && moved && std::hypot(g.Rep(nav::kHeroLayer, cx, cy).x - 106, g.Rep(nav::kHeroLayer, cx, cy).y - 374) <= 8.5f * 1.42f);
+            const nav::Path water = g.FindHeroPath(23, 267, 106, 374);
+            CHECK(water.ok && std::hypot(water.points.back().x - 106, water.points.back().y - 374) > 1.0f); // ends on the shore, not in the water
+            const nav::Path island = g.FindHeroPath(23, 267, 142, 398);
+            CHECK(!island.ok && island.why == "no way between them");
+            const nav::Path off = g.FindHeroPath(23, 267, -60, -60);
+            CHECK(!off.ok && off.why == "the goal is off the walkable area");
+        }
+        nav::Graph none; std::vector<uint8_t> junk(100, 0), notMob(100, 0);
+        CHECK(!none.Load(std::move(notMob), err) && !none.Loaded() && !none.FindPath(0, 0, 10, 10).ok);
+        // the map's name in a zone state: "<zone>.mpr\0<map>.mob\0"
+        const std::string zs = "....zone3xobr.mpr"; std::vector<uint8_t> st(zs.begin(), zs.end()); st.push_back(0);
+        for (char k : std::string("zone3xobr-LMP.mob")) st.push_back(static_cast<uint8_t>(k));
+        st.push_back(0); st.push_back(7);
+        CHECK(net::Client::ZoneMapName(st) == "zone3xobr-LMP.mob" && net::Client::ZoneMapName(junk).empty());
+        // the client loads it for the zone, once
+        net::Client c; c.SetGameFiles(gf); c.LoadZoneGraph(net::Client::ZoneMapName(st));
+        CHECK(c.nav_.Loaded() && c.nav_.w == 88);
+        bool logged = false; for (const auto& l : c.log) logged |= l.find("navigation graph of zone3xobr-LMP.mob read from") == 0;
+        CHECK(logged);
+        c.SetGameFiles(gamefiles::Files{}); CHECK(!c.nav_.Loaded()); // other folders: the graph is read again at the next entry
+        c.LoadZoneGraph("zone3xobr-LMP.mob"); CHECK(!c.nav_.Loaded()); // no folders: no graph, no failure
+    }
     std::printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

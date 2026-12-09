@@ -40,7 +40,7 @@
 #include <fstream>
 #include <iterator>
 
-static const char* const kVersion = "0.1.34";
+static const char* const kVersion = "0.1.35";
 
 
 struct App {
@@ -60,6 +60,8 @@ struct App {
     std::string dbFor;                // the database choice + character it was looked for
     std::string dbPath;               // the file it was loaded from ("" = none found)
     bool dbLoaded = false;
+    gamefiles::Files files;           // the mod's and the game's folders (the zones' map files)
+    std::string filesFor;             // the settings + character they were found for
     void Log(const std::string& s, bool toFile = true) {
         if (toFile) net::BotLogLine(s);
         log.push_back(s);
@@ -353,6 +355,12 @@ static void EnsureDb(App& app) { // (re)load the database when the choice or the
     app.dbPath = LoadDb(app.cfg, app.db);
     app.dbLoaded = !app.dbPath.empty();
 }
+static void EnsureFiles(App& app) { // (re)find the mod and game folders when the settings or the character changed (the search reads the Wine prefixes: once per change)
+    const std::string key = app.cfg.gameDir + "|" + app.cfg.modDir + "|" + app.cfg.character;
+    if (app.filesFor == key) return;
+    app.filesFor = key;
+    app.files = gamefiles::Detect(app.cfg.modDir, app.cfg.gameDir, app.cfg.character);
+}
 static void SetHealing(App& app) { // the healing potion's belt slot (from the database), and the heal-the-host setting
     EnsureDb(app);
     if (app.dbLoaded) { const int slot = FindHealPotionSlot(app.character, app.db); if (slot >= 0) app.client.potionSlot = slot; SetSpellSlots(app.client, app.character, app.db, app.cfg); }
@@ -368,6 +376,7 @@ static void StartConnection(App& app) {
         const mp::Member& m = app.character.members[0];
         app.client.SetCharacter(m.strings[0], m.strings[4], m.u0, MpRaw(app.characterFor));
     }
+    EnsureFiles(app); app.client.SetGameFiles(app.files); // the zones' navigation graphs
     app.client.Connect(app.cfg.host, app.cfg.port);
 }
 static void ConnectionPanel(App& app) {
@@ -444,6 +453,24 @@ static void ConnectionPanel(App& app) {
         std::string dbPicked;
         if (ImGui::Button("Database...") && ui::PickFile(dbPicked)) { c.database = dbPicked; app.dirty = true; }
         if (!app.dbLoaded) ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", i18n::Tr("No database found: no item names, and the bot cannot tell which belt potion heals. Choose database.res or databaselmp.res."));
+    }
+    EnsureFiles(app);
+    { // the game's and the mod's folders: the zones' map files (navigation graphs), the mod's copy first
+        auto folderRow = [&](const char* id, std::string& value, const std::string& found, const char* hint, const char* tip, const char* button) {
+            char buf[1024];
+            std::snprintf(buf, sizeof buf, "%s", value.c_str());
+            ImGui::SetNextItemWidth(-160);
+            if (ImGui::InputTextWithHint(id, found.empty() ? hint : found.c_str(), buf, sizeof buf, ImGuiInputTextFlags_EnterReturnsTrue)) { value = buf; app.dirty = true; }
+            Tip(tip);
+            ImGui::SameLine();
+            std::string picked;
+            if (ImGui::Button(button) && ui::PickFolder(picked)) { value = picked; app.dirty = true; }
+        };
+        folderRow("##gamedir", c.gameDir, app.files.gameDir, "the game folder: not found", "The original game's folder (game.exe, maps, res): the zones' maps the mod does not change.\n"
+                  "Empty: found by itself (the game's registry path; on Linux inside the Wine and Lutris prefixes). The bot reads it, never writes it.", "Game folder...");
+        folderRow("##moddir", c.modDir, app.files.modDir, "the mod folder: none", "The mod's folder (its maps and res come before the game's).\n"
+                  "Empty: the folder above the character's mp folder (Universal-Mod for Universal-Mod/mp/10.mp).", "Mod folder...");
+        if (!app.files.Any()) ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", i18n::Tr("No game or mod folder found: no zone maps (the bot then relies on the server's paths alone)."));
     }
     if (app.characterFor != c.character) { // (re)load it
         app.characterFor = c.character;
@@ -852,6 +879,8 @@ int main(int argc, char** argv) {
               client.healHostBelow = cfg.healPlayerBelow;
               client.weaponRange = dbf.empty() ? 0.0f : WieldedRange(ch, db);
               std::printf("database: %s, healing potion slot %d, Healing spell slot %d, weapon range %.1f\n", dbf.empty() ? "none found" : dbf.c_str(), client.potionSlot, client.healSpellSlot, client.weaponRange); }
+            { const gamefiles::Files gf = gamefiles::Detect(cfg.modDir, cfg.gameDir, cfg.character); // the zones' navigation graphs
+              std::printf("game files: %s\n", gf.Any() ? gf.Describe().c_str() : "none found (no map features)"); client.SetGameFiles(gf); }
             if (std::getenv("UM_BOT_NOSPELL")) client.healSpellSlot = -1; // research: potion only
             if (std::getenv("UM_BOT_NOPOTION")) client.usePotions = false; // research: spell only
             client.leash = cfg.leashDistance; client.priority = static_cast<int>(cfg.priority); client.matchPace = cfg.pace == bot::Pace::MatchPlayer;

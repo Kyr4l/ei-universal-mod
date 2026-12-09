@@ -4,12 +4,12 @@ A companion player for Evil Islands multiplayer. It joins the game as an ordinar
 network client, with no game copy and no second game instance. In the game it follows the human player,
 heals them and fights their targets. It levels up and keeps its own inventory like any player.
 
-**Status: 0.1.34.** It joins a game like a player (handshake, login with the server's key, its character from the `.mp`),
+**Status: 0.1.35.** It joins a game like a player (handshake, login with the server's key, its character from the `.mp`),
 enters the quest the host chose, follows the host with the game's own follow (the server walks it after the host, wherever the host stands, also when the leash pulls it back; its own moves are only the approach to a fight) at the host's stance, fights on top of the game's own fighting logic (a hero without orders defends itself and keeps its target, as for any player: the bot
 gives no order while its hero is attacking, helps the host against the units attacking it, orders attacks from where it stands - the server walks a
 bow or a sword into range - and walks closer when an order is refused; a target refused eight times is ignored for 30 s), switches its hero's battle button on when it enters (the game's own fighting needs it), drinks the belt's healing potion below the set health, keeps
 a leash, goes back to the lobby with the host (and enters the next quest), reconnects after a failure and saves its
-progress (experience, items) into its `.mp` from the server's party messages. When its hero dies, the server respawns it by itself at the zone's arrival point on the same connection (a new unit, the old id + 1 000 000): the bot takes that hero over from its update stream (no new upload: an upload on the live link loses the hero), keeps its body (same connection) and walks back to loot it (the trip ends when something hurts it or the host; up to 3 tries; the time allowed grows with the distance). When no respawned hero shows up within 12 s it leaves the world and connects again. It also frees itself when the server keeps its hero on an attack against a unit that has died, or when it stands still beyond the leash (one move toward the host, back along its own trail or to the host's trail).
+progress (experience, items) into its `.mp` from the server's party messages. When its hero dies, the server respawns it by itself at the zone's arrival point on the same connection (a new unit, the old id + 1 000 000): the bot takes that hero over from its update stream (no new upload: an upload on the live link loses the hero), keeps its body (same connection) and walks back to loot it (the trip ends when something hurts it or the host; up to 3 tries; the time allowed grows with the distance). When no respawned hero shows up within 12 s it leaves the world and connects again. It also frees itself when the server keeps its hero on an attack against a unit that has died, or when it stands still beyond the leash (one move toward the host, back along its own trail or to the host's trail; with the zone's map, a waypoint along the map's way to the host). It reads the zone's navigation graph from the mod's or the game's files (see Maps).
 
 **Its character:** the bot needs a multiplayer character file (`.mp`, from the game's or the mod's `mp` folder).
 A fresh character is recommended. Its name and clan tag are the bot's ("Kevina | BOT") and both can be changed in the window.
@@ -55,6 +55,8 @@ The settings are saved in `um-bot.cfg` next to the program.
   falls below "Heal the player below" (not verified live: the host was never hurt in the tests). The Healing spell is
   used first when the character has a spell container with it in its spell items, enough Astral Magic and mana
   (verified on itself: 5 -> 38 health in 0.8 s).
+- **Game folder / Mod folder** (`GAME_DIR`, `MOD_DIR`; the "Game folder..." and "Mod folder..." buttons): where the bot reads the zones' maps
+  (see "Maps" below). Empty: found by itself; the field shows what was found.
 - **Shop and gear**: before a quest the bot visits the camp's shop of the allod the session is on (Gipath = shop 1 Babur,
   Ingos 3, Suslanger 4, Jigran 5; found from the session's quest list). It draws the stock the way the game does (every
   weapon and armor prototype of that shop, one material each, potions in quantities of 20-50), sells the loot it was
@@ -80,6 +82,33 @@ The settings are saved in `um-bot.cfg` next to the program.
   - how far behind the player it follows;
   - the leash: past that distance from the player, it drops the fight and comes back.
 
+## Maps (0.1.35)
+
+The bot reads the game's files the way the game does with a mod: the mod's copy first, then the original game's (names
+in any case). It only reads them.
+
+- **Mod folder**: `MOD_DIR`, else the folder above the character's `mp` folder (`Universal-Mod` for `Universal-Mod/mp/10.mp`).
+- **Game folder** (one with `game.exe`, `maps` and `res`): `GAME_DIR`, else the game's own registry value
+  (`HKCU\Software\Nival Interactive\EvilIslands\Path Settings\Work Path`, or EIStarter's copy under
+  `Software\Gipat.ru\EI_Starter\EvilIslands`), then `C:\Evil Islands`, `Program Files`, `GOG Games`. On Linux the same
+  inside the Wine prefixes: `$WINEPREFIX`, every Lutris game's `prefix:` (`~/.config/lutris/games/*.yml`) and `~/.wine`.
+  When several prefixes hold a game, the folder named `Evil Islands` wins; the others are listed in the log.
+
+When it enters a zone it loads that zone's navigation graph (the `.mob` the zone state names, its AIGRAPH:
+`docs/file-formats/aigraph.md`): cells of 4 x 4 units with the cost of a step to each neighbour, the same graph the
+server paths units on. The bot uses it only as an aid; the server's follow stays the follow:
+
+- **Our body**: when there is no way from the hero to its body, the bot does not walk there ("our body is not reachable");
+  otherwise the time allowed for the trip comes from the length of the way, not the straight distance.
+- **Unstick**: when the hero stands still beyond the leash, the move goes to a waypoint 20-30 units along the map's way to
+  the host (then 8-15 units on the next try), instead of straight toward the host. Without a graph the old moves stay.
+
+A point in deep water or on a cliff is moved to the nearest walkable cell within 8 units (the game does the same with an
+order's goal); farther, or outside the map, there is no way. Without a game or mod folder everything works as before.
+
+The log shows `game files: mod folder: ... ; game folder: ... (how it was found)` at Connect and
+`navigation graph of <map>.mob read from <file>: W x H cells ...` at each new zone.
+
 ## Plan
 
 0. **Its character: the `.mp` file** (`<game>/mp/N.mp`, about 1 KB, compressed; the header holds two sizes(?) and
@@ -96,7 +125,7 @@ The bot picks lone monsters before packs (a hit monster calls its friends within
 
 ## Tests
 
-`make test` (in `tools/um-bot`) checks offline the rules that were verified in the running game: the skill and ability prices, the spell constructor against the saved characters in `Universal-Mod/mp`, the compressed upload, the shop stock, the mana formula and the settings. 44 checks.
+`make test` (in `tools/um-bot`) checks offline the rules that were verified in the running game: the skill and ability prices, the spell constructor against the saved characters in `Universal-Mod/mp`, the compressed upload, the shop stock, the mana formula, the settings, the game-file lookup and the navigation graph of z3xq1 (the vanilla checks need the game folder: found by itself, or `UM_BOT_TEST_GAME_DIR`). 82 checks (3 older character and spell checks fail, before 0.1.35 too: the mod's characters and database changed since they were written).
 
 ## Building
 
