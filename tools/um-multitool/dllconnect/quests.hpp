@@ -336,7 +336,13 @@ inline std::vector<AreaCall> AreaCalls(const std::string& script) {
     return out;
 }
 
-inline std::string FormatAreaCall(const AreaCall& a) {
+// A rectangle is written with its corners ordered (x1 <= x2, y1 <= y2): game.exe's IsInArea tests x1 <= x <= x2 and
+// y1 <= y <= y2, so a corner dragged past the opposite edge would leave an area nothing is ever inside.
+inline std::string FormatAreaCall(AreaCall a) {
+    if (!a.round) {
+        if (a.v[0] > a.v[2]) std::swap(a.v[0], a.v[2]);
+        if (a.v[1] > a.v[3]) std::swap(a.v[1], a.v[3]);
+    }
     std::string s = std::string(a.round ? "AddRoundToArea" : "AddRectToArea") + "( " + std::to_string(a.id);
     for (int i = 0; i < (a.round ? 3 : 4); ++i) {
         char b[32];
