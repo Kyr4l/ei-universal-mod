@@ -34,7 +34,8 @@ if ! { flatpak info org.freedesktop.Sdk//25.08 && flatpak info org.freedesktop.P
 fi
 
 mkdir -p "$STATE"
-"${BUILDER[@]}" --user "${DEPS[@]}" --force-clean --state-dir="$STATE/state" --repo="$STATE/repo" \
+# One compile job by default (FLATPAK_JOBS to change it): flatpak-builder would otherwise use every core.
+"${BUILDER[@]}" --user "${DEPS[@]}" --jobs="${FLATPAK_JOBS:-1}" --force-clean --state-dir="$STATE/state" --repo="$STATE/repo" \
     "$STATE/app" "$MANIFEST"
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
     "$STATE/repo" "$OUT.part" "$APP_ID"
