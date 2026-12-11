@@ -892,8 +892,8 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
         }
     }
     DiplomacyTags(app, draw, min, size, texts, reserved);
-    const float far = std::max(60.0f, app.scene.camera.distance * 8.0f);
-    PlaceViewTexts(draw, texts, std::move(reserved), far * far);
+    const float textRange = std::max(60.0f, app.scene.camera.distance * 8.0f); // not "far": a macro in the Windows headers
+    PlaceViewTexts(draw, texts, std::move(reserved), textRange * textRange);
     if (app.heightBrush && app.terrainLoaded && app.hoverGround) { // the height brush's circle on the ground
         ImVec2 pts[48];
         int n = 0;
