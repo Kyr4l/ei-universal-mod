@@ -324,6 +324,62 @@ static void ToolsMenu(App& app) {
     ImGui::EndCombo();
 }
 
+// Layers > Diplomacy: tags on units showing their group and how another group sees them (map_transform.cpp draws them).
+static void DiplomacyLayer(App& app) {
+    ImGui::SeparatorText("Diplomacy");
+    bool changed = false;
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Tags");
+    ImGui::SameLine(80);
+    changed |= ImGui::RadioButton("Off", &app.lib.diplomacyTags, 0);
+    ImGui::SameLine();
+    changed |= ImGui::RadioButton("Selected", &app.lib.diplomacyTags, 1);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("A tag over each selected unit");
+    ImGui::SameLine();
+    changed |= ImGui::RadioButton("All", &app.lib.diplomacyTags, 2);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("A tag over every unit of the shown maps, and a ring of its colour on the ground");
+    const mob::File* table = DiplomacyTable(app);
+    bool fromSelection = false;
+    const int seen = DiplomacySeenFrom(app, &fromSelection);
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Seen from");
+    ImGui::SameLine(80);
+    ImGui::SetNextItemWidth(200);
+    auto groupText = [&](int g) {
+        const std::string name = DiplomacyGroupName(table, g);
+        return "Group " + std::to_string(g) + (name.empty() ? "" : " " + name);
+    };
+    const std::string current = app.dipSeenFrom < 0
+        ? (fromSelection ? "Selected unit (" + groupText(seen) + ")" : std::string("Selected unit (none: 0)"))
+        : groupText(seen);
+    if (ImGui::BeginCombo("##dipSeenFrom", current.c_str(), ImGuiComboFlags_HeightLarge)) {
+        if (ImGui::Selectable("Selected unit", app.dipSeenFrom < 0)) app.dipSeenFrom = -1;
+        for (int g = 0; g < 32; ++g) {
+            const std::string name = groupText(g);
+            if (ImGui::Selectable(name.c_str(), app.dipSeenFrom == g)) app.dipSeenFrom = g;
+        }
+        ImGui::EndCombo();
+    }
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("The group whose opinions the tags show.\nSelected unit: the group of the unit you select (group 0 while none is).");
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Show");
+    ImGui::SameLine(80);
+    static const char* const kNames[3] = {"Friend", "Neutral", "Enemy"};
+    static const ImVec4 kColors[3] = {ImVec4(0.35f, 0.8f, 0.35f, 1), ImVec4(0.9f, 0.8f, 0.25f, 1), ImVec4(0.9f, 0.3f, 0.25f, 1)};
+    for (int k = 0; k < 3; ++k) {
+        if (k) ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, kColors[k]);
+        ImGui::Checkbox(kNames[k], &app.dipShow[k]);
+        ImGui::PopStyleColor();
+    }
+    changed |= ImGui::Checkbox("Both ways", &app.lib.diplomacyBothWays);
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("A tag also shows what the unit's group thinks of the seen-from group (\xE2\x86\x90) when it differs from the other way (\xE2\x86\x92)");
+    if (!table) ImGui::TextDisabled("No loaded map has a diplomacy table");
+    if (changed) app.lib.SaveConfig();
+}
+
 void Toolbar(App& app) {
     MapViewOptions& o = app.scene.options;
     // What is drawn (the layers), in a dropdown to keep the bar short; its label says what is hidden.
@@ -373,6 +429,7 @@ void Toolbar(App& app) {
                 ImGui::SetTooltip("The areas the scripts declare (magenta), with their number and the quest objectives that use them. %zu loaded.\n"
                     "Alt + drag inside one moves it; on its edge, resizes it.",
                                   app.scene.scriptAreas.size());
+            DiplomacyLayer(app);
             ImGui::Checkbox("Shadows", &o.shadows);
             if (ImGui::IsItemHovered()) ImGui::SetTooltip("With the lighting on: the sun's shadows of the terrain and the figures, on the terrain");
             if (ImGui::Checkbox("Selected unit's logic", &app.lib.logicAlways)) app.lib.SaveConfig();

@@ -191,6 +191,8 @@ struct Config {
     std::vector<std::string> imguiIni;         // ImGui's own settings (window sizes and places, table columns), what imgui.ini held: one line each
     bool logicSelectedOnly = true;            // logic mode: only the selected unit's logic
     bool logicAlways = false;                 // the selected units' logic shows outside logic mode too
+    int diplomacyTags = 0;                    // Layers > Diplomacy: 0 off, 1 the selected units, 2 every unit
+    bool diplomacyBothWays = true;            // ... a tag also shows the unit's group's own opinion when the two differ
     std::vector<std::string> lightingFiles;   // lights*.ini files or folders holding them
     std::string lightingChoice;               // the one the Map Editor uses
     std::vector<std::string> questFolders;    // folders of .mq files / unpacked quests (or single ones)
@@ -292,6 +294,8 @@ inline Config Load(const std::string& path = Path()) {
         else if (key == "IMGUI") cfg.imguiIni.push_back(value);
         else if (key == "MAP_LOGIC_SELECTED_ONLY") cfg.logicSelectedOnly = value == "true";
         else if (key == "MAP_LOGIC_ALWAYS") cfg.logicAlways = value == "true";
+        else if (key == "MAP_DIPLOMACY_TAGS") cfg.diplomacyTags = std::clamp(std::atoi(value.c_str()), 0, 2);
+        else if (key == "MAP_DIPLOMACY_BOTH_WAYS") cfg.diplomacyBothWays = value == "true";
         else if (key == "LIGHTING_LAYER") cfg.lightingFiles.push_back(value);
         else if (key == "MAP_LIGHTING_INI") cfg.lightingChoice = value;
         else if (key == "MAP_LIGHTING") cfg.lightingOn = value == "true";
@@ -526,6 +530,10 @@ inline void Save(const Config& cfg, const std::string& path = Path()) {
     f << "MAP_LOGIC_SELECTED_ONLY=" << flag(cfg.logicSelectedOnly) << "\n";
     f << "; The selected units' logic also shows outside logic mode (Layers); (true/false)\n";
     f << "MAP_LOGIC_ALWAYS=" << flag(cfg.logicAlways) << "\n";
+    f << "; Diplomacy tags on units (Layers): 0 off, 1 selected units, 2 all units\n";
+    f << "MAP_DIPLOMACY_TAGS=" << cfg.diplomacyTags << "\n";
+    f << "; Diplomacy tags also show the unit's own opinion when it differs; (true/false)\n";
+    f << "MAP_DIPLOMACY_BOTH_WAYS=" << flag(cfg.diplomacyBothWays) << "\n";
     f << "; Lighting on, and the lighting file it uses; (true/false)\n";
     f << "MAP_LIGHTING=" << flag(cfg.lightingOn) << "\n";
     if (!cfg.lightingChoice.empty()) f << "MAP_LIGHTING_INI=" << cfg.lightingChoice << "\n";

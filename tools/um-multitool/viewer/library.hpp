@@ -51,6 +51,8 @@ struct Library {
     std::vector<std::string> imguiIni;     // ImGui's window / table settings (imgui.ini), one line each
     bool logicSelectedOnly = true;
     bool logicAlways = false;
+    int diplomacyTags = 0;          // Layers > Diplomacy tags: 0 off, 1 selected, 2 all
+    bool diplomacyBothWays = true;
     std::vector<std::string> lightingFiles; // lights*.ini files, or folders holding them
     std::string lightingChoice;
     bool lightingOn = false;
@@ -163,6 +165,8 @@ struct Library {
         imguiIni = cfg.imguiIni;
         logicSelectedOnly = cfg.logicSelectedOnly;
         logicAlways = cfg.logicAlways;
+        diplomacyTags = cfg.diplomacyTags;
+        diplomacyBothWays = cfg.diplomacyBothWays;
         lightingFiles = cfg.lightingFiles;
         lightingChoice = cfg.lightingChoice;
         lightingOn = cfg.lightingOn;
@@ -211,6 +215,8 @@ struct Library {
         cfg.imguiIni = imguiIni;
         cfg.logicSelectedOnly = logicSelectedOnly;
         cfg.logicAlways = logicAlways;
+        cfg.diplomacyTags = diplomacyTags;
+        cfg.diplomacyBothWays = diplomacyBothWays;
         cfg.lightingFiles = lightingFiles;
         cfg.lightingChoice = lightingChoice;
         cfg.lightingOn = lightingOn;

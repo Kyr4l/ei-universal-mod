@@ -313,6 +313,8 @@ static std::vector<unsigned char> SceneKey(const App& app, int vx, int vy, int v
     put(&app.lib.markerOpacity, sizeof app.lib.markerOpacity);
     putInt(app.lib.mapLowDetail); put(&app.lib.mapDrawDistance, sizeof app.lib.mapDrawDistance);
     putInt(app.dipSelected);
+    putInt(app.lib.diplomacyTags); putInt(app.lib.diplomacyBothWays); putInt(app.dipSeenFrom);
+    for (bool s : app.dipShow) putInt(s);
     return key;
 }
 

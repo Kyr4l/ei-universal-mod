@@ -485,6 +485,158 @@ void ToolShelf(App& app, ImVec2 min, ImVec2 size) {
     ImGui::PopStyleColor();
 }
 
+// ---- Layers > Diplomacy: tags on units ----------------------------------------------------------------------
+// Each shown unit gets a tag over its selection box: its group (UNIT player), the group's name, and what the
+// seen-from group thinks of it (DIPLOMATION, the Diplomacy tab's colours); with Both ways, what the unit's group
+// thinks back when the two differ. With All, a ring of the same colour on the ground under each unit too.
+
+// The table the tags read: the active map's, else the first loaded map that has one (a quest map has none of
+// its own: the game uses its base map's).
+const mob::File* DiplomacyTable(const App& app) {
+    auto has = [](const mob::File& f) { return f.hasDiplomacy && f.diplomacy.size() >= 32 * 32; };
+    if (app.activeMob >= 0 && app.activeMob < static_cast<int>(app.mobs.size()) && has(app.mobs[app.activeMob]->file))
+        return &app.mobs[app.activeMob]->file;
+    for (const auto& m : app.mobs)
+        if (has(m->file)) return &m->file;
+    return nullptr;
+}
+
+// A group's name in the table, "" when it has none or keeps the editors' default ("Player-3" for group 3).
+std::string DiplomacyGroupName(const mob::File* table, int group) {
+    if (!table || group < 0 || group >= static_cast<int>(table->diplomacyNames.size())) return "";
+    const std::string& name = table->diplomacyNames[group];
+    if (name.empty() || name == "Player-" + std::to_string(group)) return "";
+    return mob::Utf8(name);
+}
+
+// The group the tags are seen from: the one picked in Layers, else the selected unit's, else group 0.
+int DiplomacySeenFrom(const App& app, bool* fromSelection) {
+    if (fromSelection) *fromSelection = false;
+    if (app.dipSeenFrom >= 0 && app.dipSeenFrom < 32) return app.dipSeenFrom;
+    const int fi = app.scene.selectedFile, oi = app.scene.selectedObject;
+    if (fi >= 0 && fi < static_cast<int>(app.mobs.size()) && oi >= 0 && oi < static_cast<int>(app.mobs[fi]->file.objects.size())) {
+        const mob::Object& o = app.mobs[fi]->file.objects[oi];
+        if (o.kind == mob::Kind::Unit && o.player >= 0 && o.player < 32) {
+            if (fromSelection) *fromSelection = true;
+            return o.player;
+        }
+    }
+    return 0;
+}
+
+static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size) {
+    const int mode = app.lib.diplomacyTags; // 1 the selected units, 2 every unit
+    if (mode <= 0 || app.mobs.empty()) return;
+    const mob::File* table = DiplomacyTable(app);
+    const int seen = DiplomacySeenFrom(app);
+    // kinds: 0 friend, 1 neutral, 2 enemy (the table's values), 3 the seen-from group itself, 4 unknown (no table / other value)
+    static const ImU32 kColor[5] = {IM_COL32(89, 204, 89, 255), IM_COL32(230, 204, 64, 255), IM_COL32(230, 77, 64, 255),
+                                    IM_COL32(140, 140, 255, 255), IM_COL32(170, 170, 175, 255)};
+    static const char* const kWord[5] = {"friend", "neutral", "enemy", "seen from", "?"};
+    auto relation = [&](int from, int to) {
+        if (!table) return 4;
+        const int v = table->diplomacy[static_cast<size_t>(from) * 32 + static_cast<size_t>(to)];
+        return v >= 0 && v <= 2 ? v : 4;
+    };
+    const bool arrows = ImGui::GetFont()->IsGlyphInFont(0x2192) && ImGui::GetFont()->IsGlyphInFont(0x2190);
+    const char* to = arrows ? "\xE2\x86\x92 " : "-> ";
+    const char* back = arrows ? "\xE2\x86\x90 " : "<- ";
+    std::string names[32];
+    for (int g = 0; g < 32; ++g) names[g] = DiplomacyGroupName(table, g);
+    int counts[5] = {};
+    const float lineH = ImGui::GetTextLineHeight();
+    // The tags are placed after the loop: the selected units' first, then nearest to the camera first; a tag that
+    // would cover one already placed is left out (far units crowd near the horizon), its ring still shows.
+    struct Tag { bool selected; float distance; ImVec2 anchor; int kind; std::vector<std::pair<std::string, ImU32>> parts; };
+    std::vector<Tag> tags;
+    float ex, ey, ez;
+    app.scene.camera.EyePosition(ex, ey, ez);
+    for (size_t fi = 0; fi < app.mobs.size(); ++fi) {
+        if (!app.scene.FileVisible(static_cast<int>(fi))) continue;
+        const auto& objects = app.mobs[fi]->file.objects;
+        for (size_t oi = 0; oi < objects.size(); ++oi) {
+            const mob::Object& o = objects[oi];
+            if (o.kind != mob::Kind::Unit || o.player < 0 || o.player >= 32) continue;
+            const bool selected = app.scene.IsSelected(static_cast<int>(fi), static_cast<int>(oi));
+            if (mode == 1 && !selected) continue;
+            const int g = o.player;
+            const int kind = g == seen ? 3 : relation(seen, g);
+            if (kind <= 2 && !app.dipShow[kind]) continue;
+            ++counts[kind];
+            const MapModel* model = app.scene.ModelFor(o);
+            const fig::Vec3 foot = app.scene.DrawPosition(o, model);
+            if (mode == 2) { // the ring on the ground
+                ImVec2 ring[20];
+                int n = 0;
+                for (int i = 0; i < 20; ++i) {
+                    const float a = 6.2831853f * i / 20, x = foot.x + 0.9f * std::cos(a), y = foot.y + 0.9f * std::sin(a);
+                    float fx, fy;
+                    if (app.scene.Project({x, y, app.scene.Ground(x, y) + 0.08f}, fx, fy)) ring[n++] = ImVec2(min.x + fx * size.x, min.y + fy * size.y);
+                }
+                if (n == 20) {
+                    draw->AddConvexPolyFilled(ring, n, (kColor[kind] & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, 55));
+                    draw->AddPolyline(ring, n, kColor[kind], ImDrawFlags_Closed, 2.5f);
+                }
+            }
+            // the tag, over the top of the selection box
+            fig::Vec3 top = foot;
+            top.z += model && model->ok ? model->boundsMax.z : 1.5f;
+            float fx, fy;
+            if (!app.scene.Project(top, fx, fy) || fx < 0 || fx > 1 || fy < 0 || fy > 1) continue;
+            std::vector<std::pair<std::string, ImU32>> parts = {{std::to_string(g), IM_COL32(255, 255, 255, 255)}};
+            if (!names[g].empty()) parts.push_back({names[g], IM_COL32(215, 218, 225, 255)});
+            if (kind == 3) parts.push_back({kWord[3], kColor[3]});
+            else {
+                parts.push_back({to + std::string(kWord[kind]), kColor[kind]});
+                const int answer = relation(g, seen);
+                if (app.lib.diplomacyBothWays && table && answer != kind) parts.push_back({back + std::string(kWord[answer]), kColor[answer]});
+            }
+            const float dx = top.x - ex, dy = top.y - ey, dz = top.z - ez;
+            tags.push_back({selected, dx * dx + dy * dy + dz * dz, ImVec2(min.x + fx * size.x, min.y + fy * size.y), kind, std::move(parts)});
+        }
+    }
+    std::sort(tags.begin(), tags.end(), [](const Tag& a, const Tag& b) { return a.selected != b.selected ? a.selected : a.distance < b.distance; });
+    std::vector<ImVec4> placed; // x0, y0, x1, y1
+    const float pad = 6, gap = 6, dot = 4.5f, h = lineH + 4;
+    for (const Tag& t : tags) {
+        float w = pad + dot * 2 + pad;
+        for (const auto& p : t.parts) w += ImGui::CalcTextSize(p.first.c_str()).x + gap;
+        w += pad - gap;
+        const ImVec2 at(t.anchor.x - w * 0.5f, t.anchor.y - h - 4);
+        bool covers = false;
+        for (const ImVec4& r : placed)
+            if (at.x < r.z + 2 && at.x + w > r.x - 2 && at.y < r.w + 2 && at.y + h > r.y - 2) { covers = true; break; }
+        if (covers && !t.selected) continue;
+        placed.push_back(ImVec4(at.x, at.y, at.x + w, at.y + h));
+        draw->AddRectFilled(at, ImVec2(at.x + w, at.y + h), IM_COL32(18, 20, 24, 225), 3.0f);
+        draw->AddRect(at, ImVec2(at.x + w, at.y + h), kColor[t.kind], 3.0f, 0, t.selected ? 2.0f : 1.0f);
+        draw->AddCircleFilled(ImVec2(at.x + pad + dot, at.y + h * 0.5f), dot, kColor[t.kind], 12);
+        float x = at.x + pad + dot * 2 + pad;
+        for (const auto& p : t.parts) {
+            draw->AddText(ImVec2(x, at.y + 2), p.second, p.first.c_str());
+            x += ImGui::CalcTextSize(p.first.c_str()).x + gap;
+        }
+    }
+    // The legend and the counts, at the view's bottom right.
+    std::vector<std::pair<std::string, ImU32>> legend;
+    if (!table) legend.push_back({"No diplomacy table loaded: groups only", kColor[4]});
+    else {
+        legend.push_back({"Seen from group " + std::to_string(seen) + (names[seen].empty() ? "" : " " + names[seen]) + ":", kColor[3]});
+        for (int k : {2, 1, 0}) legend.push_back({std::to_string(counts[k]) + " " + kWord[k], kColor[k]});
+        if (counts[4]) legend.push_back({std::to_string(counts[4]) + " other value", kColor[4]});
+    }
+    float w = 8;
+    for (const auto& p : legend) w += ImGui::CalcTextSize(p.first.c_str()).x + 12;
+    w -= 4;
+    const ImVec2 at(min.x + size.x - w - 10, min.y + size.y - lineH - 18);
+    draw->AddRectFilled(at, ImVec2(at.x + w, at.y + lineH + 8), IM_COL32(18, 20, 24, 215), 3.0f);
+    float x = at.x + 8;
+    for (const auto& p : legend) {
+        draw->AddText(ImVec2(x, at.y + 4), p.second, p.first.c_str());
+        x += ImGui::CalcTextSize(p.first.c_str()).x + 12;
+    }
+}
+
 void Overlays(App& app, ImVec2 min, ImVec2 size) {
     ImDrawList* draw = ImGui::GetWindowDrawList();
     draw->PushClipRect(min, ImVec2(min.x + size.x, min.y + size.y), true); // nothing over the bars around the view
@@ -669,6 +821,7 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
             }
         }
     }
+    DiplomacyTags(app, draw, min, size);
     if (app.heightBrush && app.terrainLoaded && app.hoverGround) { // the height brush's circle on the ground
         ImVec2 pts[48];
         int n = 0;

@@ -351,6 +351,8 @@ struct App {
     bool dipSymmetric = true;
     bool dipMarkAsym = true;          // Diplomacy: a corner mark on the cells whose mirror cell differs
     int dipSelected = -1;             // Diplomacy: the selected group (its units are marked in the view)
+    int dipSeenFrom = -1;             // Layers > Diplomacy tags: the group they are seen from (-1: the selected unit's)
+    bool dipShow[3] = {true, true, true}; // ... which relations get a tag: friend, neutral, enemy
 
     // Object parameters: apply an edit to every selected object (else the one shown)
     bool editAll = true;
@@ -657,6 +659,9 @@ void StartTransform(App& app, Transform::Mode mode, ImVec2 mouse, ImVec2 min, Im
 void Keys(App& app);
 void ToolShelf(App& app, ImVec2 min, ImVec2 size);
 void Overlays(App& app, ImVec2 min, ImVec2 size);
+const mob::File* DiplomacyTable(const App& app);
+std::string DiplomacyGroupName(const mob::File* table, int group);
+int DiplomacySeenFrom(const App& app, bool* fromSelection = nullptr);
 bool LogicPointAt(const mob::File& f, const LogicPointRef& r, mob::Vec3& out);
 void SetLogicPoint(mob::Logic& g, const LogicPointRef& r, const mob::Vec3& v);
 void PruneLogicPoints(App& app);
