@@ -370,6 +370,19 @@ public:
     }
 
     // ---- drawing -------------------------------------------------------------------------------
+    Mat4 Projection(float aspect) const {
+        const float farZ = std::max(camera.distance * 4.0f, 400.0f) + (terrain_ ? terrain_->Width() + terrain_->Height() : 0.0f);
+        return Mat4::Perspective(kFov, aspect, std::max(camera.distance * 0.005f, 0.05f), farZ);
+    }
+
+    // Project with the camera as it is now. The Map Editor draws its overlays (texts, rings, handles) during the
+    // ImGui frame, after the mouse moved the camera and before this frame's Draw: with the last Draw's matrices
+    // they trailed the 3D scene by one frame (seen as a lag on quick camera moves).
+    void SyncProjection(float width, float height) {
+        proj_ = Projection(height > 0 ? width / height : 1.0f);
+        view_ = camera.ViewMatrix();
+    }
+
     void Draw(const Library& lib, int x, int y, int width, int height) {
         width_ = width; height_ = height;
         static const bool timing = std::getenv("UM_DRAW_DEBUG") != nullptr; // research: where the frame goes
@@ -387,8 +400,7 @@ public:
         const bool shadows = light.on && light.sunUp && options.shadows && terrain_ && !options.wireframe && RenderShadowMap(lib, x, y, width, height);
         glViewport(x, y, width, height);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        float farZ = std::max(camera.distance * 4.0f, 400.0f) + (terrain_ ? terrain_->Width() + terrain_->Height() : 0.0f);
-        Mat4 proj = Mat4::Perspective(kFov, height > 0 ? static_cast<float>(width) / height : 1.0f, std::max(camera.distance * 0.005f, 0.05f), farZ);
+        Mat4 proj = Projection(height > 0 ? static_cast<float>(width) / height : 1.0f);
         Mat4 view = camera.ViewMatrix();
         glMatrixMode(GL_PROJECTION);
         glLoadMatrixf(proj.m);

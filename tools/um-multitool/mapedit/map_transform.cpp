@@ -487,7 +487,7 @@ void ToolShelf(App& app, ImVec2 min, ImVec2 size) {
 
 // ---- Layers > Diplomacy: tags on units ----------------------------------------------------------------------
 // Each shown unit gets a tag over its selection box: its group (UNIT player), the group's name, and what the
-// seen-from group thinks of it (DIPLOMATION, the Diplomacy tab's colours); with Both ways, what the unit's group
+// chosen group ("Relations of") thinks of it (DIPLOMATION, the Diplomacy tab's colours); with Both ways, what the unit's group
 // thinks back when the two differ. With All, a ring of the same colour on the ground under each unit too.
 
 // The table the tags read: the active map's, else the first loaded map that has one (a quest map has none of
@@ -509,7 +509,7 @@ std::string DiplomacyGroupName(const mob::File* table, int group) {
     return mob::Utf8(name);
 }
 
-// The group the tags are seen from: the one picked in Layers, else the selected unit's, else group 0.
+// The group whose relations the tags show: the one picked in Layers, else the selected unit's, else group 0.
 int DiplomacySeenFrom(const App& app, bool* fromSelection) {
     if (fromSelection) *fromSelection = false;
     if (app.dipSeenFrom >= 0 && app.dipSeenFrom < 32) return app.dipSeenFrom;
@@ -524,15 +524,92 @@ int DiplomacySeenFrom(const App& app, bool* fromSelection) {
     return 0;
 }
 
-static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size) {
+// ---- texts over the view: placed so that none covers another ------------------------------------------------
+// Every text written over the 3D view (labels, diplomacy tags) is collected during the frame and placed at the
+// end: the important ones first (those of selected objects), then the nearest to the camera. A text that would
+// cover one already placed moves up or down a step at a time, joined to its point by a thin line; with no free
+// place near, it is left out, except an important one, which gets more steps and is drawn in the end anyway.
+struct ViewText {
+    ImVec2 anchor;      // the screen point it belongs to
+    bool tag = false;   // a diplomacy tag: centred above the point, with a border and a dot of `accent`; else a label to its right
+    ImU32 accent = 0;
+    int priority = 1;   // 2 important (selected), 1 normal, 0 minor
+    float distance = 0; // from the camera, squared
+    std::vector<std::pair<std::string, ImU32>> parts;
+};
+
+// farSq: past this (squared) distance from the camera only important texts are drawn (the rest crowd the horizon).
+static void PlaceViewTexts(ImDrawList* draw, std::vector<ViewText>& texts, std::vector<ImVec4> placed, float farSq) {
+    std::stable_sort(texts.begin(), texts.end(), [](const ViewText& a, const ViewText& b) {
+        return a.priority != b.priority ? a.priority > b.priority : a.distance < b.distance;
+    });
+    const float lineH = ImGui::GetTextLineHeight(), pad = 6, gap = 6, dot = 4.5f;
+    auto isFree = [&](float x, float y, float w, float h) {
+        for (const ImVec4& r : placed)
+            if (x < r.z + 1 && x + w > r.x - 1 && y < r.w + 1 && y + h > r.y - 1) return false;
+        return true;
+    };
+    for (const ViewText& t : texts) {
+        if (t.priority < 2 && t.distance > farSq) continue;
+        float w = 0, h = 0, x = 0, y = 0;
+        if (t.tag) {
+            w = pad + dot * 2 + pad;
+            for (const auto& p : t.parts) w += ImGui::CalcTextSize(p.first.c_str()).x + gap;
+            w += pad - gap;
+            h = lineH + 4;
+            x = t.anchor.x - w * 0.5f;
+            y = t.anchor.y - h - 4;
+        } else {
+            for (const auto& p : t.parts) {
+                const ImVec2 ts = ImGui::CalcTextSize(p.first.c_str());
+                w += ts.x;
+                h = std::max(h, ts.y);
+            }
+            w += 4;
+            h += 2;
+            x = t.anchor.x + 4;
+            y = t.anchor.y - 8;
+        }
+        float bestY = y;
+        bool found = isFree(x, y, w, h);
+        const int steps = t.priority >= 2 ? 8 : t.priority == 1 ? 1 : 0; // far from its point a text says little
+        for (int k = 1; !found && k <= steps; ++k)
+            for (float dir : {-1.0f, 1.0f})
+                if (isFree(x, y + dir * k * (h + 2), w, h)) { bestY = y + dir * k * (h + 2); found = true; break; }
+        if (!found && t.priority < 2) continue;
+        y = bestY;
+        placed.push_back(ImVec4(x, y, x + w, y + h));
+        if (found && y != (t.tag ? t.anchor.y - h - 4 : t.anchor.y - 8)) // moved: a line back to its point
+            draw->AddLine(t.anchor, ImVec2(std::clamp(t.anchor.x, x, x + w), y + h < t.anchor.y ? y + h : y), IM_COL32(225, 225, 225, 150), 1.0f);
+        if (t.tag) {
+            draw->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(18, 20, 24, 225), 3.0f);
+            draw->AddRect(ImVec2(x, y), ImVec2(x + w, y + h), t.accent, 3.0f, 0, t.priority >= 2 ? 2.0f : 1.0f);
+            draw->AddCircleFilled(ImVec2(x + pad + dot, y + h * 0.5f), dot, t.accent, 12);
+            float tx = x + pad + dot * 2 + pad;
+            for (const auto& p : t.parts) {
+                draw->AddText(ImVec2(tx, y + 2), p.second, p.first.c_str());
+                tx += ImGui::CalcTextSize(p.first.c_str()).x + gap;
+            }
+        } else {
+            draw->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(0, 0, 0, 150), 3.0f);
+            float tx = x + 2;
+            for (const auto& p : t.parts) {
+                draw->AddText(ImVec2(tx, y + 1), p.second, p.first.c_str());
+                tx += ImGui::CalcTextSize(p.first.c_str()).x;
+            }
+        }
+    }
+}
+
+static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size, std::vector<ViewText>& texts, std::vector<ImVec4>& reserved) {
     const int mode = app.lib.diplomacyTags; // 1 the selected units, 2 every unit
     if (mode <= 0 || app.mobs.empty()) return;
     const mob::File* table = DiplomacyTable(app);
     const int seen = DiplomacySeenFrom(app);
-    // kinds: 0 friend, 1 neutral, 2 enemy (the table's values), 3 the seen-from group itself, 4 unknown (no table / other value)
+    // kinds: 0 friend, 1 neutral, 2 enemy (the table's values), 3 the chosen group itself, 4 unknown (no table / other value)
     static const ImU32 kColor[5] = {IM_COL32(89, 204, 89, 255), IM_COL32(230, 204, 64, 255), IM_COL32(230, 77, 64, 255),
                                     IM_COL32(140, 140, 255, 255), IM_COL32(170, 170, 175, 255)};
-    static const char* const kWord[5] = {"friend", "neutral", "enemy", "seen from", "?"};
+    static const char* const kWord[5] = {"friend", "neutral", "enemy", "same group", "?"};
     auto relation = [&](int from, int to) {
         if (!table) return 4;
         const int v = table->diplomacy[static_cast<size_t>(from) * 32 + static_cast<size_t>(to)];
@@ -545,10 +622,7 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size) {
     for (int g = 0; g < 32; ++g) names[g] = DiplomacyGroupName(table, g);
     int counts[5] = {};
     const float lineH = ImGui::GetTextLineHeight();
-    // The tags are placed after the loop: the selected units' first, then nearest to the camera first; a tag that
-    // would cover one already placed is left out (far units crowd near the horizon), its ring still shows.
-    struct Tag { bool selected; float distance; ImVec2 anchor; int kind; std::vector<std::pair<std::string, ImU32>> parts; };
-    std::vector<Tag> tags;
+    // The tags go to PlaceViewTexts with the other texts (far units crowd near the horizon: theirs are left out, their rings stay).
     float ex, ey, ez;
     app.scene.camera.EyePosition(ex, ey, ez);
     for (size_t fi = 0; fi < app.mobs.size(); ++fi) {
@@ -592,36 +666,21 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size) {
                 if (app.lib.diplomacyBothWays && table && answer != kind) parts.push_back({back + std::string(kWord[answer]), kColor[answer]});
             }
             const float dx = top.x - ex, dy = top.y - ey, dz = top.z - ez;
-            tags.push_back({selected, dx * dx + dy * dy + dz * dz, ImVec2(min.x + fx * size.x, min.y + fy * size.y), kind, std::move(parts)});
+            ViewText t;
+            t.anchor = ImVec2(min.x + fx * size.x, min.y + fy * size.y);
+            t.tag = true;
+            t.accent = kColor[kind];
+            t.priority = selected ? 2 : 1;
+            t.distance = dx * dx + dy * dy + dz * dz;
+            t.parts = std::move(parts);
+            texts.push_back(std::move(t));
         }
     }
-    std::sort(tags.begin(), tags.end(), [](const Tag& a, const Tag& b) { return a.selected != b.selected ? a.selected : a.distance < b.distance; });
-    std::vector<ImVec4> placed; // x0, y0, x1, y1
-    const float pad = 6, gap = 6, dot = 4.5f, h = lineH + 4;
-    for (const Tag& t : tags) {
-        float w = pad + dot * 2 + pad;
-        for (const auto& p : t.parts) w += ImGui::CalcTextSize(p.first.c_str()).x + gap;
-        w += pad - gap;
-        const ImVec2 at(t.anchor.x - w * 0.5f, t.anchor.y - h - 4);
-        bool covers = false;
-        for (const ImVec4& r : placed)
-            if (at.x < r.z + 2 && at.x + w > r.x - 2 && at.y < r.w + 2 && at.y + h > r.y - 2) { covers = true; break; }
-        if (covers && !t.selected) continue;
-        placed.push_back(ImVec4(at.x, at.y, at.x + w, at.y + h));
-        draw->AddRectFilled(at, ImVec2(at.x + w, at.y + h), IM_COL32(18, 20, 24, 225), 3.0f);
-        draw->AddRect(at, ImVec2(at.x + w, at.y + h), kColor[t.kind], 3.0f, 0, t.selected ? 2.0f : 1.0f);
-        draw->AddCircleFilled(ImVec2(at.x + pad + dot, at.y + h * 0.5f), dot, kColor[t.kind], 12);
-        float x = at.x + pad + dot * 2 + pad;
-        for (const auto& p : t.parts) {
-            draw->AddText(ImVec2(x, at.y + 2), p.second, p.first.c_str());
-            x += ImGui::CalcTextSize(p.first.c_str()).x + gap;
-        }
-    }
-    // The legend and the counts, at the view's bottom right.
+    // The legend and the counts, at the view's bottom right (kept free of other texts).
     std::vector<std::pair<std::string, ImU32>> legend;
     if (!table) legend.push_back({"No diplomacy table loaded: groups only", kColor[4]});
     else {
-        legend.push_back({"Seen from group " + std::to_string(seen) + (names[seen].empty() ? "" : " " + names[seen]) + ":", kColor[3]});
+        legend.push_back({"Relations of group " + std::to_string(seen) + (names[seen].empty() ? "" : " " + names[seen]) + ":", kColor[3]});
         for (int k : {2, 1, 0}) legend.push_back({std::to_string(counts[k]) + " " + kWord[k], kColor[k]});
         if (counts[4]) legend.push_back({std::to_string(counts[4]) + " other value", kColor[4]});
     }
@@ -630,6 +689,7 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size) {
     w -= 4;
     const ImVec2 at(min.x + size.x - w - 10, min.y + size.y - lineH - 18);
     draw->AddRectFilled(at, ImVec2(at.x + w, at.y + lineH + 8), IM_COL32(18, 20, 24, 215), 3.0f);
+    reserved.push_back(ImVec4(at.x, at.y, at.x + w, at.y + lineH + 8));
     float x = at.x + 8;
     for (const auto& p : legend) {
         draw->AddText(ImVec2(x, at.y + 4), p.second, p.first.c_str());
@@ -663,19 +723,28 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
             draw->AddRect(ImVec2(sp.x - 5, sp.y - 5), ImVec2(sp.x + 5, sp.y + 5), IM_COL32(40, 30, 0, 255));
         }
     }
-    auto label = [&](const mob::Vec3& p, float lift, ImU32 color, const std::string& text) {
+    // Texts are collected here and placed together at the end (PlaceViewTexts): none covers another.
+    std::vector<ViewText> texts;
+    std::vector<ImVec4> reserved; // screen boxes no text may cover
+    float eyeX, eyeY, eyeZ;
+    app.scene.camera.EyePosition(eyeX, eyeY, eyeZ);
+    auto label = [&](const mob::Vec3& p, float lift, ImU32 color, const std::string& text, int priority = 1) {
+        const fig::Vec3 at{p.x, p.y, app.scene.Ground(p.x, p.y) + lift};
         float fx, fy;
-        if (!app.scene.Project({p.x, p.y, app.scene.Ground(p.x, p.y) + lift}, fx, fy) || fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
-        ImVec2 at(min.x + fx * size.x + 6, min.y + fy * size.y - 7);
-        ImVec2 ts = ImGui::CalcTextSize(text.c_str());
-        draw->AddRectFilled(ImVec2(at.x - 2, at.y - 1), ImVec2(at.x + ts.x + 2, at.y + ts.y + 1), IM_COL32(0, 0, 0, 150), 3.0f);
-        draw->AddText(at, color, text.c_str());
+        if (!app.scene.Project(at, fx, fy) || fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+        ViewText t;
+        t.anchor = ImVec2(min.x + fx * size.x, min.y + fy * size.y);
+        t.priority = priority;
+        const float dx = at.x - eyeX, dy = at.y - eyeY, dz = at.z - eyeZ;
+        t.distance = dx * dx + dy * dy + dz * dz;
+        t.parts.push_back({text, color});
+        texts.push_back(std::move(t));
     };
     for (size_t k = 0; k < app.missing.size() && k < 400; ++k) { // objects without a figure shown
         const MapScene::Missing& mi = app.missing[k];
         if (mi.file < 0 || mi.file >= static_cast<int>(app.mobs.size())) continue;
         const auto& objs = app.mobs[static_cast<size_t>(mi.file)]->file.objects;
-        if (mi.object < static_cast<int>(objs.size())) label(objs[static_cast<size_t>(mi.object)].position, 0.5f, IM_COL32(255, 90, 70, 255), "? " + (mi.figure.empty() ? std::string("(no figure)") : mi.figure));
+        if (mi.object < static_cast<int>(objs.size())) label(objs[static_cast<size_t>(mi.object)].position, 0.5f, IM_COL32(255, 90, 70, 255), "? " + (mi.figure.empty() ? std::string("(no figure)") : mi.figure), 0);
     }
     // The scripts' areas: their number and the objectives that use them.
     if (app.scene.options.scriptAreas) {
@@ -709,9 +778,10 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
         }
     }
     // A look point's wait, beside its eye (drawn in the scene).
-    auto eye = [&](const mob::Vec3& p, float wait) { label(p, 0.0f, IM_COL32(150, 195, 255, 255), ui::Num(wait / 15.0f, 1) + " s"); };
+    auto eye = [&](const mob::Vec3& p, float wait, int priority) { label(p, 0.0f, IM_COL32(150, 195, 255, 255), ui::Num(wait / 15.0f, 1) + " s", priority); };
     if (app.scene.logicMode || app.scene.logicAlways) {
         app.scene.ForEachLogicUnit([&](const mob::Object& o, bool selected) {
+            const int priority = selected ? 2 : 1;
             std::string head;
             for (const mob::Logic& g : o.logics) {
                 if (!g.use) continue;
@@ -720,14 +790,14 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
                 if (g.wait >= 0) head += ", waits " + ui::Num(g.wait / 15.0f, 1) + " s";
             }
             if (head.empty()) return;
-            label(o.position, 2.2f, selected ? IM_COL32(255, 225, 120, 255) : IM_COL32(230, 230, 230, 220), ObjectLabel(o) + ": " + head);
+            label(o.position, 2.2f, selected ? IM_COL32(255, 225, 120, 255) : IM_COL32(230, 230, 230, 220), ObjectLabel(o) + ": " + head, priority);
             for (const mob::Logic& g : o.logics) {
                 if (!g.use) continue;
-                if (g.model == 1) label(g.guardPlace, 0.4f, IM_COL32(245, 150, 60, 255), "radius " + ui::Num(g.guardRadius, 1));
+                if (g.model == 1) label(g.guardPlace, 0.4f, IM_COL32(245, 150, 60, 255), "radius " + ui::Num(g.guardRadius, 1), priority);
                 for (size_t i = 0; i < g.patrol.size(); ++i) {
                     const mob::PatrolPoint& p = g.patrol[i];
-                    label(p.position, 1.5f, IM_COL32(235, 225, 90, 255), std::to_string(i + 1));
-                    for (size_t k = 0; k < p.looks.size(); ++k) eye(p.looks[k].position, static_cast<float>(p.looks[k].wait));
+                    label(p.position, 1.5f, IM_COL32(235, 225, 90, 255), std::to_string(i + 1), priority);
+                    for (size_t k = 0; k < p.looks.size(); ++k) eye(p.looks[k].position, static_cast<float>(p.looks[k].wait), priority);
                 }
             }
         });
@@ -739,9 +809,9 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
             if (oi < 0 || oi >= static_cast<int>(f.objects.size()) || f.objects[oi].kind != mob::Kind::MagicTrap) continue;
             const mob::Object& o = f.objects[oi];
             for (size_t i = 0; i < o.trapAreas.size(); ++i)
-                label({o.trapAreas[i].x, o.trapAreas[i].y, 0}, 0.3f, IM_COL32(245, 150, 80, 255), "area " + std::to_string(i + 1) + ", radius " + ui::Num(o.trapAreas[i].z, 1));
+                label({o.trapAreas[i].x, o.trapAreas[i].y, 0}, 0.3f, IM_COL32(245, 150, 80, 255), "area " + std::to_string(i + 1) + ", radius " + ui::Num(o.trapAreas[i].z, 1), 2);
             for (size_t i = 0; i < o.trapTargets.size(); ++i)
-                label({o.trapTargets[i].x, o.trapTargets[i].y, 0}, 0.8f, IM_COL32(235, 130, 235, 255), "cast point " + std::to_string(i + 1));
+                label({o.trapTargets[i].x, o.trapTargets[i].y, 0}, 0.8f, IM_COL32(235, 130, 235, 255), "cast point " + std::to_string(i + 1), 2);
         }
     }
     for (const ScriptHandle& h : ScriptHandles(app)) { // the script areas' drag squares
@@ -821,7 +891,9 @@ void Overlays(App& app, ImVec2 min, ImVec2 size) {
             }
         }
     }
-    DiplomacyTags(app, draw, min, size);
+    DiplomacyTags(app, draw, min, size, texts, reserved);
+    const float far = std::max(60.0f, app.scene.camera.distance * 8.0f);
+    PlaceViewTexts(draw, texts, std::move(reserved), far * far);
     if (app.heightBrush && app.terrainLoaded && app.hoverGround) { // the height brush's circle on the ground
         ImVec2 pts[48];
         int n = 0;

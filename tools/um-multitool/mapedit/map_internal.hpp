@@ -351,7 +351,7 @@ struct App {
     bool dipSymmetric = true;
     bool dipMarkAsym = true;          // Diplomacy: a corner mark on the cells whose mirror cell differs
     int dipSelected = -1;             // Diplomacy: the selected group (its units are marked in the view)
-    int dipSeenFrom = -1;             // Layers > Diplomacy tags: the group they are seen from (-1: the selected unit's)
+    int dipSeenFrom = -1;             // Layers > Diplomacy tags: whose relations they show (-1: the selected unit's group)
     bool dipShow[3] = {true, true, true}; // ... which relations get a tag: friend, neutral, enemy
 
     // Object parameters: apply an edit to every selected object (else the one shown)

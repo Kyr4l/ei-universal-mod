@@ -330,7 +330,7 @@ static void DiplomacyLayer(App& app) {
     bool changed = false;
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Tags");
-    ImGui::SameLine(80);
+    ImGui::SameLine(100);
     changed |= ImGui::RadioButton("Off", &app.lib.diplomacyTags, 0);
     ImGui::SameLine();
     changed |= ImGui::RadioButton("Selected", &app.lib.diplomacyTags, 1);
@@ -342,8 +342,8 @@ static void DiplomacyLayer(App& app) {
     bool fromSelection = false;
     const int seen = DiplomacySeenFrom(app, &fromSelection);
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted("Seen from");
-    ImGui::SameLine(80);
+    ImGui::TextUnformatted("Relations of");
+    ImGui::SameLine(100);
     ImGui::SetNextItemWidth(200);
     auto groupText = [&](int g) {
         const std::string name = DiplomacyGroupName(table, g);
@@ -361,10 +361,10 @@ static void DiplomacyLayer(App& app) {
         ImGui::EndCombo();
     }
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("The group whose opinions the tags show.\nSelected unit: the group of the unit you select (group 0 while none is).");
+        ImGui::SetTooltip("The group whose relations the tags show: what it thinks of each unit's group.\nSelected unit: the group of the unit you select (group 0 while none is).");
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Show");
-    ImGui::SameLine(80);
+    ImGui::SameLine(100);
     static const char* const kNames[3] = {"Friend", "Neutral", "Enemy"};
     static const ImVec4 kColors[3] = {ImVec4(0.35f, 0.8f, 0.35f, 1), ImVec4(0.9f, 0.8f, 0.25f, 1), ImVec4(0.9f, 0.3f, 0.25f, 1)};
     for (int k = 0; k < 3; ++k) {
@@ -375,7 +375,7 @@ static void DiplomacyLayer(App& app) {
     }
     changed |= ImGui::Checkbox("Both ways", &app.lib.diplomacyBothWays);
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("A tag also shows what the unit's group thinks of the seen-from group (\xE2\x86\x90) when it differs from the other way (\xE2\x86\x92)");
+        ImGui::SetTooltip("A tag also shows what the unit's group thinks back (\xE2\x86\x90) when it differs from the other way (\xE2\x86\x92)");
     if (!table) ImGui::TextDisabled("No loaded map has a diplomacy table");
     if (changed) app.lib.SaveConfig();
 }

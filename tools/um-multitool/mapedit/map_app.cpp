@@ -253,6 +253,7 @@ void DrawTab(Context* ctx) {
         size.y = std::max(1.0f, size.y - ImGui::GetFrameHeightWithSpacing()); // the bottom bar's row
         ViewportInput(app, min, size);
         Keys(app);
+        app.scene.SyncProjection(size.x, size.y); // the overlays follow this frame's camera, not the last one
         Overlays(app, min, size);
         ToolShelf(app, min, size);
         if (app.mobs.empty() && !app.terrainLoaded) {
