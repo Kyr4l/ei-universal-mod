@@ -45,11 +45,6 @@ jobs:
           artifacts: |
             ${{ env.ZIPNAME }}
             tools/EIStarter-UM/dist/EIStarter-UM-*.zip
-            tools/um-multitool/um-multitool
-            tools/um-multitool/um-multitool.exe
-            tools/um-multitool/um-multitool-xp32.exe
-            tools/um-multitool/um-multitool-x86_64.AppImage
-            tools/um-multitool/um-multitool-x86_64.flatpak
             Universal-Mod/um.dll
             Universal-Mod/um-engine.dll
             tools/um-bot/um-bot
@@ -60,6 +55,9 @@ jobs:
           tag: ${{ env.VERSION }}
           prerelease: true
           generateReleaseNotes: true
+          body: |
+            **um-multitool** (Universal Mod Multitool, the toolkit this mod is built with) now lives in its own repository: https://github.com/Kyr4l/ei-multitool. Its downloads (Windows, Windows XP, Linux, AppImage, Flatpak) are on that repository's [Releases](https://github.com/Kyr4l/ei-multitool/releases) page and are no longer attached here.
+          omitBodyDuringUpdate: true
           allowUpdates: true
           removeArtifacts: true
           artifactErrorsFailBuild: true

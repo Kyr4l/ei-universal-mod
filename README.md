@@ -66,9 +66,11 @@ To host outside a local network, open port `8888` / `UDP` on your router, and al
 | Tool | What it is |
 | :--- | :--- |
 | [EIStarter-UM](docs/EIStarter-UM.md) (`tools/EIStarter-UM`) | The mod launcher and updater described above. |
-| [um-multitool](tools/um-multitool/README.md) (`tools/um-multitool`) | The toolkit this mod is built with: file conversion and archives, a 3D viewer, a map editor and a live connection to the game. GUI and command line, Windows and Linux. |
+| [um-multitool](https://github.com/Kyr4l/ei-multitool) (own repository, the `tools/um-multitool` submodule) | The toolkit this mod is built with: file conversion and archives, a 3D viewer, a map editor and a live connection to the game. GUI and command line, Windows and Linux. Downloads on [its releases page](https://github.com/Kyr4l/ei-multitool/releases). |
 | [um-bot](tools/um-bot/README.md) (`tools/um-bot`) | A companion player for multiplayer: joins your hosted game as another player, follows you, fights, heals itself and loots. |
 | `um.dll`, `um-engine.dll` (`resources/universal-mod`) | The mod's runtime plugins: fixes, performance work, borderless window, the DLL server that um-multitool talks to. |
+
+`tools/um-multitool` is a git submodule (the [ei-multitool](https://github.com/Kyr4l/ei-multitool) repository): um-bot, EIStarter-UM and the mod's build script (`tools/ei-um-autopacker/makemod.sh`) build with it. Clone with `git clone --recursive https://github.com/Kyr4l/ei-universal-mod`, or run `git submodule update --init` in an existing clone.
 
 Everything else about the project lives in [docs](docs): file formats, the game's memory and protocol, scripting commands, shadows, and more.
 

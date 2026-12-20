@@ -1,0 +1,3 @@
+[submodule "tools/um-multitool"]
+	path = tools/um-multitool
+	url = https://github.com/Kyr4l/ei-multitool.git
