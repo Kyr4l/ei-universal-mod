@@ -397,16 +397,24 @@ static HRESULT WINAPI HookedDirectDrawCreateExScale(const GUID* guid, void** dir
 }
 #endif
 
-// A DPI-unaware process gets scaled-down monitor sizes and a blurry bitmap-stretched window on a scaled display: the scaling needs the real pixels.
+// On a scaled display (Windows' 125 %, or Wine's dpi: Lutris sets 115 on a dense laptop panel) a DPI-unaware game is told a smaller screen (1603x902 for
+// 1920x1080 at 115) and its window is stretched by the system: a window of the monitor's size comes out larger than the screen, zoomed in and cut off.
+// Both borderless modes need the real pixels: the plain one's window is the game's resolution, the scaled one measures the monitor.
 static void EnableDpiAwareness() {
     HMODULE user32 = GetModuleHandleA("user32.dll");
     FARPROC aware = user32 ? GetProcAddress(user32, "SetProcessDPIAware") : NULL; // Vista and newer
-    if (aware) reinterpret_cast<BOOL (WINAPI*)()>(aware)();
+    if (!aware) return;
+    reinterpret_cast<BOOL (WINAPI*)()>(aware)();
+    HDC screen = GetDC(NULL);
+    const int dpi = screen ? GetDeviceCaps(screen, LOGPIXELSX) : 96;
+    if (screen) ReleaseDC(NULL, screen);
+    if (dpi != 96) LogLine("INFO", "BORDERLESS: the display is scaled to %d %% (%d dpi): the game works in its real pixels (%dx%d)", (dpi * 100 + 48) / 96, dpi,
+                           GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
 }
 
 void InstallWindowHooks() {
     if (!g_enableBorderless) return;
-    if (g_enableScale) EnableDpiAwareness();
+    EnableDpiAwareness();
     HMODULE process = GetModuleHandleA(NULL);
     if (!process || !PatchImportedFunction(process, "CreateWindowExA", reinterpret_cast<ULONG_PTR>(HookedCreateWindowExA), reinterpret_cast<ULONG_PTR*>(&g_originalCreateWindowExA)))
         LogLine("WARN", "BORDERLESS: could not hook CreateWindowExA");

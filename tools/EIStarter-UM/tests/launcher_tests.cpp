@@ -157,6 +157,15 @@ int main(int argc, char** argv) {
         CHECK(!SetCfgLineAfter(p2, "X", "1", "NOPE_EITHER"));
         std::ofstream(tmp / "um3.cfg", std::ios::binary) << "A=1\nBORDERLESS=true";   // no newline at the end, LF endings
         CHECK(SetCfgLineAfter((tmp / "um3.cfg").string(), "SCALE_KEY", "true", "BORDERLESS") && ReadTextFile((tmp / "um3.cfg").string()) == "A=1\nBORDERLESS=true\nSCALE_KEY=true\n");
+        // PutCfgLine: a um.cfg older than BORDERLESS gets the keys (CRLF kept), an existing key is replaced, a missing file stays missing
+        const std::string p4 = (tmp / "um4.cfg").string();
+        std::ofstream(tmp / "um4.cfg", std::ios::binary) << "; old\r\nMSAA=true\r\n";
+        CHECK(PutCfgLine(p4, "BORDERLESS", "true") && PutCfgLine(p4, "BORDERLESS_SCALE", "false", "BORDERLESS"));
+        CHECK(ReadTextFile(p4) == "; old\r\nMSAA=true\r\nBORDERLESS=true\r\nBORDERLESS_SCALE=false\r\n");
+        CHECK(PutCfgLine(p4, "BORDERLESS", "false") && PutCfgLine(p4, "BORDERLESS_SCALE", "true", "BORDERLESS"));
+        CHECK(ReadTextFile(p4) == "; old\r\nMSAA=true\r\nBORDERLESS=false\r\nBORDERLESS_SCALE=true\r\n");
+        fs::remove(tmp / "um5.cfg");
+        CHECK(!PutCfgLine((tmp / "um5.cfg").string(), "BORDERLESS", "true") && !fs::exists(tmp / "um5.cfg"));
     }
     // updater: JSON, release choice, zip extraction, folder swap
     {

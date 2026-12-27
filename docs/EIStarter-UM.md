@@ -228,3 +228,22 @@ Tested: `make test`, `make test-wine` under Wine 11 in code pages 1252, 1251 and
 game folders in short ASCII forms that name the same folders, a Cyrillic-only folder kept long where the code page has Cyrillic, the environment), and
 the launcher itself in `C:\Игры-เกม\EIStarter-UM` of a clean prefix, on the hidden display: 0.3.0 found no mod (it offered to download Universal Mod)
 and wrote no cfg or log; 0.3.1 lists Universal Mod, writes both, runs the D7VK test and starts the game with `path` = `C:\____~R2S\EIST~JLR`.
+
+## 0.3.2 (2026-12-27): borderless on a scaled display; borderless reaches um.dll on every installation
+
+On a laptop the borderless window showed a zoomed-in part of the game (one corner of the frame, a different one with Borderless scaled). Two causes:
+
+* **The display scale.** Lutris gives a prefix the dpi of a dense panel (`lutris.json` `dpi_assigned`: 115 = 120 % on a 15" 1920x1080 screen), and
+  Windows does the same at 125 % / 150 %. The game is not DPI-aware: it is told a smaller screen (1603x902 at 115) and the system stretches its window by
+  1.2, so a window of the monitor's size is larger than the screen and cut off. Both borderless modes now make the game DPI-aware (before, only Borderless
+  scaled did); um.log says `BORDERLESS: the display is scaled to 120 % (115 dpi)`. um.dll 1.8.4 and `um-window.asi`.
+* **um.cfg without the keys.** um.dll writes its whole template only when um.cfg is missing and never adds a key, so a um.cfg older than `BORDERLESS`
+  kept borderless off whatever Options said (the launcher only replaced keys that were there, and `um-window.asi` leaves the job to um.dll). The release
+  zips have no um.cfg, so the first Play of a new installation had it off too (um.dll writes `BORDERLESS=false` at its first start). The launcher now adds
+  missing keys (after `BORDERLESS`, else at the end) and passes `BORDERLESS` / `BORDERLESS_SCALE` in the environment, which um.dll reads too (it can turn
+  them on, never off: the cfg turns them off).
+
+Tested: `make test` (keys added to a CRLF cfg, replaced, no cfg created where there is none); the real game in a Wine 11.13 prefix at dpi 115 on the hidden
+1920x1080 display, the user's settings (windowed 1920x1080) and old um.cfg, Wine's DirectDraw: 0.3.1 / um.dll 1.8.3 show the frame zoomed by 1.2 (the
+version text cut at the screen's right and bottom edges), 0.3.2 / 1.8.4 the whole frame, matching the same run at dpi 96 (RMSE 0.014 against 0.175).
+Not tested: D7VK on the laptop's own display (the hidden display has no Vulkan GPU). Windowed without borderless still gets the system's stretching.

@@ -274,6 +274,22 @@ inline bool SetCfgLineAfter(const std::string& path, const std::string& key, con
     return false;
 }
 
+// Sets `KEY=value` in a mod's plain cfg file: in place when the key is there, else on its own line after `afterKey`'s, else at the end. A cfg older than a
+// setting lacks its key (the DLLs write the whole template only when the file is missing, and never add a key to it). False when the file is missing.
+inline bool PutCfgLine(const std::string& path, const std::string& key, const std::string& value, const std::string& afterKey = "") {
+    if (afterKey.empty() ? SetCfgLine(path, key, value) : SetCfgLineAfter(path, key, value, afterKey)) return true;
+    std::ifstream in(U8Path(path), std::ios::binary);
+    if (!in) return false;
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    const std::string eol = text.find("\r\n") != std::string::npos || text.empty() ? "\r\n" : "\n";
+    if (!text.empty() && text.back() != '\n') text += eol;
+    text += key + "=" + value + eol;
+    std::ofstream out(U8Path(path), std::ios::binary | std::ios::trunc);
+    out << text;
+    return out.good();
+}
+
 // The value of `KEY=value` in a mod's plain cfg file ("" when the file or the key is missing).
 inline std::string GetCfgLine(const std::string& path, const std::string& key) {
     std::istringstream in(ReadTextFile(path));

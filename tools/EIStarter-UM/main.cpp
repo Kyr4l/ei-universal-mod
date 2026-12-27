@@ -36,7 +36,7 @@
 
 using namespace launcher;
 
-static constexpr const char* kVersion = "0.3.1";
+static constexpr const char* kVersion = "0.3.2";
 static constexpr int kW = 640, kH = 360;
 static const ImVec4 kSteel(70 / 255.f, 130 / 255.f, 180 / 255.f, 1);
 
@@ -254,10 +254,14 @@ struct App {
         const bool scale = on && cfg.borderlessScale;
         std::error_code ec;
         if (CurrentMod()) {
+            // A um.cfg older than these settings lacks their keys (added here), and a fresh installation has no um.cfg before um.dll's first start (it then
+            // writes BORDERLESS=false): um.dll also takes the settings from the environment, which can turn them on (never off: the cfg does that).
             const std::string umcfg = (fs::path(CurrentMod()->path) / "um.cfg").string();
-            if (SetCfgLine(umcfg, "BORDERLESS", on ? "true" : "false")) Log(std::string("um.cfg BORDERLESS ") + (on ? "on" : "off"));
-            if (SetCfgLineAfter(umcfg, "BORDERLESS_SCALE", scale ? "true" : "false", "BORDERLESS")) Log(std::string("um.cfg BORDERLESS_SCALE ") + (scale ? "on" : "off"));
+            if (PutCfgLine(umcfg, "BORDERLESS", on ? "true" : "false")) Log(std::string("um.cfg BORDERLESS ") + (on ? "on" : "off"));
+            if (PutCfgLine(umcfg, "BORDERLESS_SCALE", scale ? "true" : "false", "BORDERLESS")) Log(std::string("um.cfg BORDERLESS_SCALE ") + (scale ? "on" : "off"));
         }
+        platform::SetEnv("BORDERLESS", on ? "true" : "");
+        platform::SetEnv("BORDERLESS_SCALE", scale ? "true" : "");
         if (fs::exists(dir / "Engine" / "um-window.asi", ec)) {
             IniFile ini;
             ini.SetInt("Window", "Borderless", on ? 1 : 0);
