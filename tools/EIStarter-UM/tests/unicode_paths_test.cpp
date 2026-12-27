@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Kyr4l
 // make test-wine: the launcher's files in a folder with letters outside the ANSI code page (issue #93: D:\Игры\EIStarter-UM had no mods, no cfg, no log).
 // A Windows program, run under Wine (or Windows) with a scratch WINEPREFIX: it writes the registry of the prefix it runs in.
-// Usage: unicode_paths_test.exe <starter folder> (a folder with mods\ and lang\, as for make test)
+// Usage: unicode_paths_test.exe <starter folder> [asi_probe.exe um-window.asi d7vk.dll] (the starter folder with mods\ and lang\, as for make test)
 #include <cstdio>
 #include <fstream>
 
@@ -91,6 +91,27 @@ int main() {
     CHECK(platform::GetEnv("UM_TEST") == dir.u8string());
     platform::SetEnv("UM_TEST", "");
     CHECK(platform::GetEnv("UM_TEST").empty());
+
+    // um-window.asi in that folder (a mod without um.dll): asi_probe.exe stands in for game.exe, the ini names d7vk.dll by its long UTF-8 path.
+    if (args.size() > 4) {
+        const fs::path engine = dir / "Engine";
+        fs::create_directories(engine, ec);
+        fs::copy_file(U8Path(args[2]), engine / "asi_probe.exe", fs::copy_options::overwrite_existing, ec); CHECK(!ec);
+        fs::copy_file(U8Path(args[3]), engine / "um-window.asi", fs::copy_options::overwrite_existing, ec); CHECK(!ec);
+        fs::copy_file(U8Path(args[4]), engine / "d7vk.dll", fs::copy_options::overwrite_existing, ec); CHECK(!ec);
+        IniFile ini;
+        ini.SetInt("Window", "Borderless", 1); ini.SetInt("Window", "Scale", 0);
+        ini.Set("Renderer", "D7VK", (engine / "d7vk.dll").string());
+        CHECK(ini.Save((engine / "um-window.ini").string()));
+        std::string error;
+        const int code = platform::RunWait(engine / "asi_probe.exe", {}, engine, 60000, error);
+        const std::string log = ReadTextFile((engine / "um-window.log").string());
+        std::printf("asi_probe exit %d%s; um-window.log:\n%s", code, error.empty() ? "" : (" (" + error + ")").c_str(), log.c_str());
+        CHECK(code == 0);
+        CHECK(log.find("borderless window on") != std::string::npos);                          // the ini was read
+        CHECK(log.find("renderer: DirectDraw comes from " + (engine / "d7vk.dll").string()) != std::string::npos); // D7VK loaded from there
+        CHECK(log.find("could not be loaded") == std::string::npos);
+    }
 
     fs::remove_all(root, ec); fs::remove_all(cyrillic, ec);
     std::printf(g_fail ? "%d failed\n" : "unicode paths: all passed\n", g_fail);

@@ -247,3 +247,24 @@ Tested: `make test` (keys added to a CRLF cfg, replaced, no cfg created where th
 1920x1080 display, the user's settings (windowed 1920x1080) and old um.cfg, Wine's DirectDraw: 0.3.1 / um.dll 1.8.3 show the frame zoomed by 1.2 (the
 version text cut at the screen's right and bottom edges), 0.3.2 / 1.8.4 the whole frame, matching the same run at dpi 96 (RMSE 0.014 against 0.175).
 Not tested: D7VK on the laptop's own display (the hidden display has no Vulkan GPU). Windowed without borderless still gets the system's stretching.
+
+## 0.3.3 (2026-12-27): um-window.asi in folders with letters outside the ANSI code page (#93, follow-up)
+
+Reported on #93 after 0.3.2: with D7VK and a mod without um.dll, from `C:\Игры ПЗ\Стартер` the game fell back to its own DirectDraw
+(`um-window.log`: `d7vk.dll could not be loaded (error 126)`). The launcher writes `Engine\um-window.ini` in UTF-8, and `um-window.asi` read it with
+`GetPrivateProfileStringA` and loaded the file with `LoadLibraryExA`, both in the ANSI code page.
+
+* `um-window.asi` reads `um-window.ini` itself as UTF-8 (a value typed in the ANSI code page, not valid UTF-8, is read in that code page), loads D7VK with
+  `LoadLibraryExW`, and finds its own folder and writes `um-window.log` through UTF-16 (`GetModuleFileNameW`, `_wfopen`): before, in a folder the code
+  page cannot write, it found neither its ini nor its log and did nothing at all.
+* The launcher writes the D7VK path in its short 8.3 form where the code page lacks the folder's letters (as `UM_D7VK` since 0.3.1).
+
+Tested: `make test-wine` now also runs `tests/asi_probe.exe` (it stands in for game.exe: loads `um-window.asi` from `Игры-เกม\...\Engine` and calls
+DirectDrawCreateEx) in code pages 1252, 1251 and 936: the old plugin wrote no log, the new one reads the ini (borderless on) and loads D7VK; the probe
+from a Latin folder too. The game itself from `C:\Игры ПЗ\Стартер` (Wine 11.13, code page 1251, "New Features", D7VK): 0.3.2 logged error 126 and used
+Wine's DirectDraw, 0.3.3 loads D7VK. Script: `_cpr/claude-re/eistarter-tests/asi_unicode_run.sh`.
+
+Known, not fixed: under Wine, a folder the code page cannot write (Cyrillic on a Western system) loses every `.asi` of `Engine\` (`mp3dec.asi`,
+`SpellAddonX.asi`, `um-window.asi`). Miles (`mss32.dll`) looks for them in the folder `GetModuleFileNameA` gives, and Wine names the game's modules by
+their long names even when the game is started through the 8.3 path, so the folder comes out as `C:\???? ??\???????\Engine`. Windows is expected to keep the 8.3
+name the game was started with (not verified on Windows).

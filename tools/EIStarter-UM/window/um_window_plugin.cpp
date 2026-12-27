@@ -4,17 +4,22 @@
 // the *.asi files of Engine\. EIStarter-UM writes Engine\um-window.ini ([Window] Borderless=1, Scale=1) when "Borderless window" is chosen in its Options,
 // and [Renderer] D7VK=<path> when its renderer choice is D7VK for such a mod. When um.dll is loaded it does the same jobs (um.cfg BORDERLESS,
 // the launcher's renderer through the environment), so this one stays out of the way.
+// Paths: the launcher's folder may have letters the ANSI code page lacks (issue #93), so the plugin's own folder, its log, its ini (UTF-8, read here,
+// not by GetPrivateProfileStringA) and the D7VK file are all handled as UTF-16.
 #ifndef UM_WINDOW_STANDALONE
 #define UM_WINDOW_STANDALONE
 #endif
 #include "um_window_standalone.hpp"
 
-static char g_dir[MAX_PATH];
+#include <algorithm>
+
+static wchar_t g_dir[MAX_PATH * 2]; // the plugin's folder, with its closing backslash
 
 static void PluginLog(const char* level, const char* text) {
-    char path[MAX_PATH];
-    snprintf(path, sizeof path, "%sum-window.log", g_dir);
-    if (FILE* f = fopen(path, "a")) {
+    wchar_t path[MAX_PATH * 2 + 16];
+    _snwprintf(path, sizeof path / sizeof path[0] - 1, L"%lsum-window.log", g_dir);
+    path[sizeof path / sizeof path[0] - 1] = L'\0';
+    if (FILE* f = _wfopen(path, L"a")) { // the text is UTF-8 (the D7VK path as the launcher wrote it)
         SYSTEMTIME t; GetLocalTime(&t);
         fprintf(f, "[%02d:%02d:%02d] [%s] %s\n", t.wHour, t.wMinute, t.wSecond, level, text);
         fclose(f);
@@ -64,7 +69,8 @@ bool PatchImportedFunction(HMODULE module, const char* functionName, ULONG_PTR r
 // DirectDraw (no Vulkan), the call goes to the game's own ddraw.dll. For a mod with um.dll the launcher leaves the key empty: um.dll loads D7VK.
 typedef HRESULT (WINAPI *DirectDrawCreateFn)(GUID*, void**, IUnknown*);
 typedef HRESULT (WINAPI *DirectDrawCreateExFn2)(GUID*, void**, REFIID, IUnknown*);
-static char g_d7vkPath[MAX_PATH];
+static char g_d7vkPath[MAX_PATH * 3];     // UTF-8, for the log
+static wchar_t g_d7vkPathW[MAX_PATH * 2]; // what is loaded
 static DirectDrawCreateFn g_gameCreate, g_d7vkCreate;
 static DirectDrawCreateExFn2 g_gameCreateEx, g_d7vkCreateEx;
 
@@ -72,7 +78,7 @@ static bool LoadD7vk() {
     static int state = 0; // 0 not tried, 1 loaded, 2 failed
     if (state) return state == 1;
     state = 2;
-    HMODULE module = LoadLibraryExA(g_d7vkPath, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+    HMODULE module = LoadLibraryExW(g_d7vkPathW, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!module) { LogLine("ERROR", "renderer: %s could not be loaded (error %lu); the game's own DirectDraw is used", g_d7vkPath, GetLastError()); return false; }
     FARPROC create = GetProcAddress(module, "DirectDrawCreate"), createEx = GetProcAddress(module, "DirectDrawCreateEx");
     if (!create || !createEx) { LogLine("ERROR", "renderer: %s lacks DirectDrawCreate / DirectDrawCreateEx; the game's own DirectDraw is used", g_d7vkPath); return false; }
@@ -101,9 +107,55 @@ static HRESULT WINAPI RendererDirectDrawCreateEx(GUID* guid, void** directDraw, 
     return g_gameCreateEx(guid, directDraw, iid, outer);
 }
 
+// um-window.ini as the launcher writes it (UTF-8, `[Section]` and `Key=value` lines): the value of `key` in `section` into `out`, "" when it is not there.
+static void IniValue(const char* text, const char* section, const char* key, char* out, size_t size) {
+    out[0] = '\0';
+    bool inSection = false;
+    for (const char* line = text; *line; ) {
+        const char* end = line + strcspn(line, "\r\n");
+        const char* b = line;
+        while (b < end && (*b == ' ' || *b == '\t')) ++b;
+        if (b < end && *b == '[') {
+            const char* close = static_cast<const char*>(memchr(b, ']', static_cast<size_t>(end - b)));
+            inSection = close && static_cast<size_t>(close - b - 1) == strlen(section) && _strnicmp(b + 1, section, strlen(section)) == 0;
+        } else if (inSection && b < end && *b != ';' && *b != '#') {
+            const char* eq = static_cast<const char*>(memchr(b, '=', static_cast<size_t>(end - b)));
+            const char* k = eq;
+            while (k > b && (k[-1] == ' ' || k[-1] == '\t')) --k;
+            if (eq && static_cast<size_t>(k - b) == strlen(key) && _strnicmp(b, key, strlen(key)) == 0) {
+                const char* v = eq + 1;
+                while (v < end && (*v == ' ' || *v == '\t')) ++v;
+                const char* e = end;
+                while (e > v && (e[-1] == ' ' || e[-1] == '\t')) --e;
+                const size_t n = (std::min)(static_cast<size_t>(e - v), size - 1);
+                memcpy(out, v, n); out[n] = '\0';
+                return;
+            }
+        }
+        line = end;
+        while (*line == '\r' || *line == '\n') ++line;
+    }
+}
+
+// The whole ini file as text ("" when it is missing).
+static char* ReadIni(const wchar_t* path) {
+    FILE* f = _wfopen(path, L"rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END); const long n = ftell(f); fseek(f, 0, SEEK_SET);
+    char* text = static_cast<char*>(calloc(static_cast<size_t>(n > 0 ? n : 0) + 1, 1));
+    if (text && n > 0 && fread(text, 1, static_cast<size_t>(n), f) != static_cast<size_t>(n)) text[0] = '\0';
+    fclose(f);
+    if (text && static_cast<unsigned char>(text[0]) == 0xEF && static_cast<unsigned char>(text[1]) == 0xBB && static_cast<unsigned char>(text[2]) == 0xBF)
+        memmove(text, text + 3, strlen(text + 3) + 1); // a UTF-8 BOM
+    return text;
+}
+
 static void InstallRenderer(const char* ini) {
-    GetPrivateProfileStringA("Renderer", "D7VK", "", g_d7vkPath, sizeof g_d7vkPath, ini);
+    IniValue(ini, "Renderer", "D7VK", g_d7vkPath, sizeof g_d7vkPath);
     if (!g_d7vkPath[0]) return;
+    // UTF-8 as the launcher writes it; a value typed in the ANSI code page by hand is not valid UTF-8 and is read in that code page.
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, g_d7vkPath, -1, g_d7vkPathW, sizeof g_d7vkPathW / sizeof g_d7vkPathW[0]))
+        MultiByteToWideChar(CP_ACP, 0, g_d7vkPath, -1, g_d7vkPathW, sizeof g_d7vkPathW / sizeof g_d7vkPathW[0]);
     HMODULE process = GetModuleHandleA(NULL);
     ULONG_PTR create = 0, createEx = 0;
     const bool a = PatchImportedFunction(process, "DirectDrawCreate", reinterpret_cast<ULONG_PTR>(RendererDirectDrawCreate), &create);
@@ -117,16 +169,24 @@ static void InstallRenderer(const char* ini) {
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(instance);
-    GetModuleFileNameA(instance, g_dir, sizeof g_dir);
-    char* slash = strrchr(g_dir, '\\');
-    if (slash) slash[1] = '\0'; else g_dir[0] = '\0';
+    const DWORD n = GetModuleFileNameW(instance, g_dir, sizeof g_dir / sizeof g_dir[0] - 1);
+    g_dir[n < sizeof g_dir / sizeof g_dir[0] ? n : 0] = L'\0';
+    wchar_t* slash = wcsrchr(g_dir, L'\\');
+    if (slash) slash[1] = L'\0'; else g_dir[0] = L'\0';
     if (GetModuleHandleA("um.dll")) return TRUE; // um.dll's BORDERLESS and DDRAW_DLL do it
-    char ini[MAX_PATH];
-    snprintf(ini, sizeof ini, "%sum-window.ini", g_dir);
+    wchar_t iniPath[MAX_PATH * 2 + 16];
+    _snwprintf(iniPath, sizeof iniPath / sizeof iniPath[0] - 1, L"%lsum-window.ini", g_dir);
+    iniPath[sizeof iniPath / sizeof iniPath[0] - 1] = L'\0';
+    char* ini = ReadIni(iniPath);
+    if (!ini) return TRUE;
+    char value[16];
     InstallRenderer(ini); // before the window hooks: the scale hook then wraps this one
-    if (GetPrivateProfileIntA("Window", "Borderless", 0, ini) == 0) return TRUE;
+    IniValue(ini, "Window", "Borderless", value, sizeof value);
+    if (atoi(value) == 0) { free(ini); return TRUE; }
     g_enableBorderless = true;
-    g_enableScale = GetPrivateProfileIntA("Window", "Scale", 0, ini) != 0; // the monitor-sized, letterboxed window (um_window.cpp)
+    IniValue(ini, "Window", "Scale", value, sizeof value);
+    g_enableScale = atoi(value) != 0; // the monitor-sized, letterboxed window (um_window.cpp)
+    free(ini);
     InstallWindowHooks();
     PluginLog("INFO", "um-window.asi loaded: borderless window on");
     return TRUE;

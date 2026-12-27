@@ -36,7 +36,7 @@
 
 using namespace launcher;
 
-static constexpr const char* kVersion = "0.3.2";
+static constexpr const char* kVersion = "0.3.3";
 static constexpr int kW = 640, kH = 360;
 static const ImVec4 kSteel(70 / 255.f, 130 / 255.f, 180 / 255.f, 1);
 

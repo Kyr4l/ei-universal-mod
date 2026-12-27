@@ -5,7 +5,8 @@
 #   make all    - all of them
 #   ./package.sh - dist/EIStarter-UM-<version>.zip, the package users get
 #   make test   - the file-handling and software-renderer tests against a real EIStarter folder (make test STARTER=/path/to/EIStarter)
-#   make test-wine - the same files in a folder named in Cyrillic and Chinese, as a Windows program under Wine (issue #93); it writes the registry of
+#   make test-wine - the same files in a folder named in Cyrillic and Thai, as a Windows program under Wine (issue #93), and um-window.asi loading D7VK
+#                 there (tests/asi_probe.exe stands in for game.exe); it writes the registry of
 #                 the prefix it runs in: give it a scratch one (make test-wine STARTER=... WINEPREFIX=/tmp/some-prefix)
 #
 # The launcher is a Windows program (it runs under Wine on Linux: the game needs Wine anyway). The test target builds the file handling natively.
@@ -53,12 +54,15 @@ tests/softrender_test: tests/softrender_test.cpp softrender.hpp
 tests/launcher_tests: tests/launcher_tests.cpp $(HDRS)
 	$(CXX) -std=c++17 -O1 -Wall -Wextra -pthread -I. -I../um-multitool -o $@ $<
 
-test-wine: tests/unicode_paths_test.exe
-	WINEDEBUG=-all wine tests/unicode_paths_test.exe "$(STARTER)"
+D7VK_DLL = ../../resources/universal-mod/d7vk/d7vk.dll
+test-wine: tests/unicode_paths_test.exe tests/asi_probe.exe window/um-window.asi
+	WINEDEBUG=-all wine tests/unicode_paths_test.exe "$(STARTER)" tests/asi_probe.exe window/um-window.asi $(D7VK_DLL)
+tests/asi_probe.exe: tests/asi_probe.cpp
+	$(WIN_CXX) -std=c++17 -O1 -Wall -Wextra -static -static-libgcc -static-libstdc++ -mwindows -o $@ $< -lddraw -ldxguid
 tests/unicode_paths_test.exe: tests/unicode_paths_test.cpp $(HDRS)
 	$(WIN_CXX) -std=c++17 -O1 -Wall -Wextra -I. -I../um-multitool -static -static-libgcc -static-libstdc++ -o $@ $< -lshell32 -lole32 -lwinmm
 
 clean:
-	rm -f EIStarter-UM.exe EIStarter-UM-res.o window/um-window.asi window/d7vk-check.exe tests/launcher_tests tests/softrender_test tests/unicode_paths_test.exe
+	rm -f EIStarter-UM.exe EIStarter-UM-res.o window/um-window.asi window/d7vk-check.exe tests/launcher_tests tests/softrender_test tests/unicode_paths_test.exe tests/asi_probe.exe
 
 .PHONY: all win window test test-wine clean

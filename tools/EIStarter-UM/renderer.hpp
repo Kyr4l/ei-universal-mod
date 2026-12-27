@@ -108,7 +108,8 @@ template <class Log> fs::path ApplyRenderer(const fs::path& dir, const ModInfo* 
         const std::string iniPath = (dir / "Engine" / "um-window.ini").string();
         IniFile ini;
         ini.Load(iniPath);
-        ini.Set("Renderer", "D7VK", umDll ? std::string() : d7vk.string()); // um.dll loads it itself
+        // um.dll loads it itself. UTF-8, which um-window.asi reads since 0.3.3; the short 8.3 form where the ANSI code page lacks the folder's letters, for an older one.
+        ini.Set("Renderer", "D7VK", umDll ? std::string() : platform::AnsiSafePath(d7vk).string());
         ini.Save(iniPath);
     } else if (!umDll && !d7vk.empty()) { log("renderer: Engine\\um-window.asi is missing: the game's own DirectDraw"); d7vk.clear(); }
     log(std::string("renderer: ") + (d7vk.empty() ? "the game's own DirectDraw" : "D7VK " + d7vk.string()) + (umDll ? " (through um.dll)" : " (through um-window.asi)")

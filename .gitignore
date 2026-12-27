@@ -33,6 +33,7 @@ tools/um-bot/tests/um_bot_tests
 tools/EIStarter-UM/tests/launcher_tests
 tools/EIStarter-UM/tests/softrender_test
 tools/EIStarter-UM/tests/unicode_paths_test.exe
+tools/EIStarter-UM/tests/asi_probe.exe
 tools/EIStarter-UM/EIStarter-UM.cfg
 tools/EIStarter-UM/EIStarter-UM.log
 tools/EIStarter-UM/dist/
