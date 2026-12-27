@@ -36,7 +36,7 @@
 
 using namespace launcher;
 
-static constexpr const char* kVersion = "0.3.0";
+static constexpr const char* kVersion = "0.3.1";
 static constexpr int kW = 640, kH = 360;
 static const ImVec4 kSteel(70 / 255.f, 130 / 255.f, 180 / 255.f, 1);
 
@@ -72,7 +72,7 @@ struct App {
     std::string message;                // a message popup
     std::ofstream log;
     void Log(const std::string& line) {
-        if (!log.is_open()) log.open((dir / "EIStarter-UM.log").string(), std::ios::trunc);
+        if (!log.is_open()) log.open(dir / "EIStarter-UM.log", std::ios::trunc);
         const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
         char t[32]; std::strftime(t, sizeof t, "%H:%M:%S", std::localtime(&now));
         log << t << " " << line << "\n"; log.flush();
@@ -202,7 +202,7 @@ struct App {
     std::vector<GameSettings::CameraDiff> cameraDiffs;   // what differs, listed in the window
     void BackupCamera(const GameSettings& g) {
         if (g.CameraDifferences().empty()) return;
-        std::ofstream f((dir / "EIStarter-UM-camera-backup.txt").string(), std::ios::app);
+        std::ofstream f(dir / "EIStarter-UM-camera-backup.txt", std::ios::app);
         const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
         char t[32]; std::strftime(t, sizeof t, "%Y-%m-%d %H:%M:%S", std::localtime(&now));
         f << "; " << t << ": the camera values the launcher replaced by the original CD release's. To go back, put these lines under [Game: Camera Settings] in EIStarter-UM-reg.cfg, then Options > Utils > Push to registry.\n";
@@ -834,10 +834,11 @@ int main(int argc, char** argv) {
     App app;
     app.dir = platform::ExeDir();
     bool selfTest = false, software = false; std::string shot;
-    for (int i = 1; i < argc; ++i) {
-        const std::string a = argv[i];
-        if (a == "--dir" && i + 1 < argc) app.dir = argv[++i];
-        else if (a == "--screenshot" && i + 1 < argc) shot = argv[++i];
+    const std::vector<std::string> args = platform::Arguments(argc, argv);
+    for (size_t i = 1; i < args.size(); ++i) {
+        const std::string& a = args[i];
+        if (a == "--dir" && i + 1 < args.size()) app.dir = U8Path(args[++i]);
+        else if (a == "--screenshot" && i + 1 < args.size()) shot = args[++i];
         else if (a == "--play") selfTest = true;
         else if (a == "--software") software = true;
     }
@@ -993,10 +994,9 @@ int main(int argc, char** argv) {
                 glPixelStorei(GL_PACK_ALIGNMENT, 1);
                 glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
             }
-            if (FILE* f = std::fopen(shot.c_str(), "wb")) { // PPM, flipped
-                std::fprintf(f, "P6\n%d %d\n255\n", w, h);
-                for (int y = h - 1; y >= 0; --y) std::fwrite(&px[static_cast<size_t>(y) * static_cast<size_t>(w) * 3], 1, static_cast<size_t>(w) * 3, f);
-                std::fclose(f);
+            if (std::ofstream f{U8Path(shot), std::ios::binary}) { // PPM, flipped
+                f << "P6\n" << w << " " << h << "\n255\n";
+                for (int y = h - 1; y >= 0; --y) f.write(reinterpret_cast<const char*>(&px[static_cast<size_t>(y) * static_cast<size_t>(w) * 3]), static_cast<std::streamsize>(w) * 3);
             }
             break;
         }

@@ -35,11 +35,75 @@ inline fs::path ExeDir() {
 #endif
 }
 
+#ifdef _WIN32
+// UTF-8 (the launcher's strings) to and from UTF-16 (Windows' W functions). Never throws: the crash message goes through it too.
+inline std::wstring Wide(const std::string& utf8) {
+    if (utf8.empty()) return {};
+    const int n = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+    std::wstring w(static_cast<size_t>(n > 0 ? n : 0), L'\0');
+    if (n > 0) MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), &w[0], n);
+    return w;
+}
+inline std::string Utf8(const std::wstring& w) {
+    if (w.empty()) return {};
+    const int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), nullptr, 0, nullptr, nullptr);
+    std::string s(static_cast<size_t>(n > 0 ? n : 0), '\0');
+    if (n > 0) WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), &s[0], n, nullptr, nullptr);
+    return s;
+}
+
+// Whether the ANSI code page can write `w` (what the game, addon.dll and um.dll read their folders in).
+inline bool FitsAnsiCodePage(const std::wstring& w) {
+    const UINT cp = GetACP();
+    if (w.empty() || cp == CP_UTF8) return true;
+    BOOL lost = FALSE;
+    const int n = WideCharToMultiByte(cp, WC_NO_BEST_FIT_CHARS, w.c_str(), static_cast<int>(w.size()), nullptr, 0, nullptr, &lost);
+    return n > 0 && !lost;
+}
+#endif
+
+// A path the game can use. game.exe, addon.dll, Engine\dinput.dll and um.dll take their folders in the ANSI code page (the registry's strings, their working
+// folder and program file, UM_D7VK), which lacks the letters of D:\Игры on a Western Windows: such a path becomes its short 8.3 form (issue #93). A path the
+// code page can write stays as it is; so does one without a usable short form (8.3 names switched off on its drive), and `shortened` stays false then.
+inline fs::path AnsiSafePath(const fs::path& p, bool* shortened = nullptr) {
+    if (shortened) *shortened = false;
+#ifdef _WIN32
+    const std::wstring w = p.wstring();
+    if (FitsAnsiCodePage(w)) return p;
+    DWORD n = GetShortPathNameW(w.c_str(), nullptr, 0);
+    if (n == 0) return p;
+    std::wstring s(n, L'\0');
+    n = GetShortPathNameW(w.c_str(), &s[0], n);
+    if (n == 0 || n >= s.size()) return p;
+    s.resize(n);
+    if (!FitsAnsiCodePage(s)) return p;
+    if (shortened) *shortened = true;
+    return fs::path(s);
+#else
+    return p;
+#endif
+}
+
+// The command line as UTF-8 (main's argv is in the ANSI code page on Windows).
+inline std::vector<std::string> Arguments(int argc, char** argv) {
+    std::vector<std::string> out;
+#ifdef _WIN32
+    int n = 0;
+    if (LPWSTR* w = CommandLineToArgvW(GetCommandLineW(), &n)) {
+        for (int i = 0; i < n; ++i) out.push_back(Utf8(w[i]));
+        LocalFree(w);
+        return out;
+    }
+#endif
+    for (int i = 0; i < argc; ++i) out.push_back(argv[i]);
+    return out;
+}
+
 // Opens a file or a web address with the default program.
 // A message the user sees when the launcher cannot even open its window (a GUI program has no console, so stderr is lost). Windows only; elsewhere stderr.
 inline void ShowFatal(const std::string& text) {
 #ifdef _WIN32
-    MessageBoxA(nullptr, text.c_str(), "EIStarter-UM", MB_OK | MB_ICONERROR);
+    MessageBoxW(nullptr, Wide(text).c_str(), L"EIStarter-UM", MB_OK | MB_ICONERROR);
 #else
     std::fprintf(stderr, "%s\n", text.c_str());
 #endif
@@ -47,10 +111,7 @@ inline void ShowFatal(const std::string& text) {
 
 inline void OpenWithDefault(const std::string& target) {
 #ifdef _WIN32
-    int n = MultiByteToWideChar(CP_UTF8, 0, target.c_str(), -1, nullptr, 0);
-    std::wstring w(static_cast<size_t>(n > 0 ? n : 1), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, target.c_str(), -1, &w[0], n);
-    ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    ShellExecuteW(nullptr, L"open", Wide(target).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #else
     std::string cmd = "xdg-open '" + target + "' >/dev/null 2>&1 &";
     if (std::system(cmd.c_str())) {}
@@ -59,7 +120,7 @@ inline void OpenWithDefault(const std::string& target) {
 
 inline void PlayWav(const std::string& path) {
 #ifdef _WIN32
-    PlaySoundA(path.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+    PlaySoundW(Wide(path).c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
 #else
     (void)path;
 #endif
@@ -69,22 +130,22 @@ inline void PlayWav(const std::string& path) {
 inline bool PickFolder(std::string& path) {
 #ifdef _WIN32
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED); // the new-style dialog needs COM
-    struct Cb { static int CALLBACK Init(HWND h, UINT msg, LPARAM, LPARAM data) { if (msg == BFFM_INITIALIZED && data) SendMessageA(h, BFFM_SETSELECTIONA, TRUE, data); return 0; } };
-    std::string start = path;
-    while (start.size() > 3 && (start.back() == '\\' || start.back() == '/')) start.pop_back(); // the dialog wants no trailing slash
-    BROWSEINFOA bi = {};
+    struct Cb { static int CALLBACK Init(HWND h, UINT msg, LPARAM, LPARAM data) { if (msg == BFFM_INITIALIZED && data) SendMessageW(h, BFFM_SETSELECTIONW, TRUE, data); return 0; } };
+    std::wstring start = Wide(path);
+    while (start.size() > 3 && (start.back() == L'\\' || start.back() == L'/')) start.pop_back(); // the dialog wants no trailing slash
+    BROWSEINFOW bi = {};
     bi.lpfn = Cb::Init;
     bi.lParam = reinterpret_cast<LPARAM>(start.c_str());
-    char name[MAX_PATH] = {};
+    wchar_t name[MAX_PATH] = {};
     bi.pszDisplayName = name;
-    bi.lpszTitle = "Evil Islands folder";
+    bi.lpszTitle = L"Evil Islands folder";
     bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
-    LPITEMIDLIST id = SHBrowseForFolderA(&bi);
+    LPITEMIDLIST id = SHBrowseForFolderW(&bi); // W: the A functions give the path in the ANSI code page, the launcher's strings are UTF-8
     if (!id) return false;
-    char out[MAX_PATH] = {};
-    const bool ok = SHGetPathFromIDListA(id, out) != 0;
+    wchar_t out[MAX_PATH] = {};
+    const bool ok = SHGetPathFromIDListW(id, out) != 0;
     CoTaskMemFree(id);
-    if (ok) path = out;
+    if (ok) path = Utf8(out);
     return ok;
 #else
     FILE* p = popen("zenity --file-selection --directory 2>/dev/null || kdialog --getexistingdirectory 2>/dev/null", "r");
@@ -174,8 +235,9 @@ inline bool Start(const fs::path& exe, const fs::path& workDir, Process& p, std:
     STARTUPINFOW si = {};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi = {};
-    std::wstring cmd = L"\"" + exe.wstring() + L"\"";
-    std::wstring dir = workDir.wstring();
+    // The game reads its program file and working folder in the ANSI code page: short 8.3 forms when the code page lacks their letters.
+    std::wstring cmd = L"\"" + AnsiSafePath(exe).wstring() + L"\"";
+    std::wstring dir = AnsiSafePath(workDir).wstring();
     if (!CreateProcessW(nullptr, &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
         error = "CreateProcess failed, error " + std::to_string(GetLastError());
         return false;
@@ -251,14 +313,24 @@ inline int RunWait(const fs::path& exe, const std::vector<fs::path>& args, const
 // Sets an environment variable of the launcher, which the game inherits (an empty value removes it).
 inline void SetEnv(const char* name, const std::string& value) {
 #ifdef _WIN32
-    SetEnvironmentVariableA(name, value.empty() ? nullptr : value.c_str());
+    SetEnvironmentVariableW(Wide(name).c_str(), value.empty() ? nullptr : Wide(value).c_str());
 #else
     if (value.empty()) unsetenv(name); else setenv(name, value.c_str(), 1);
 #endif
 }
 inline std::string GetEnv(const char* name) {
+#ifdef _WIN32
+    const std::wstring wn = Wide(name);
+    const DWORD n = GetEnvironmentVariableW(wn.c_str(), nullptr, 0);
+    if (n == 0) return {};
+    std::wstring v(n, L'\0');
+    const DWORD got = GetEnvironmentVariableW(wn.c_str(), &v[0], n);
+    v.resize(got < n ? got : 0);
+    return Utf8(v);
+#else
     const char* v = std::getenv(name);
     return v ? v : std::string();
+#endif
 }
 
 // Runs a mod's script (the Info window's plugin button) through the command interpreter.

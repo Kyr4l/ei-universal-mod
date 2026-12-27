@@ -9,10 +9,13 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "inifile.hpp"
 #include "softrender.hpp"
 #include "stb/stb_image.h"
 
@@ -32,7 +35,11 @@ inline bool g_softRender = false;
 inline Texture LoadTexture(const std::string& path) {
     Texture t;
     int w = 0, h = 0, n = 0;
-    unsigned char* px = stbi_load(path.c_str(), &w, &h, &n, 4);
+    // Read here, not by stbi_load: its fopen takes the name in the ANSI code page (a launcher in D:\\Игры had no skin, issue #93).
+    std::ifstream in(U8Path(path), std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (bytes.empty()) return t;
+    unsigned char* px = stbi_load_from_memory(reinterpret_cast<const unsigned char*>(bytes.data()), static_cast<int>(bytes.size()), &w, &h, &n, 4);
     if (!px) return t;
     if (g_softRender) {
         t.id = soft::AddImage(px, w, h); t.w = w; t.h = h;

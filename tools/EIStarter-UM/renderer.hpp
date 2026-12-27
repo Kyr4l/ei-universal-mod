@@ -62,9 +62,8 @@ inline bool RunD7vkCheck(const fs::path& dir, const fs::path& d7vk, RendererOpti
     fs::remove(result, ec);
     std::string error;
     r.checkCode = platform::RunWait(D7vkCheckExe(dir), {d7vk, result}, dir / "Engine", 30000, error);
-    std::ifstream f(result.string());
     r.checkText.clear();
-    std::getline(f, r.checkText);
+    { std::ifstream f(result); std::getline(f, r.checkText); } // closed before the remove below: Windows keeps an open file
     if (r.checkText.empty()) r.checkText = r.checkCode == 0 ? "OK" : (error.empty() ? "the check failed" : "the check failed: " + error);
     fs::remove(result, ec);
     return r.checkCode == 0;
@@ -103,7 +102,7 @@ template <class Log> fs::path ApplyRenderer(const fs::path& dir, const ModInfo* 
         platform::SetEnv("DXVK_HUD", r.fpsOverlay ? (baseHud.empty() ? std::string("fps") : baseHud) : baseHud);
     } else { platform::SetEnv("DXVK_CONFIG", baseConfig); platform::SetEnv("DXVK_HUD", baseHud); }
     platform::SetEnv("UM_RENDERER", umDll ? (d7vk.empty() ? "native" : "d7vk") : "");
-    platform::SetEnv("UM_D7VK", umDll ? d7vk.string() : "");
+    platform::SetEnv("UM_D7VK", umDll ? platform::AnsiSafePath(d7vk).string() : ""); // um.dll reads it in the ANSI code page
     std::error_code ec;
     if (fs::exists(dir / "Engine" / "um-window.asi", ec)) {
         const std::string iniPath = (dir / "Engine" / "um-window.ini").string();

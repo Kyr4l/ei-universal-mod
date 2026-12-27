@@ -25,7 +25,7 @@ public:
 
     bool Load(const std::string& path) {
         sections_.clear();
-        std::ifstream in(path, std::ios::binary);
+        std::ifstream in(U8Path(path), std::ios::binary);
         if (!in) return false;
         std::vector<uint8_t> d((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         if (d.size() < 6 || U32(d, 0) != 0x45AB3EFBu) return false;

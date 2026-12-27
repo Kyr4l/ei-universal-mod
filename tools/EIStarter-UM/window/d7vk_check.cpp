@@ -10,11 +10,11 @@
 
 #include <cstdio>
 
-static const char* g_resultFile = nullptr;
+static const wchar_t* g_resultFile = nullptr; // the launcher's folder may have letters the ANSI code page lacks (issue #93)
 
 static int Result(int code, const char* text, HRESULT hr = S_OK) {
     if (g_resultFile)
-        if (FILE* f = std::fopen(g_resultFile, "w")) {
+        if (FILE* f = _wfopen(g_resultFile, L"w")) {
             if (hr != S_OK) std::fprintf(f, "%s (0x%08lX)\n", text, static_cast<unsigned long>(hr));
             else std::fprintf(f, "%s\n", text);
             std::fclose(f);
@@ -28,8 +28,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int) {
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!argv || argc < 2) return Result(1, "usage: d7vk-check.exe <d7vk.dll> [result file]");
-    static char resultPath[MAX_PATH];
-    if (argc >= 3 && WideCharToMultiByte(CP_ACP, 0, argv[2], -1, resultPath, MAX_PATH, NULL, NULL) > 0) g_resultFile = resultPath;
+    if (argc >= 3) g_resultFile = argv[2];
 
     HMODULE module = LoadLibraryExW(argv[1], NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!module) return Result(2, "d7vk.dll could not be loaded", HRESULT_FROM_WIN32(GetLastError()));

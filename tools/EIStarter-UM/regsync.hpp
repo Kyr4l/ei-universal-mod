@@ -13,6 +13,7 @@
 
 #include "config.hpp"
 #include "mods.hpp"
+#include "platform.hpp"
 
 namespace launcher {
 
@@ -75,6 +76,23 @@ inline bool NormalizePaths(GameSettings& g) {
     return changed;
 }
 
+// The folders of Path Settings in a form the game can read (platform::AnsiSafePath: the short 8.3 form of a folder whose letters the ANSI code page lacks).
+// Returns true when something changed.
+inline bool AnsiSafeGamePaths(GameSettings& g, void (*log)(const std::string&) = nullptr) {
+    bool changed = false;
+    for (const char* key : {"Work Path", "CD-ROM Path", "Resources Path"}) {
+        const std::string v = g.GetString("Path Settings", key);
+        if (v.empty()) continue;
+        bool shortened = false;
+        const fs::path safe = platform::AnsiSafePath(U8Path(v), &shortened);
+        if (!shortened) continue;
+        const std::string s = WithSlash(safe.string());
+        g.SetString("Path Settings", key, s); changed = true;
+        if (log) log(std::string("Path Settings\\") + key + " = " + s + " (the short form of " + v + ": the ANSI code page cannot write it)");
+    }
+    return changed;
+}
+
 struct SyncResult { bool ok = true; std::string error; };
 
 // Writes the game settings the launcher changed since it read the clone (Options, path repairs, values a fresh installation has); a missing
@@ -121,12 +139,15 @@ inline int PushGameSettings(LauncherConfig& cfg, const std::string& file) {
 
 inline SyncResult SyncRegistry(LauncherConfig& cfg, const fs::path& launcherDir, const std::string& modFolder, void (*log)(const std::string&) = nullptr) {
     SyncResult r;
-    const std::string dir = WinPath(launcherDir.string());
+    // Engine\\dinput.dll and addon.dll read these in the ANSI code page: the short 8.3 forms when it lacks their letters (D:\\Игры on a Western Windows).
+    bool shortDir = false, shortMod = false;
+    const std::string dir = WinPath(platform::AnsiSafePath(launcherDir, &shortDir).string());
+    const std::string addonPath = WinPath(platform::AnsiSafePath(launcherDir / "mods" / U8Path(modFolder), &shortMod).string());
     if (!winreg::Set(kStarterKey, "path", winreg::Value::String(dir))) { r.ok = false; r.error = "cannot write the registry (HKCU\\" + std::string(kStarterKey) + ")"; return r; }
 
     // The addon options: AddonPath always, the others only when set (a missing value keeps the game's behaviour).
-    winreg::Set(kAddonKey, "AddonPath", winreg::Value::String(WinPath((launcherDir / "mods" / modFolder).string())));
-    if (log) log(std::string("HKCU\\") + kStarterKey + "\\path = " + dir + "; AddonPath = " + WinPath((launcherDir / "mods" / modFolder).string()));
+    winreg::Set(kAddonKey, "AddonPath", winreg::Value::String(addonPath));
+    if (log) log(std::string("HKCU\\") + kStarterKey + "\\path = " + dir + "; AddonPath = " + addonPath + (shortDir || shortMod ? " (short 8.3 forms: the ANSI code page cannot write the long ones)" : ""));
     const AddonOptions& a = cfg.addon;
     auto dword = [&](const char* name, int v, bool write) {
         if (!write) return;
@@ -153,6 +174,7 @@ inline SyncResult SyncRegistry(LauncherConfig& cfg, const fs::path& launcherDir,
     }
 
     // The game's own settings: what the launcher changed (the clone is created from Nival's key when it does not exist yet).
+    AnsiSafeGamePaths(cfg.game, log);
     const size_t n = CommitGameSettings(cfg, log);
     if (log) log("HKCU\\" + std::string(kCloneKey) + ": " + std::to_string(n) + " values written");
     return r;

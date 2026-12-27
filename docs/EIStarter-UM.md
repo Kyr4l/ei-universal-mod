@@ -100,7 +100,8 @@ Tested in the Wine rig on D7VK and on Wine's own ddraw: letterbox sizes, clicks 
 ## Building and testing
 
 `make win` (EIStarter-UM.exe, i686 MinGW, GLFW 3.3 from um-multitool's vendor folder), `make window` (um-window.asi), `make test STARTER=<an EIStarter folder>` (parsers against real
-mods / lang.ini / config round trip / registry sync on a stand-in), `./package.sh` (the zip).
+mods / lang.ini / config round trip / registry sync on a stand-in), `make test-wine STARTER=<an EIStarter folder> WINEPREFIX=<a scratch prefix>` (the same files
+in a folder named in Cyrillic and Thai, as a Windows program under Wine: it writes the registry of that prefix), `./package.sh` (the zip).
 
 Test rig (not in the repository): a dedicated Wine prefix with the game, the starter folder and Universal-Mod, `launch.sh` runs `EIStarter-UM.exe --play`
 (the launcher presses Play itself after 5 frames) on the hidden display with the audio on a null sink and collects `EIStarter-UM.log`, `addon.log`, `um.log`.
@@ -206,3 +207,24 @@ Tested in the launcher rig (2026-11-06): Universal Mod with Auto (check 1 s, D7V
 (`VK_ICD_FILENAMES` pointing nowhere: check step 4 fails, the game starts on Wine's ddraw); the "New Features" mod (no um.dll) with D7VK and
 Auto (um-window.asi loads `Engine\d7vk.dll`, menu drawn); anisotropy 16x vs off (the slanted path and the grass stay sharp with 16x);
 the native tests (DXVK_CONFIG text, which d7vk.dll a mod gets, the config round trip).
+
+## 0.3.1 (2026-12-27): folders with letters outside the ANSI code page (#93)
+
+In a folder like `D:\Игры\EIStarter-UM` the launcher listed no mod and wrote neither `EIStarter-UM.cfg` nor `EIStarter-UM.log`: its paths are UTF-8, and
+the files were opened with the ANSI code page's idea of the name (MinGW's `std::fstream` / `fopen` given a `std::string`), which named no file. This
+happened on every Windows, also a Russian one (UTF-8 is not code page 1251).
+
+* Every file (settings, log, `mod.config`, `config.reg`, `um.cfg`, `lang.ini`, the skin's images, the D7VK test's result) is opened through a UTF-8 path.
+* Windows' W functions where the launcher used the A ones: the `...` folder chooser (its choice was given in the ANSI code page), the click sound,
+  message boxes, the environment (`UM_D7VK`, the user's `DXVK_CONFIG`), the command line (`--dir`, `--screenshot`). `d7vk-check.exe` writes its result
+  file under a wide name.
+* The game, `Engine\dinput.dll`, `addon.dll` and `um.dll` read their folders in the ANSI code page. A folder the code page cannot write (Cyrillic on a
+  Western Windows, Thai on a Russian one) goes to them in its short 8.3 form (ASCII names like `EISTAR~1`): `EI_Starter\path`, `AddonPath`, the Path Settings
+  (Options then shows the short form after Play), `UM_D7VK`, and the game's program file and working folder. A folder it can write keeps its long name.
+  A drive without 8.3 names (switched off by the administrator) keeps the long one: the game cannot run from there.
+* The D7VK test's result file is removed after it is read (it stayed in `Engine\`: it was still open).
+
+Tested: `make test`, `make test-wine` under Wine 11 in code pages 1252, 1251 and 936 (mods found, cfg round trip, `um.cfg` edits, registry values and
+game folders in short ASCII forms that name the same folders, a Cyrillic-only folder kept long where the code page has Cyrillic, the environment), and
+the launcher itself in `C:\Игры-เกม\EIStarter-UM` of a clean prefix, on the hidden display: 0.3.0 found no mod (it offered to download Universal Mod)
+and wrote no cfg or log; 0.3.1 lists Universal Mod, writes both, runs the D7VK test and starts the game with `path` = `C:\____~R2S\EIST~JLR`.
