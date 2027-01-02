@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
 // The Options window: everything EIStarter's Options dialog offered (Graphics, Addon, Multiplayer, Camera, Paths, Utils), plus the window mode
-// (fullscreen / windowed / borderless windowed) and the launcher's own options. It edits a copy of the configuration; OK keeps it.
+// (fullscreen / windowed / borderless windowed), the renderer (D7VK or the game's own DirectDraw, renderer.hpp) and the launcher's own options. It edits a copy of the configuration; OK keeps it.
 #pragma once
 
 #include <imgui.h>
@@ -21,17 +21,31 @@ public:
     // Opens the window on a copy of `cfg`; `pathsTab`: start on the Paths tab (the game folder is missing).
     void Open(const LauncherConfig& cfg, bool pathsTab, const std::string& hint, const std::string& modCfg = {}) {
         edit_ = cfg;
-        modMsaa_ = !modCfg.empty() && LowerAscii(GetCfgLine(modCfg, "MSAA")) == "true";
         modBorderless_ = !modCfg.empty() && !GetCfgLine(modCfg, "BORDERLESS").empty();
         open_ = true; requestTab_ = pathsTab ? 4 : 0; hint_ = hint;
+        note_.clear(); pushArmed_ = false; d7vkKey_.clear();
         adapters_ = platform::Adapters();
-        resolutions_ = platform::Resolutions();
+        resolutions_ = offered_ = platform::Resolutions();
         const std::string cur = edit_.game.GetString("general settings", "videoresolution");
         bool have = cur.empty();
         for (const std::string& r : resolutions_) have = have || r == cur;
         if (!have) resolutions_.insert(resolutions_.begin(), cur);
     }
     bool IsOpen() const { return open_; }
+    void SetBackupFile(const std::string& path) { backupFile_ = path; }
+
+    // Utils > Pull / Push: done by the caller (main.cpp, regsync.hpp), which then calls Done.
+    enum class Request { None, Pull, Push, CheckD7vk };
+    Request TakeRequest() { const Request r = request_; request_ = Request::None; return r; }
+    // After a pull or a push: the game settings now in memory (a push replaces them) and the line shown under the buttons.
+    void Done(const LauncherConfig& cfg, const std::string& note, bool ok) {
+        edit_.game = cfg.game; edit_.gameBase = cfg.gameBase;
+        note_ = note; noteOk_ = ok;
+    }
+    // What the D7VK test would run on now (renderer.hpp D7vkCheckKey): a stored result for other files shows as "Not tested".
+    void SetD7vkKey(const std::string& key) { d7vkKey_ = key; }
+    // After Renderer > Test (run by the caller): the result.
+    void D7vkChecked(const RendererOptions& r) { edit_.renderer.checkKey = r.checkKey; edit_.renderer.checkCode = r.checkCode; edit_.renderer.checkText = r.checkText; }
 
     enum class Result { None, Ok, Cancel };
     // Draws the window (inside an ImGui frame); on OK `out` receives the edited configuration.
@@ -47,6 +61,7 @@ public:
             const float footer = ImGui::GetFrameHeightWithSpacing() + 4;
             if (ImGui::BeginTabBar("##tabs")) {
                 Tab(tx, "tabGraphics", "Graphics", 0, footer, [&] { Graphics(tx); });
+                Tab(tx, "tabRenderer", "Renderer", 6, footer, [&] { Renderer(tx); });
                 Tab(tx, "tabAddon", "Addon", 1, footer, [&] { Addon(tx); });
                 Tab(tx, "tabMultiplayer", "Multiplayer", 2, footer, [&] { Multiplayer(tx); });
                 Tab(tx, "tabCamera", "Camera", 3, footer, [&] { Camera(tx); });
@@ -114,9 +129,16 @@ private:
             ImGui::AlignTextToFramePadding();
             ImGui::TextUnformatted(tx.Get("Options", "lbResolution", "Resolution").c_str());
             ImGui::SameLine(150); ImGui::SetNextItemWidth(170);
-            if (ImGui::BeginCombo("##res", cur.c_str())) {
+            bool offered = cur.empty();                              // a stored size the screen has no 32-bit mode for: kept, but marked
+            for (const std::string& r : offered_) offered = offered || r == cur;
+            const std::string notOffered = tx.Get("Options", "resNotOffered", "not offered by this screen");
+            if (ImGui::BeginCombo("##res", offered ? cur.c_str() : (cur + " (" + notOffered + ")").c_str())) {
                 for (size_t k = 0; k < resolutions_.size(); ++k) if (ImGui::Selectable(resolutions_[k].c_str(), static_cast<int>(k) == ri)) g.SetString("general settings", "videoresolution", resolutions_[k]);
                 ImGui::EndCombo();
+            }
+            if (!offered) {
+                ImGui::SameLine(); ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.3f, 1.0f), "(!)");
+                if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tx.Get("Options", "tipResNotOffered", "Your screen has no 32-bit mode of this size: the game may not start.\nPick one from the list.").c_str());
             }
         }
         ImGui::Separator();
@@ -125,17 +147,18 @@ private:
         ImGui::TableNextColumn();
         // Window mode (the original had a FullScreen checkbox; borderless windowed is new).
         {
-            int mode = g.GetBool("general settings", "fullscreen") ? 0 : (edit_.borderless ? 2 : 1);
-            if (Combo(tx, "Window mode", "lbWindowMode", "cbbWindowMode", {"Fullscreen", "Windowed", "Borderless window"}, mode)) {
+            int mode = g.GetBool("general settings", "fullscreen") ? 0 : (edit_.borderless ? (edit_.borderlessScale ? 3 : 2) : 1);
+            if (Combo(tx, "Window mode", "lbWindowMode", "cbbWindowMode", {"Fullscreen", "Windowed", "Borderless window", "Borderless scaled"}, mode)) {
                 g.SetBool("general settings", "fullscreen", mode == 0);
-                edit_.borderless = mode == 2;
+                edit_.borderless = mode >= 2;
+                edit_.borderlessScale = mode == 3;
             }
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip(modBorderless_ ? "Keeps running when unfocused; the mouse stays inside.\nWritten to the mod's um.cfg at every Play." : "Keeps running when unfocused; the mouse stays inside.");
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(edit_.borderlessScale ? "Borderless scaled: the window covers the screen and a lower game resolution is scaled up to it (black bars keep the aspect ratio).\nSet the game resolution below your screen's in Video." : modBorderless_ ? "Keeps running when unfocused; the mouse stays inside.\nWritten to the mod's um.cfg at every Play." : "Keeps running when unfocused; the mouse stays inside.");
         }
         bool b;
         b = g.GetBool("general settings", "mipmapping"); if (Check(tx, "cbMipMapping", "Mip-Mapping", b)) g.SetBool("general settings", "mipmapping", b);
         b = g.GetBool("general settings", "antialiasing"); if (Check(tx, "cbAntialiasing", "Antialiasing", b)) g.SetBool("general settings", "antialiasing", b);
-        if (modMsaa_ && ImGui::IsItemHovered()) ImGui::SetTooltip("The mod's um.cfg has MSAA=true. Keep this off.");
+        if (edit_.renderer.msaa && edit_.renderer.mode != 2 && ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tx.Get("Options", "tipAntialiasingMsaa", "MSAA is on in the Renderer tab (D7VK). Keep this off.").c_str());
         b = g.GetBool("general settings", "dithering"); if (Check(tx, "cbDithering", "Dithering", b)) g.SetBool("general settings", "dithering", b);
         b = g.GetBool("general settings", "FPSIndependentCursor"); if (Check(tx, "cbFPSCursor", "FPS-independent cursor (not recommended)", b)) g.SetBool("general settings", "FPSIndependentCursor", b);
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Flickers with D7VK.");
@@ -159,6 +182,50 @@ private:
         Freq(tx, "Shadowing freq.", "lbShadowingFreq", "cbbShadowing", "SHADOWINGFREQ");
         ImGui::EndTable();
         }
+        labelWidth_ = 150; comboWidth_ = 170;
+    }
+    void Tip(const Texts& tx, const char* key, const char* english) { if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tx.Get("Options", key, english).c_str()); }
+    void Renderer(const Texts& tx) {
+        RendererOptions& r = edit_.renderer;
+        labelWidth_ = 110; comboWidth_ = 150;
+        Combo(tx, "Renderer", "lbRenderer", "cbbRenderer", {"Auto", "D7VK", "Native"}, r.mode);
+        Tip(tx, "tipRenderer", "Auto: D7VK if it is compatible with this PC, otherwise the game's own DirectDraw.\nD7VK: DirectDraw on Vulkan: faster, MSAA, anisotropy, Universal Mod's sun shadows.\nNative: the game's own DirectDraw.");
+        // The last test's result, and a button to run it now.
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(tx.Get("Options", "lbD7vkStatus", "D7VK status:").c_str());
+        ImGui::SameLine();
+        const bool stale = !d7vkKey_.empty() && r.checkKey != d7vkKey_; // d7vk.dll or the test program changed since
+        if (r.checkCode < 0 || stale) ImGui::TextDisabled("%s", tx.Get("Options", "d7vkUntested", "Not tested").c_str());
+        else if (r.checkCode == 0) ImGui::TextColored(ImVec4(0.5f, 0.85f, 0.5f, 1), "%s", tx.Get("Options", "d7vkCompatible", "Compatible").c_str());
+        else {
+            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "%s", tx.Get("Options", "d7vkIncompatible", "Not compatible").c_str());
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", r.checkText.c_str());
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton((tx.Get("Options", "btD7vkCheck", "Test") + "##d7vkCheck").c_str())) request_ = Request::CheckD7vk;
+        Tip(tx, "tipD7vkCheck", "Tests D7VK on this PC now (a few seconds).");
+        ImGui::Separator();
+        ImGui::BeginDisabled(r.mode == 2);
+        Check(tx, "cbMsaa", "MSAA", r.msaa);
+        Tip(tx, "tipMsaa", "Multisampling, up to 4x: smooth edges without blur.");
+        static const int kAniso[] = {0, 2, 4, 8, 16};
+        int a = 0;
+        for (int k = 0; k < 5; ++k) if (kAniso[k] == r.anisotropy) a = k;
+        if (Combo(tx, "Anisotropy", "lbAnisotropy", "cbbAnisotropy", {"Off", "2x", "4x", "8x", "16x"}, a)) r.anisotropy = kAniso[a];
+        Tip(tx, "tipAnisotropy", "Sharper ground and walls at a distance.");
+        Combo(tx, "V-sync", "lbVsync", "cbbVsync", {"Default", "On", "Off"}, r.vsync);
+        Tip(tx, "tipVsync", "Default: Engine\\dxvk.conf decides.");
+        const float x0 = ImGui::GetCursorPosX();
+        ImGui::AlignTextToFramePadding(); ImGui::TextUnformatted(tx.Get("Options", "lbFpsLimit", "FPS limit").c_str());
+        ImGui::SameLine(0, 0); ImGui::SetCursorPosX(x0 + labelWidth_); ImGui::SetNextItemWidth(comboWidth_);
+        ImGui::InputInt("##fpsLimit", &r.fpsLimit, 10, 30); r.fpsLimit = std::max(0, std::min(1000, r.fpsLimit));
+        Tip(tx, "tipFpsLimit", "0 = no limit.");
+        int l = r.frameLatency;
+        if (Combo(tx, "Latency", "lbLatency", "cbbLatency", {"Default", "1", "2", "3"}, l)) r.frameLatency = l;
+        Tip(tx, "tipLatency", "Frames prepared ahead. 1 = least input lag.");
+        Check(tx, "cbFpsOverlay", "FPS overlay", r.fpsOverlay);
+        Tip(tx, "tipFpsOverlay", "D7VK's frame rate counter, top left.");
+        ImGui::EndDisabled();
         labelWidth_ = 150; comboWidth_ = 170;
     }
     void Freq(const Texts& tx, const char* label, const char* key, const char* items, const char* name) {
@@ -223,7 +290,22 @@ private:
         std::snprintf(n, sizeof n, fmt, "PowerKeyboard"); Float("Power: keyboard", n, 0.01f);
         ImGui::TreePop();
     }
-    void Camera(const Texts&) {
+    void Camera(const Texts& tx) {
+        // The original CD release's camera (GOG's differs and is hard to use); the registry and the backup file are handled when OK is pressed (main.cpp).
+        if (ImGui::Button((tx.Get("Options", "btCameraOriginal", "Original camera") + "##camOriginal").c_str())) { edit_.game.RestoreOriginalCamera(); edit_.cameraRestored = true; }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tx.Get("Options", "tipCameraOriginal", "Replaces all camera settings with the values of the original CD release of the game.\nThe old values are kept in EIStarter-UM-camera-backup.txt.").c_str());
+        ImGui::SameLine();
+        const size_t differ = edit_.game.CameraDifferences().size();
+        if (differ == 0) ImGui::TextColored(ImVec4(0.5f, 0.85f, 0.5f, 1), "%s", tx.Get("Options", "camSame", "Same as the original.").c_str());
+        else {
+            char t[160]; std::snprintf(t, sizeof t, tx.Get("Options", "camCount", "%d values differ.").c_str(), static_cast<int>(differ)); ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", t);
+            if (ImGui::IsItemHovered()) { // which ones: yours -> original
+                std::string list;
+                for (const GameSettings::CameraDiff& d : edit_.game.CameraDifferenceDetails()) list += d.name + ": " + d.mine + " -> " + d.original + "\n";
+                ImGui::SetTooltip("%s", list.c_str());
+            }
+        }
+        ImGui::Separator();
         if (ImGui::TreeNodeEx("General", ImGuiTreeNodeFlags_DefaultOpen)) {
             Flag("Flip X axis", "CameraFlipXAxis"); Flag("Flip Y axis", "CameraFlipYAxis");
             Float("Clip distance: far", "FarClipDistance", 1.0f); Float("Clip distance: near", "NearClipDistance", 0.1f);
@@ -285,15 +367,39 @@ private:
         ImGui::Checkbox("Close when the game is up", &edit_.closeOnStart);
         ImGui::Checkbox("Debug log", &edit_.debugLog);
         ImGui::Checkbox("Check for mod updates at start", &edit_.checkUpdatesAtStart);
+        // The game's settings live in the registry (the game saves its Options menu there at its exit); EIStarter-UM-reg.cfg is a backup.
+        ImGui::Separator();
+        ImGui::TextDisabled("Game settings backup");
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("The game keeps its settings in the registry.\nEIStarter-UM-reg.cfg holds a copy.");
+        if (ImGui::Button("Pull from registry")) { request_ = Request::Pull; pushArmed_ = false; }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Registry -> EIStarter-UM-reg.cfg");
+        ImGui::SameLine();
+        std::error_code ec;
+        const bool haveFile = !backupFile_.empty() && fs::exists(backupFile_, ec);
+        if (!pushArmed_) {
+            ImGui::BeginDisabled(!haveFile);
+            if (ImGui::Button("Push to registry")) { pushArmed_ = true; note_.clear(); }
+            ImGui::EndDisabled();
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(haveFile ? "EIStarter-UM-reg.cfg -> registry\nReplaces the game's current settings." : "No EIStarter-UM-reg.cfg yet: Pull first.");
+        } else {
+            ImGui::AlignTextToFramePadding(); ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "Replace?");
+            ImGui::SameLine(); if (ImGui::Button("Yes##push")) { request_ = Request::Push; pushArmed_ = false; }
+            ImGui::SameLine(); if (ImGui::Button("No##push")) pushArmed_ = false;
+        }
+        if (!note_.empty()) ImGui::TextColored(noteOk_ ? ImVec4(0.5f, 0.85f, 0.5f, 1) : ImVec4(1, 0.5f, 0.4f, 1), "%s", note_.c_str());
     }
 
-    bool modMsaa_ = false, modBorderless_ = false;
+    bool modBorderless_ = false;
+    std::string d7vkKey_;
     float labelWidth_ = 150, comboWidth_ = 170;
     LauncherConfig edit_;
     bool open_ = false;
     int requestTab_ = -1;
     std::string hint_;
-    std::vector<std::string> adapters_, resolutions_;
+    std::string backupFile_, note_;
+    bool noteOk_ = true, pushArmed_ = false;
+    Request request_ = Request::None;
+    std::vector<std::string> adapters_, resolutions_, offered_;   // offered_: the screen's 32-bit modes (resolutions_ may add the stored one)
 };
 
 } // namespace launcher

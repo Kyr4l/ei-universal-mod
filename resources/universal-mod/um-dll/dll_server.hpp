@@ -4,7 +4,7 @@
 // "UM DLL Connector" tab (and `um-multitool dll`) connects to while the game runs. Off unless
 // DLL_SERVER_ENABLED=true in um.cfg. Only this computer can connect (the socket is bound to the loopback
 // address). It reports statistics, and is a debugger for the game (dll_debug.hpp): what reads is always
-// on; what changes the game (WRITE, POKE, breakpoints, CONSOLE send, CALL) needs DLL_SERVER_DEBUG=true as well.
+// on; what changes the game (WRITE, POKE, breakpoints, CONSOLE send, CALL, ENGINE) needs DLL_SERVER_DEBUG=true as well.
 //
 // SECURITY: there is no authentication; any program on this computer can connect. Reading already exposes
 // the game's memory. With DLL_SERVER_DEBUG, a client can write memory and, with CALL, run arbitrary code
@@ -56,10 +56,12 @@ static const int kMaxClients = 4;
 struct Host {
     const char* version = "";
     bool debugAllowed = false;                       // DLL_SERVER_DEBUG
+    std::string password;                            // DLL_SERVER_PASSWORD: the debug commands need `AUTH <password>` first; none set = no debug command at all
     std::string (*mapInfo)() = nullptr;              // the map the game shows, as key=value words
     std::string (*gameFunction)(uint32_t) = nullptr; // "sub_4A1F20+0x12" (or a known name) in game.exe, else ""
     uint32_t (*mainThread)() = nullptr;              // the thread that draws the frames, 0 when not known
     void (*log)(const char* level, const char* message) = nullptr;
+    int (*engineCommand)(const char* line, char* reply, int size) = nullptr;   // um-engine's UmEngineRig (null without um-engine): 1 = ok
 };
 
 // ---- um.log lines, for the clients that asked (SUB log on) ------------------------------------------
@@ -145,6 +147,8 @@ struct Client {
     std::string input;   // bytes received, up to the next '\n'
     std::string output;  // what is to be sent: answers and events
     bool logEvents = false, hitEvents = true;
+    bool authed = false;      // AUTH <password> was right
+    int authFailures = 0;
     LONG logSeq = 0, hitSeq = 0;
     std::vector<Watch> watches;
     int nextWatchId = 1;
@@ -229,6 +233,14 @@ private:
     void Ok(Client& c, const std::string& command, const std::string& text = "") { c.output += "OK " + command + (text.empty() ? "" : " " + text) + "\n"; }
     void Err(Client& c, const std::string& command, const std::string& why) { c.output += "ERR " + command + " " + why + "\n"; }
 
+    // The commands that change the game (WRITE / POKE / CALL / BP set / CONSOLE send / ENGINE except STATE) need DLL_SERVER_DEBUG, a password in um.cfg (DLL_SERVER_PASSWORD) and `AUTH <password>` on the connection.
+    bool DebugOk(const Client& c) const { return host_.debugAllowed && !host_.password.empty() && c.authed; }
+    void DebugDenied(Client& c, const std::string& cmd) {
+        if (!host_.debugAllowed) Err(c, cmd, "this needs DLL_SERVER_DEBUG=true in um.cfg");
+        else if (host_.password.empty()) Err(c, cmd, "this needs DLL_SERVER_PASSWORD in um.cfg (debug commands are refused without a password)");
+        else Err(c, cmd, "this needs AUTH <password> first");
+    }
+    void Auth(Client& c, const std::string& line);
     bool Handle(Client& c, const std::string& line);
     void Help(Client& c);
     void Info(Client& c);
@@ -253,6 +265,7 @@ private:
     void Vars(Client& c, const std::vector<std::string>& w);
     void Scripts(Client& c, const std::vector<std::string>& w);
     void ConsoleCommand(Client& c, const std::vector<std::string>& w);
+    void EngineCommand(Client& c, const std::vector<std::string>& w);
     void RefreshBreakpointThreads(bool all);
 };
 
@@ -292,8 +305,15 @@ inline void Server::Help(Client& c) {
         "CAMERA                                the game camera: position, rotation quaternion, the point it aims at",
         "CONSOLE lines [from] [max]            the in-game console's lines (from index from, default 0), and its input line",
         "CONSOLE send text                     types the text in the game window and presses Enter; refused while the console is closed  [debug]",
+        "ENGINE STATE                          um-engine's last world frame: shadow state, pads, D7VK result, frame time, camera, hour",
+        "ENGINE SHOT file.png [half]           saves the world as drawn at the end of the next world frame (no interface) as a PNG  [debug]",
+        "ENGINE CAM x y [dist [yaw]]           the camera over a map point, not following a unit (yaw in degrees)  [debug]",
+        "ENGINE PAUSE 0|1 / HOUR h             pauses the game clock / sets the world clock to hour h  [debug]",
+        "ENGINE SCRIPT text                    runs a mob script line in the client script VM (ConsoleFloat(x) prints a value)  [debug]",
+        "                                      (ENGINE commands run on the game's thread at the end of its next world frame: 5 s at most)",
         "BYE                                   closes the connection",
-        "[debug]: needs DLL_SERVER_DEBUG=true in um.cfg",
+        "AUTH password                         unlocks the [debug] commands on this connection (DLL_SERVER_PASSWORD in um.cfg)",
+        "[debug]: needs DLL_SERVER_DEBUG=true and DLL_SERVER_PASSWORD in um.cfg, and AUTH",
     };
     for (const char* l : lines) Row(c, "HELP", Quote(l));
     Ok(c, "HELP");
@@ -722,7 +742,7 @@ inline void Server::Breakpoints(Client& c, const std::vector<std::string>& w) {
         for (const auto& s : sites) Row(c, "BP", "eip=" + Hex(s.second) + " count=" + std::to_string(s.first) + " sym=" + Quote(Where(s.second)));
         return Ok(c, "BP", "sites=" + std::to_string(sites.size()));
     }
-    if (!host_.debugAllowed) return Err(c, "BP", "breakpoints need DLL_SERVER_DEBUG=true in um.cfg");
+    if (!DebugOk(c)) return DebugDenied(c, "BP");
     if (sub == "clear") {
         if (w.size() < 3) return Err(c, "BP", "usage: BP clear slot|all");
         for (int i = 0; i < kBpSlots; ++i)
@@ -800,7 +820,7 @@ inline void RunQueuedCalls() {
 }
 
 inline void Server::Call(Client& c, const std::vector<std::string>& w) {
-    if (!host_.debugAllowed) return Err(c, "CALL", "calling needs DLL_SERVER_DEBUG=true in um.cfg");
+    if (!DebugOk(c)) return DebugDenied(c, "CALL");
     if (!host_.mainThread || !host_.mainThread()) return Err(c, "CALL", "the game's main thread is not known yet (no frame drawn)");
     auto* q = new QueuedCall;
     bool convGiven = false, thisGiven = false;
@@ -855,7 +875,7 @@ inline void Server::Call(Client& c, const std::vector<std::string>& w) {
 
 inline void Server::Write(Client& c, const std::vector<std::string>& w, bool typed) {
     const char* cmd = typed ? "POKE" : "WRITE";
-    if (!host_.debugAllowed) return Err(c, cmd, "writing needs DLL_SERVER_DEBUG=true in um.cfg");
+    if (!DebugOk(c)) return DebugDenied(c, cmd);
     uint32_t address;
     if (w.size() < (typed ? 4u : 3u) || !ParseAddress(w[1], address)) return Err(c, cmd, typed ? "usage: POKE addr type value" : "usage: WRITE addr hexbytes");
     std::vector<uint8_t> bytes, mask;
@@ -1016,7 +1036,7 @@ inline void Server::ConsoleCommand(Client& c, const std::vector<std::string>& w)
         return Ok(c, "CONSOLE", "count=" + std::to_string(count) + " open=" + (dllgame::ConsoleOpen() ? "1" : "0") + " input=" + Quote(input));
     }
     if (sub == "send") {
-        if (!host_.debugAllowed) return Err(c, "CONSOLE", "sending needs DLL_SERVER_DEBUG=true in um.cfg");
+        if (!DebugOk(c)) return DebugDenied(c, "CONSOLE");
         if (w.size() < 3) return Err(c, "CONSOLE", "usage: CONSOLE send text");
         std::string text = w[2];
         for (size_t i = 3; i < w.size(); ++i) text += " " + w[i];
@@ -1028,13 +1048,57 @@ inline void Server::ConsoleCommand(Client& c, const std::vector<std::string>& w)
     Err(c, "CONSOLE", "usage: CONSOLE lines [from] [max] / CONSOLE send text");
 }
 
+inline void Server::EngineCommand(Client& c, const std::vector<std::string>& w) {
+    if (w.size() < 2) return Err(c, "ENGINE", "usage: ENGINE STATE | SHOT file.png | CAM x y [dist [yaw]] | PAUSE 0|1 | HOUR h | SCRIPT text");
+    if (!host_.engineCommand) return Err(c, "ENGINE", "um-engine is not loaded (UM_ENGINE=false) or has no rig commands");
+    std::string verb = w[1];
+    for (char& ch : verb) ch = static_cast<char>(toupper(static_cast<unsigned char>(ch)));
+    if (verb != "STATE" && !DebugOk(c)) return DebugDenied(c, "ENGINE");
+    std::string line = verb;
+    for (size_t i = 2; i < w.size(); ++i) line += " " + w[i];
+    char reply[1024] = "";
+    const int ok = host_.engineCommand(line.c_str(), reply, sizeof(reply));
+    if (verb != "STATE") Log("INFO", "DLL server: ENGINE " + line);
+    if (ok) Ok(c, "ENGINE", reply);
+    else Err(c, "ENGINE", reply);
+}
+
+// A browser page (fetch / XHR to 127.0.0.1, DNS rebinding) can only speak HTTP: its request line and headers are never a command of this protocol, and its body would be taken as
+// commands (WRITE / CALL). The first line of that kind ends the connection before anything is executed.
+inline bool LooksLikeHttp(const std::string& line) {
+    static const char* const kVerbs[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", "CONNECT ", "TRACE ", "HOST:", "ORIGIN:", "USER-AGENT:", "CONTENT-LENGTH:", "CONTENT-TYPE:", "SEC-FETCH" };
+    std::string up;
+    for (size_t i = 0; i < line.size() && i < 24; ++i) up += static_cast<char>(toupper(static_cast<unsigned char>(line[i])));
+    for (const char* verb : kVerbs) if (up.compare(0, std::strlen(verb), verb) == 0) return true;
+    return line.find(" HTTP/1.") != std::string::npos;
+}
+
+// AUTH <password>: the rest of the line after the command word is the password (spaces allowed). Compared without stopping at the first difference; a wrong one is answered after a pause and the
+// third in a row ends the connection. The password is never written to um.log.
+inline void Server::Auth(Client& c, const std::string& line) {
+    if (host_.password.empty()) return Err(c, "AUTH", "no DLL_SERVER_PASSWORD is set in um.cfg");
+    size_t at = 0;
+    while (at < line.size() && line[at] != ' ' && line[at] != '\t') ++at;
+    while (at < line.size() && (line[at] == ' ' || line[at] == '\t')) ++at;
+    const std::string given = line.substr(at);
+    unsigned diff = static_cast<unsigned>(given.size() ^ host_.password.size());
+    for (size_t i = 0; i < given.size(); ++i) diff |= static_cast<unsigned char>(given[i]) ^ static_cast<unsigned char>(host_.password[i % host_.password.size()]);
+    if (diff == 0) { c.authed = true; c.authFailures = 0; return Ok(c, "AUTH"); }
+    ++c.authFailures;
+    Sleep(400);
+    Log("WARN", "DLL server: a wrong password was given (" + std::to_string(c.authFailures) + ")");
+    Err(c, "AUTH", "wrong password");
+}
+
 inline bool Server::Handle(Client& c, const std::string& line) {
+    if (LooksLikeHttp(line)) { Log("WARN", "DLL server: an HTTP request (a web page?) was refused and its connection closed"); return false; }
     std::vector<std::string> w = Split(line);
     if (w.empty()) return true;
     for (char& ch : w[0]) ch = static_cast<char>(toupper(static_cast<unsigned char>(ch)));
     const std::string cmd = w[0];
     if (cmd == "PING") Ok(c, "PING");
     else if (cmd == "BYE") return false;
+    else if (cmd == "AUTH") { Auth(c, line); if (c.authFailures >= 3) return false; }
     else if (cmd == "HELP") Help(c);
     else if (cmd == "INFO") Info(c);
     else if (cmd == "MAP") Ok(c, "MAP", host_.mapInfo ? host_.mapInfo() : "");
@@ -1065,6 +1129,7 @@ inline bool Server::Handle(Client& c, const std::string& line) {
     else if (cmd == "VARS") Vars(c, w);
     else if (cmd == "SCRIPTS") Scripts(c, w);
     else if (cmd == "CONSOLE") ConsoleCommand(c, w);
+    else if (cmd == "ENGINE") EngineCommand(c, w);
     else if (cmd == "CAMERA") {
         dllgame::Camera cam;
         char text[256];
@@ -1182,8 +1247,8 @@ inline void Server::Run(int port) {
                     DWORD timeoutMs = 5000; // a client that stops reading is dropped
                     setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&timeoutMs), sizeof(timeoutMs));
                     char hello[160];
-                    snprintf(hello, sizeof(hello), "HELLO um.dll version=%s proto=%d pid=%lu debug=%s\n", host_.version, kProtocol,
-                             static_cast<unsigned long>(GetCurrentProcessId()), host_.debugAllowed ? "on" : "off");
+                    snprintf(hello, sizeof(hello), "HELLO um.dll version=%s proto=%d pid=%lu debug=%s auth=%s\n", host_.version, kProtocol,
+                             static_cast<unsigned long>(GetCurrentProcessId()), host_.debugAllowed ? "on" : "off", host_.password.empty() ? "none" : "password");
                     Client c;
                     c.socket = s;
                     c.hitSeq = g_hitCount;

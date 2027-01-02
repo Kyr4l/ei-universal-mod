@@ -1,0 +1,14 @@
+Oczyœæ drogê do jaskini
+Musisz pozbyæ siê ogrów strzeg¹cych drogi do jaskini!
+#subobj  1
+Wyeliminuj ogry po prawej stronie drogi
+Prawej strony drogi strzeg¹ dwa ogry. Zabij je!
+#subobj  2
+Wyeliminuj ogry po lewej stronie drogi
+Tej drogi strze¿e tylko jeden ogr. Zabij go!
+#subobj  3
+Zabij ogra stra¿nika
+Ten ogr pilnuje wejœcia. Wiesz, co robiæ.
+#subobj  4
+Otwórz wejœcie do jaskini
+U¿yj dŸwigni obok wejœcia, aby je otworzyæ.

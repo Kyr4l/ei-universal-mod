@@ -1,0 +1,14 @@
+[£atwe] Zwiadowcy Khadaganu
+#show Hero
+#show Marshal
+#CAMERA 11
+#phrase Marshal  1
+W³aœnie otrzyma³em meldunek, z którego wynika, ¿e drugi portal zosta³ uruchomiony!
+#phrase Hero  2
+Jaki portal? W mieœcie jest jeszcze jakiœ oprócz tego?
+#phrase Marshal  3
+Na wschodzie jest opuszczony portal. S¹dziliœmy, ¿e jest zepsuty, ale najwyraŸniej komuœ uda³o siê go ponownie uruchomiæ!
+#phrase Marshal  4
+I najwyraŸniej Imperium Khadagañskie szykuje inwazjê: wys³a³o zwiadowców, ¿eby zbadali Jigran. Jeœli ich wyeliminujesz i zamkniesz portal, mo¿e zyskamy doœæ czasu, by przygotowaæ obronê, gdyby kiedyœ spróbowali wróciæ...
+#phrase Hero 5
+Skoro to zwiadowcy, to chyba nie powinni byæ a¿ tak silni. Myœlê, ¿e dam radê...

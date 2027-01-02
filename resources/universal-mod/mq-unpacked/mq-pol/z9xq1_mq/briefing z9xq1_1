@@ -1,0 +1,16 @@
+[Trudne] Prawda i opowieœci o Martwym Mieœcie
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Wszyscy znaj¹ legendê o Wybrañcu rozmawiaj¹cym ze smokiem w Martwym Mieœcie, tak samo jak wiedz¹ o mieczu, który stamt¹d przyniós³ - magicznym, a do tego ¿elaznym!
+#phrase Hero  2
+Jak myœlisz, Rivarze, co w tym jest prawd¹, a co jedynie naszym wymys³em?
+#phrase Nsheriff  3
+Szczerze mówi¹c, nie wiem. Widzia³em ten miecz na w³asne oczy, ale nigdy nie spotka³em smoka. Mo¿e to tylko opowieœæ. Zamierzasz spróbowaæ zapuœciæ siê do Martwego Miasta?
+#phrase Hero  4
+No có¿... W³aœciwie tak. Mówi¹, ¿e na starym cmentarzu jest krypta i mo¿na tam znaleŸæ coœ cennego.
+#phrase Nsheriff  5
+To ju¿ zale¿y od ciebie. Nie bêdê ciê zniechêca³, ale powiem ci jedno: zanim wejdziesz do krypty, wejdŸ na Samotn¹ Górê. Kto wie, mo¿e naprawdê mieszka tam jakiœ stary smok? I mo¿e nie spodoba mu siê, jeœli zaczniesz krêciæ siê po jego domenie, nawet siê wczeœniej nie witaj¹c?
+#phrase Nsheriff  6
+Krótko mówi¹c, po prostu uwa¿aj, dobrze?

@@ -1,0 +1,14 @@
+[£atwe] K³usownicy w ksi¹¿êcych ³owiskach!
+#show Hero
+#show Huber
+#CAMERA 3 30 3 1
+#phrase Huber  1
+Ksi¹¿ê poleci³ mi zaj¹æ siê pewnym problemem. K³usownicy poluj¹cy w ksi¹¿êcych ³owiskach... trzeba temu po³o¿yæ kres!
+#phrase Huber  2
+Stra¿ miejska donosi, ¿e odkry³a jelenie zabite na terenach ³owieckich za miastem. Najlepiej zacz¹æ tam, ¿eby znaleŸæ tych k³usowników.
+#phrase Huber  3
+Musisz zrozumieæ, ¿e troski ksiêcia s¹ tak¿e moimi, bo ³owiska wokó³ miasta utrzymuj¹ równie¿ nas. Nie mo¿emy sobie pozwoliæ, by dzieliæ te tereny z obcymi.
+#phrase Hero  1
+Dobrze, pójdê przepêdziæ tych k³usowników. Ale musi z tego byæ dla mnie coœ wiêcej ni¿ miska ciep³ej zupy po powrocie!
+#phrase Huber  4
+Oczywiœcie, mój przyjacielu, ksi¹¿ê jest dobry i hojny dla swoich sprzymierzeñców! O ile s³u¿¹ mu wiernie.

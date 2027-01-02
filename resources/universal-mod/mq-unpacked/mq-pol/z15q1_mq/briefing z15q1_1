@@ -1,0 +1,12 @@
+Królowa paj¹ków
+#show Hero
+#show Glav
+#CAMERA 9
+#phrase Glav  1
+Nasi zwiadowcy donosz¹, ¿e Khadaganianie schwytali królow¹ paj¹ków i hoduj¹ paj¹ki ³owcze.
+#phrase Hero  1
+Jakby tych szkodników by³o ju¿ za ma³o...
+#phrase Glav  2
+Jest nas niewielu, a jeœli te paj¹ki wzmocni¹ si³y Imperium Khadagañskiego, nie zdo³amy ich powstrzymaæ!
+#phrase Glav  3
+Musisz pokrzy¿owaæ ich plany, inaczej zginiemy!

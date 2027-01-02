@@ -1,0 +1,12 @@
+[Œrednie] Karansul potrzebuje pomocy
+#show Hero
+#show Huber
+#CAMERA 3 30 3 1
+#phrase Huber  1
+Mój dobry przyjaciel, kupiec Karansul, poprosi³ mnie o... no... pewnego rodzaju przys³ugê. Martwi siê, ¿e jego warsztaty na wschodnim brzegu jeziora przesta³y dzia³aæ.
+#phrase Huber  2
+Od dawna nie ma stamt¹d ani dostaw, ani ¿adnych wieœci, wiêc nikt nie wie, co siê dzieje. Karansul poprosi³ mnie o pomoc w tej sprawie, a ja z kolei proszê ciebie, ¿ebyœ siê tym zaj¹³.
+#phrase Huber  3
+Rozumiesz, ¿e k³opoty mojego przyjaciela bardzo mnie niepokoj¹, a zaniepokojony gubernator potrafi uprzykrzyæ ¿ycie wszystkim, którzy mu podlegaj¹!
+#phrase Huber  4
+Dlatego w twoim w³asnym interesie bêdzie udaæ siê do W³oœci Karansula, znaleŸæ przyczynê tego stanu rzeczy, a potem j¹ usun¹æ!

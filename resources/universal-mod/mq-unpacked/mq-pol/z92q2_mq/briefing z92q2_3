@@ -1,0 +1,10 @@
+Smoki nie ¿yj¹!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Wiedzia³em, ¿e te m³ode smoki s¹ ca³kiem niegroŸne!
+#phrase Hero  2
+Ca³kiem niegroŸne?... Te smoki omal nie zjad³y mnie na œniadanie! Mia³em mnóstwo szczêœcia, ¿e zdo³a³em ujœæ z ¿yciem!
+#phrase Merc1  3
+Wybacz, nie wiedzia³em, ¿e te potwory s¹ a¿ tak niebezpieczne! W przysz³oœci musimy byæ lepiej przygotowani!

@@ -1,0 +1,18 @@
+[Trudne] Stare kopalnie odkrywkowe
+#show Hero
+#show Huber
+#CAMERA 2
+#phrase Hero  1
+Wasza Ekscelencjo, czy nie mielibyœcie przypadkiem dla mnie jakiegoœ zadania? Nawet nie bêdê prosi³ o zap³atê. Dla mnie najwa¿niejsze jest zdobywanie doœwiadczenia.
+#phrase Huber  2
+Och, podoba mi siê twoje podejœcie. Tak, tak, idealnie jest, gdy ludzie chc¹ ryzykowaæ za darmo. Oczywiœcie, ¿e mam dla ciebie zadanie!
+#phrase Huber  3
+Bud¿et naszej prowincji jest ostatnio nieco... napiêty, wiêc postanowi³em wznowiæ prace w starych kopalniach odkrywkowych. Problem w tym, ¿e najpierw musimy oczyœciæ je ze wszystkich potworów, które siê tam lêgn¹!
+#phrase Hero  4
+Dobrze, tylko dajcie mi klucz do bramy, a zajmê siê tym!
+#phrase Huber  5
+No có¿, tu te¿ jest problem... Jakiœ czas temu rozkaza³em ukryæ klucz w dolinie zaczynaj¹cej siê na pó³nocny zachód od obozu wojskowego. Ale teraz podobno po dolinie kr¹¿y stado wœciek³ych tygrysów i nie pozwala moim s³ugom wejœæ po klucz. Bêdziesz wiêc musia³ zdobyæ go sam!
+#phrase Huber  6
+A skoro ju¿ o tym mowa, czemu przy okazji nie pozby³byœ siê tak¿e tych tygrysów? Kaza³em zrobiæ to ¿o³nierzom z obozu, ale oœmielili siê zbuntowaæ - rzekomo nie wyp³acono im ¿o³du! Ach, có¿ za nêdzna postawa, nie s¹dzisz?
+#phrase Hero  7
+Nie... Och, to znaczy, tak, oczywiœcie macie racjê, Wasza Ekscelencjo. I nie martwcie siê o tygrysy ani stare kopalnie, wszystko zostanie zrobione ku waszemu zadowoleniu!

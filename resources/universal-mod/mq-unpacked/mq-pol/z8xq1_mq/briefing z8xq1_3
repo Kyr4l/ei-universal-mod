@@ -1,0 +1,11 @@
+Trzy ogry nie ¿yj¹!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Dobra robota! To powinno poprawiæ nasz¹ pozycjê w walce z Orkami.
+#phrase Hero  2
+To te¿ nie by³o ³atwe. O ma³o nie kosztowa³o mnie to ¿ycia!
+#phrase Merc1  3
+No có¿... na szczêœcie tak siê nie sta³o i mo¿esz nadal nas wspieraæ. Wiêkszoœæ tego, co znalaz³eœ, jest bezwartoœciowa. Jednak Ksiêga ABC Orków ma dla nas wielk¹ wartoœæ!
+Masz, oto twoja nagroda w z³ocie!

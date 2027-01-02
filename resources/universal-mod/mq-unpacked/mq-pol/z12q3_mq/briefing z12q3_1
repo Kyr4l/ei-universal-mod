@@ -1,0 +1,14 @@
+[Trudne] Kapitan Tilvar zagin¹³!
+#show Hero
+#show Huber
+#CAMERA 3 20 3.5 1
+#phrase Huber  1
+Bardzo siê martwiê o kapitana Tilvara! Odk¹d wys³a³em go z oddzia³em, ¿eby wybi³ tych wszystkich Robalog³owych w pobli¿u kopalñ, nie mam od niego ¿adnych wieœci!
+#phrase Huber  2
+Potrzebujê cz³owieka, który bêdzie gotów ruszyæ na pó³noc przez jezioro i dowiedzieæ siê, co siê z nim sta³o. I s¹dzê, ¿e ty w³aœnie mo¿esz byæ tym cz³owiekiem!
+#phrase Hero  3
+To dla mnie zaszczyt, Wasza Ekscelencjo! Ale chcia³bym zrozumieæ jedn¹ rzecz: czy Robalog³owi nie ¿yj¹ przypadkiem pod ziemi¹? Spodziewacie siê, ¿e zejdê pod ziemiê i bêdê walczy³ z nimi tam na dole?
+#phrase Huber  4
+Ale¿ nie, niech te koszmarne stwory siedz¹ w swoich katakumbach tak d³ugo, jak im siê podoba! Tilvarowi kaza³em zabiæ tylko te, które oœmieli³y siê wyjœæ na powierzchniê!
+#phrase Huber  5
+Ty tak¿e mo¿esz wzi¹æ udzia³ w tym przedsiêwziêciu - a jeœli potwierdz¹ siê moje najgorsze obawy, bêdziesz musia³ dokoñczyæ tê robotê sam. Nie mogê obiecaæ ci nagrody, ale doœwiadczenie, które zdobêdziesz, bêdzie bezcenne!

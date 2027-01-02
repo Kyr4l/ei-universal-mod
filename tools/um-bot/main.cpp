@@ -40,7 +40,7 @@
 #include <fstream>
 #include <iterator>
 
-static const char* const kVersion = "0.1.30";
+static const char* const kVersion = "0.1.35";
 
 
 struct App {
@@ -60,6 +60,8 @@ struct App {
     std::string dbFor;                // the database choice + character it was looked for
     std::string dbPath;               // the file it was loaded from ("" = none found)
     bool dbLoaded = false;
+    gamefiles::Files files;           // the mod's and the game's folders (the zones' map files)
+    std::string filesFor;             // the settings + character they were found for
     void Log(const std::string& s, bool toFile = true) {
         if (toFile) net::BotLogLine(s);
         log.push_back(s);
@@ -125,6 +127,14 @@ static int FindHealSpellSlot(const mp::Character& ch, const items::Database& db)
         if (sp && sp->kind == 0x3002 && sp->b < db.spells.size() && Lower(db.spells[sp->b].code) == "healing") return static_cast<int>(i);
     }
     return -1;
+}
+
+// The range of the weapon in hand (database column Range: bows 10-18, crossbows 12-22; 0 = melee or no database).
+static float WieldedRange(const mp::Character& ch, const items::Database& db) {
+    if (ch.members.empty()) return 0;
+    const auto& weapons = db.List(items::Category::Weapons);
+    const mp::Object* o = FindObject(ch, mp::WieldedId(ch.members[0]));
+    return o && o->kind == 0x3004 && o->b < weapons.size() ? weapons[o->b].n[23] : 0.0f;
 }
 
 // The spells the client casts: the Healing spell.
@@ -345,6 +355,12 @@ static void EnsureDb(App& app) { // (re)load the database when the choice or the
     app.dbPath = LoadDb(app.cfg, app.db);
     app.dbLoaded = !app.dbPath.empty();
 }
+static void EnsureFiles(App& app) { // (re)find the mod and game folders when the settings or the character changed (the search reads the Wine prefixes: once per change)
+    const std::string key = app.cfg.gameDir + "|" + app.cfg.modDir + "|" + app.cfg.character;
+    if (app.filesFor == key) return;
+    app.filesFor = key;
+    app.files = gamefiles::Detect(app.cfg.modDir, app.cfg.gameDir, app.cfg.character);
+}
 static void SetHealing(App& app) { // the healing potion's belt slot (from the database), and the heal-the-host setting
     EnsureDb(app);
     if (app.dbLoaded) { const int slot = FindHealPotionSlot(app.character, app.db); if (slot >= 0) app.client.potionSlot = slot; SetSpellSlots(app.client, app.character, app.db, app.cfg); }
@@ -360,6 +376,7 @@ static void StartConnection(App& app) {
         const mp::Member& m = app.character.members[0];
         app.client.SetCharacter(m.strings[0], m.strings[4], m.u0, MpRaw(app.characterFor));
     }
+    EnsureFiles(app); app.client.SetGameFiles(app.files); // the zones' navigation graphs
     app.client.Connect(app.cfg.host, app.cfg.port);
 }
 static void ConnectionPanel(App& app) {
@@ -436,6 +453,24 @@ static void ConnectionPanel(App& app) {
         std::string dbPicked;
         if (ImGui::Button("Database...") && ui::PickFile(dbPicked)) { c.database = dbPicked; app.dirty = true; }
         if (!app.dbLoaded) ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", i18n::Tr("No database found: no item names, and the bot cannot tell which belt potion heals. Choose database.res or databaselmp.res."));
+    }
+    EnsureFiles(app);
+    { // the game's and the mod's folders: the zones' map files (navigation graphs), the mod's copy first
+        auto folderRow = [&](const char* id, std::string& value, const std::string& found, const char* hint, const char* tip, const char* button) {
+            char buf[1024];
+            std::snprintf(buf, sizeof buf, "%s", value.c_str());
+            ImGui::SetNextItemWidth(-160);
+            if (ImGui::InputTextWithHint(id, found.empty() ? hint : found.c_str(), buf, sizeof buf, ImGuiInputTextFlags_EnterReturnsTrue)) { value = buf; app.dirty = true; }
+            Tip(tip);
+            ImGui::SameLine();
+            std::string picked;
+            if (ImGui::Button(button) && ui::PickFolder(picked)) { value = picked; app.dirty = true; }
+        };
+        folderRow("##gamedir", c.gameDir, app.files.gameDir, "the game folder: not found", "The original game's folder (game.exe, maps, res): the zones' maps the mod does not change.\n"
+                  "Empty: found by itself (the game's registry path; on Linux inside the Wine and Lutris prefixes). The bot reads it, never writes it.", "Game folder...");
+        folderRow("##moddir", c.modDir, app.files.modDir, "the mod folder: none", "The mod's folder (its maps and res come before the game's).\n"
+                  "Empty: the folder above the character's mp folder (Universal-Mod for Universal-Mod/mp/10.mp).", "Mod folder...");
+        if (!app.files.Any()) ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", i18n::Tr("No game or mod folder found: no zone maps (the bot then relies on the server's paths alone)."));
     }
     if (app.characterFor != c.character) { // (re)load it
         app.characterFor = c.character;
@@ -621,11 +656,7 @@ static void Sonar(const net::Client& c, float size, float range) {
 static void StatusPanel(App& app) {
     const bool on = app.client.state == net::Client::State::Accepted;
     app.client.followDistance = app.cfg.followDistance;
-    app.client.weaponRange = 0; // the wielded weapon's range (database column Range)
-    if (app.dbLoaded && !app.character.members.empty()) {
-        const auto& weapons = app.db.List(items::Category::Weapons);
-        for (uint32_t id : app.character.members[0].lists[0]) if (const mp::Object* o = shop::FindObject(app.character, id)) if (o->kind == 0x3004 && o->b < weapons.size()) { app.client.weaponRange = weapons[o->b].n[23]; break; }
-    }
+    app.client.weaponRange = app.dbLoaded ? WieldedRange(app.character, app.db) : 0.0f;
     app.client.pace = app.cfg.pace == bot::Pace::AlwaysWalk ? 2 : 3;
     app.client.engagement = static_cast<int>(app.cfg.engagement); // Passive / Defensive / Aggressive
     app.client.healSelfBelow = app.cfg.healSelfBelow; app.client.usePotions = app.cfg.usePotions;
@@ -846,7 +877,10 @@ int main(int argc, char** argv) {
             { items::Database& db = shopDb; // the healing potion's slot, and the Healing spell's
               if (!dbf.empty() && !ch.members.empty()) { const int ps = FindHealPotionSlot(ch, db); if (ps >= 0) client.potionSlot = ps; SetSpellSlots(client, ch, db, cfg); }
               client.healHostBelow = cfg.healPlayerBelow;
-              std::printf("database: %s, healing potion slot %d, Healing spell slot %d\n", dbf.empty() ? "none found" : dbf.c_str(), client.potionSlot, client.healSpellSlot); }
+              client.weaponRange = dbf.empty() ? 0.0f : WieldedRange(ch, db);
+              std::printf("database: %s, healing potion slot %d, Healing spell slot %d, weapon range %.1f\n", dbf.empty() ? "none found" : dbf.c_str(), client.potionSlot, client.healSpellSlot, client.weaponRange); }
+            { const gamefiles::Files gf = gamefiles::Detect(cfg.modDir, cfg.gameDir, cfg.character); // the zones' navigation graphs
+              std::printf("game files: %s\n", gf.Any() ? gf.Describe().c_str() : "none found (no map features)"); client.SetGameFiles(gf); }
             if (std::getenv("UM_BOT_NOSPELL")) client.healSpellSlot = -1; // research: potion only
             if (std::getenv("UM_BOT_NOPOTION")) client.usePotions = false; // research: spell only
             client.leash = cfg.leashDistance; client.priority = static_cast<int>(cfg.priority); client.matchPace = cfg.pace == bot::Pace::MatchPlayer;
@@ -868,7 +902,7 @@ int main(int argc, char** argv) {
                 client.Update();
                 if (client.holdEntry && !shopped && client.joined && (!client.chosenQuest.empty() || !client.quests.empty())) { // the shop visit
                     const unsigned seed = std::getenv("UM_BOT_SHOPSEED") ? static_cast<unsigned>(std::atoi(std::getenv("UM_BOT_SHOPSEED"))) : 1u;
-                    if (!dbf.empty() && !ch.members.empty()) { const std::string said = DoCamp(ch, shopDb, cfg, client, seed, cfg.character); if (!said.empty()) std::printf("%s\n", said.c_str()); }
+                    if (!dbf.empty() && !ch.members.empty()) { const std::string said = DoCamp(ch, shopDb, cfg, client, seed, cfg.character); if (!said.empty()) std::printf("%s\n", said.c_str()); client.weaponRange = WieldedRange(ch, shopDb); }
                     shopped = true; client.holdEntry = false;
                 }
                 if (client.reconnect && client.state == net::Client::State::Idle) { // as the window does after leaving the world
@@ -946,6 +980,9 @@ int main(int argc, char** argv) {
                     double a = 0; char nm[64] = ""; unsigned en = 0; std::sscanf(mp_, "%lf,%63[^,],%u", &a, nm, &en);
                     if (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() > a) { client.ChangeMapByName(nm, en); mapSent = true; std::printf("sent ChangeMapByName %s %u\n", nm, en); std::fflush(stdout); }
                 }
+                static bool leaderSent = false; // research: UM_BOT_LEADER=<secs>: 0x39 SetLeader(our hero, the host's hero) at that time (the server's own follow)
+                if (const char* ld = std::getenv("UM_BOT_LEADER"); ld && !leaderSent && client.worldUnit && client.HostUnit() &&
+                    std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() > std::atof(ld)) { client.SetLeader(client.worldUnit, client.HostUnit()); leaderSent = true; }
                 static int moves = 0; // research: UM_BOT_MOVE="x,y;x,y;..." once in the world, one every 8 s
                 static auto movedAt = std::chrono::steady_clock::now();
                 if (const char* mv = std::getenv("UM_BOT_MOVE"); mv && client.worldUnit &&

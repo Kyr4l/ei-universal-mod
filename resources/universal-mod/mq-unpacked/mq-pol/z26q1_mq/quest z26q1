@@ -1,0 +1,14 @@
+Otwórz portal
+ZnajdŸ klucze, aby otworzyæ bramy i uruchomiæ portal.
+#subobj  1
+ZnajdŸ klucz do bram
+Potrzebujesz klucza, ¿eby dotrzeæ do drugiej czêœci jaskini. Powinien byæ w skrzyni niedaleko wejœcia.
+#subobj  2
+Otwórz bramy
+Gdy zdobêdziesz klucz, otwórz obie bramy, a nastêpnie poszukaj klucza do portalu.
+#subobj  3
+ZnajdŸ klucz do portalu
+Portalu nie mo¿na uruchomiæ bez w³aœciwego klucza. Powinien byæ w skrzyni.
+#subobj  4
+Uruchom portal
+U¿yj klucza do portalu, aby uruchomiæ mechanizm w jego pobli¿u.

@@ -1,0 +1,12 @@
+[Trudne] Droga do Wielkiego Maga
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Stara wiedŸma donios³a, ¿e droga do Wielkiego Maga zosta³a zablokowana. Teraz musimy iœæ niebezpieczn¹ œcie¿k¹ przez lawowe jaskinie. Czy mo¿esz uczyniæ tê drogê bezpieczniejsz¹?
+#phrase Hero  1
+O ile czeka za to nagroda... i to porz¹dna! Brzmi to doœæ niebezpiecznie!
+#phrase Merc1  3
+Oczywiœcie, wszystko, co zdo³amy zebraæ, bêdzie twoje. Jestem pewien, ¿e dasz sobie radê.
+#phrase Merc1  4
+A teraz idŸ i oczyœæ korytarze ze wszystkich ¿ywio³aków lawy. Uwa¿aj jednak na golemy!

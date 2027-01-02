@@ -41,8 +41,8 @@ Light crystal mace
 One of the best crystal maces.
 
 === INSTR Light_Crystal_Short_Bow
-Light crystal bow
-One of the best crystal bows.
+Light crystal short bow
+One of the best crystal short bows.
 
 === INSTR Light_Crystal_Spear
 Light crystal spear
@@ -69,3 +69,27 @@ Simple magic spells can be contained in this amulet (no "object rune" necessary)
 === INSTR Wand_9
 Crystal magic ring
 Simple magic spells can be contained in this ring (no "object rune" necessary).
+=== INSTR Sickle
+Sickle
+A curved blade on a short wooden haft: quick strokes that reach around a shield.
+
+=== INSTR Guard_Dagger
+Guard dagger
+A wavy blade behind a knuckle guard: it parries as well as it stabs.
+
+=== INSTR Royal_Sword
+Royal sword
+A long, richly decorated blade, worthy of a king.
+
+=== INSTR Crown
+Crown
+A crown set with amethysts. It protects little, but everyone knows who is in charge.
+
+=== INSTR Hunter_Crossbow
+Hunter crossbow
+A light crossbow with a shaped wooden stock, made for the long watch of the hunt.
+
+=== INSTR Barbed_Spear
+Barbed spear
+A long spear with a barbed head: once it is in, it does not come out easily.
+

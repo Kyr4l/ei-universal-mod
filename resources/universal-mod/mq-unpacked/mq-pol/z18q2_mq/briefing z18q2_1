@@ -1,0 +1,18 @@
+Œmieræ Aiset-Bekowi!
+#show Hero
+#show Glav
+#CAMERA 3 0 3.5 1.5
+#phrase Glav  1
+Czy s³ysza³eœ kiedyœ o Aiset-Beku?
+#phrase Hero  2
+Oczywiœcie! Nawet stra¿nicy mówi¹ o nim szeptem...
+#phrase Glav  3
+Ach... Powinienem z tob¹ powa¿nie porozmawiaæ: zastanawiam siê, sk¹d tak dobrze znasz zwyczaje stra¿ników...
+#phrase Hero  4
+Podejrzewasz mnie o coœ, bracie Khatulu?
+#phrase Glav  5
+Ale¿ sk¹d, ¿adnych podejrzeñ! Ufam ci tak, jak ufam samemu sobie, a ¿eby to udowodniæ, chcia³bym ciê poprosiæ o wykonanie wyroku œmierci, który wydano na Aiset-Beka ju¿ dawno temu.
+#phrase Glav  6
+W tej chwili lustruje garnizon przy po³udniowym moœcie, na zachodnim brzegu rzeki; to dobra okazja, by Aiset-Bek zap³aci³ za wszystko!
+#phrase Glav  7
+Jestem pewien, ¿e chêtnie zabijesz tego krwio¿erczego paj¹ka! A jeœli odmówisz, to muszê przyznaæ, ¿e naprawdê zacznê nabieraæ podejrzeñ...

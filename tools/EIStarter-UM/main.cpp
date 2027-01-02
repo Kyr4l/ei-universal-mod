@@ -5,6 +5,10 @@
 // and shows "Starting..." until the game window is up. The looks, sounds, fonts, languages and mod folders are EIStarter's, so its skins and
 // translations work.
 #include <GLFW/glfw3.h>
+#ifdef _WIN32
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
+#endif
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl2.h>
@@ -25,12 +29,14 @@
 #include "options_ui.hpp"
 #include "platform.hpp"
 #include "regsync.hpp"
+#include "renderer.hpp"
 #include "skin.hpp"
+#include "softrender.hpp"
 #include "update.hpp"
 
 using namespace launcher;
 
-static constexpr const char* kVersion = "0.2.0";
+static constexpr const char* kVersion = "0.3.3";
 static constexpr int kW = 640, kH = 360;
 static const ImVec4 kSteel(70 / 255.f, 130 / 255.f, 180 / 255.f, 1);
 
@@ -66,7 +72,7 @@ struct App {
     std::string message;                // a message popup
     std::ofstream log;
     void Log(const std::string& line) {
-        if (!log.is_open()) log.open((dir / "EIStarter-UM.log").string(), std::ios::trunc);
+        if (!log.is_open()) log.open(dir / "EIStarter-UM.log", std::ios::trunc);
         const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
         char t[32]; std::strftime(t, sizeof t, "%H:%M:%S", std::localtime(&now));
         log << t << " " << line << "\n"; log.flush();
@@ -88,6 +94,32 @@ struct App {
         const std::string l = LowerAscii(m.folder);
         const bool beta = l.size() > 5 && l.compare(l.size() - 5, 5, "-beta") == 0;
         return m.title + " (" + (beta ? "beta" : l == "universal-mod" ? "release" : m.folder) + ")";
+    }
+    // First start with no Universal Mod in mods\\: offer to download it (the same updater as Info > Updates) and let the user pick the line.
+    enum class Offer { None, Asking, Working, Failed };
+    Offer offer = Offer::None;
+    int offerChannel = 0;           // which of channels[]: 0 release, 1 beta
+    bool offerInstalling = false;   // the install of the chosen channel has been started
+    std::string offerError;
+    bool UmDetected() const { for (const ModInfo& m : mods) if (m.umListed && m.umFile) return true; return false; }
+    void StartOffer() {
+        Channel& c = channels[offerChannel];
+        Log(std::string("no Universal Mod: downloading ") + c.label);
+        offerInstalling = false; offerError.clear();
+        offer = Offer::Working;
+        CheckChannel(c);
+    }
+    void PollOffer() {
+        if (offer != Offer::Working) return;
+        using S = update::Updater::State;
+        Channel& c = channels[offerChannel];
+        const auto snap = c.updater.Get();
+        if (!offerInstalling && (snap.state == S::Available || snap.state == S::UpToDate)) { offerInstalling = true; InstallChannel(c); }
+        else if (offerInstalling && snap.state == S::Done && c.handled) { // Poll has read the new mod: choose it
+            for (size_t i = 0; i < mods.size(); ++i) if (mods[i].folder == c.folder) { modIndex = static_cast<int>(i); Save(); break; }
+            Log("Universal Mod installed: " + snap.message);
+            offer = Offer::None;
+        } else if (snap.state == S::Failed) { offerError = snap.message; offer = Offer::Failed; Log("download failed: " + snap.message); }
     }
     void CheckChannel(Channel& c) {
         auto key = cfg.updateKeys.find(c.folder);
@@ -163,6 +195,32 @@ struct App {
         if (mods.empty()) { ModInfo none; none.title = "No mods"; none.folder = ""; mods.push_back(none); }
     }
 
+    // The camera of the original CD release (GameSettings::CameraDifferences): at start the launcher offers it when the values differ (the GOG release writes
+    // other ones), and the Options > Camera button restores it. The replaced values are appended to EIStarter-UM-camera-backup.txt; the original ones go into
+    // the launcher's settings and into Nival's registry key and the clone (the keys the game and addon.dll read).
+    bool cameraAsk = false, cameraDontShow = false;
+    std::vector<GameSettings::CameraDiff> cameraDiffs;   // what differs, listed in the window
+    void BackupCamera(const GameSettings& g) {
+        if (g.CameraDifferences().empty()) return;
+        std::ofstream f(dir / "EIStarter-UM-camera-backup.txt", std::ios::app);
+        const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+        char t[32]; std::strftime(t, sizeof t, "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+        f << "; " << t << ": the camera values the launcher replaced by the original CD release's. To go back, put these lines under [Game: Camera Settings] in EIStarter-UM-reg.cfg, then Options > Utils > Push to registry.\n";
+        for (const std::string& l : g.CameraLines()) f << l << "\n";
+        f << "\n";
+    }
+    void WriteCameraRegistry() {
+        GameSettings::WriteOriginalCameraToRegistry(kNivalKey);
+        GameSettings::WriteOriginalCameraToRegistry(kCloneKey);
+        Log("camera: the original CD release's values written to HKCU\\" + std::string(kNivalKey) + " and the clone");
+    }
+    void RestoreCamera() {
+        BackupCamera(cfg.game);
+        cfg.game.RestoreOriginalCamera();
+        WriteCameraRegistry();
+        Save();
+    }
+
     void Click() { if (!clickSound.empty()) platform::PlayWav(clickSound); }
 
     bool GameFolderOk() const { return LooksLikeGameFolder(cfg.game.GetString("Path Settings", "Work Path")); }
@@ -181,6 +239,8 @@ struct App {
         SyncResult r = SyncRegistry(cfg, dir, CurrentMod()->folder, cfg.debugLog ? +[](const std::string& line) { self->Log("  " + line); } : nullptr);
         if (!r.ok) { message = r.error; Log(message); return; }
         ApplyBorderless();
+        ApplyRenderer(dir, CurrentMod(), cfg.renderer, [this](const std::string& line) { Log(line); });
+        Save(); // a check run by Auto is kept
         std::string error;
         if (!platform::Start(exe, dir / "Engine", proc, error)) { failure = error; phase = Phase::Failed; Log("start failed: " + error); return; }
         Log("game started");
@@ -191,16 +251,23 @@ struct App {
     // (um.cfg BORDERLESS), Engine\\um-window.asi (window/) for every other mod, switched by Engine\\um-window.ini.
     void ApplyBorderless() {
         const bool on = cfg.borderless && !cfg.game.GetBool("general settings", "fullscreen");
+        const bool scale = on && cfg.borderlessScale;
         std::error_code ec;
         if (CurrentMod()) {
+            // A um.cfg older than these settings lacks their keys (added here), and a fresh installation has no um.cfg before um.dll's first start (it then
+            // writes BORDERLESS=false): um.dll also takes the settings from the environment, which can turn them on (never off: the cfg does that).
             const std::string umcfg = (fs::path(CurrentMod()->path) / "um.cfg").string();
-            if (SetCfgLine(umcfg, "BORDERLESS", on ? "true" : "false")) Log(std::string("um.cfg BORDERLESS ") + (on ? "on" : "off"));
+            if (PutCfgLine(umcfg, "BORDERLESS", on ? "true" : "false")) Log(std::string("um.cfg BORDERLESS ") + (on ? "on" : "off"));
+            if (PutCfgLine(umcfg, "BORDERLESS_SCALE", scale ? "true" : "false", "BORDERLESS")) Log(std::string("um.cfg BORDERLESS_SCALE ") + (scale ? "on" : "off"));
         }
+        platform::SetEnv("BORDERLESS", on ? "true" : "");
+        platform::SetEnv("BORDERLESS_SCALE", scale ? "true" : "");
         if (fs::exists(dir / "Engine" / "um-window.asi", ec)) {
             IniFile ini;
             ini.SetInt("Window", "Borderless", on ? 1 : 0);
+            ini.SetInt("Window", "Scale", scale ? 1 : 0);
             ini.Save((dir / "Engine" / "um-window.ini").string());
-            Log(std::string("Engine/um-window.ini Borderless ") + (on ? "1" : "0"));
+            Log(std::string("Engine/um-window.ini Borderless ") + (on ? "1" : "0") + " Scale " + (scale ? "1" : "0"));
         }
     }
 
@@ -214,11 +281,13 @@ struct App {
                 ReloadMods(); ApplySkin(); Save();
             } else if (snap.state == update::Updater::State::Failed && !c.handled) { c.handled = true; Log("update failed: " + snap.message); }
         }
+        PollOffer();
         if (phase != Phase::Starting && phase != Phase::Running) return;
         int code = 0;
         if (!platform::Running(proc, code)) {
             failure = "The game exited (code " + std::to_string(code) + "). See addon.log.";
             Log(failure);
+            if (RefreshGameSettings(cfg)) Log("game settings read back from the registry (the game saves them at its exit)");
             phase = phase == Phase::Starting ? Phase::Failed : Phase::Idle;
             return;
         }
@@ -270,17 +339,55 @@ static bool MenuButton(App& app, const char* mask, const char* fallback, ImVec2 
     return ImGui::IsItemDeactivated() && hovered && enabled;
 }
 
-// Bottom right corner: whether the selected mod uses um.dll, and the state of its update.
+// The selected mod's components: um.dll, um-engine (loaded by um.dll) and D7VK (Options > Renderer, renderer.hpp), one line each.
+struct StatusLine { std::string text; ImU32 color; std::string tip; };
+static const ImU32 kGreen = IM_COL32(110, 210, 120, 255), kAmber = IM_COL32(235, 180, 70, 255), kGrey = IM_COL32(195, 195, 195, 255);
+
+static std::vector<StatusLine> ModStatus(App& app, const ModInfo& m) {
+    std::vector<StatusLine> lines;
+    const bool um = m.umListed && m.umFile;
+    lines.push_back({um ? "um.dll detected" : m.umFile ? "um.dll not enabled" : m.umListed ? "um.dll missing" : "no um.dll",
+                     um ? kGreen : (m.umFile || m.umListed) ? kAmber : kGrey,
+                     um ? "config.reg loads um.dll." : m.umFile ? "um.dll is there, but config.reg [DEV] Plugin does not name it." : m.umListed ? "config.reg names um.dll, but the file is missing." : "This mod does not use um.dll."});
+    if (um) {
+        if (m.umEngineFile && m.umEngineEnabled) lines.push_back({"um-engine detected", kGreen, "um.dll loads um-engine.dll (um.cfg UM_ENGINE)."});
+        else if (m.umEngineFile) lines.push_back({"um-engine not enabled", kAmber, "um-engine.dll is there, but um.cfg has UM_ENGINE=false."});
+        else if (m.umEngineEnabled) lines.push_back({"um-engine missing", kAmber, "um.cfg enables um-engine, but um-engine.dll is missing."});
+        else lines.push_back({"no um-engine", kGrey, "This mod does not use um-engine."});
+    } else if (m.umEngineFile) lines.push_back({"um-engine not enabled", kAmber, "um-engine.dll needs um.dll, which this mod does not load."});
+    // D7VK: the files in Engine are looked at every 2 s, not every frame.
+    static std::string cachedMod; static double cachedAt = -10; static bool engineD7vk = false, windowAsi = false; static std::string checkKey;
+    if (cachedMod != m.folder || glfwGetTime() - cachedAt > 2) {
+        std::error_code ec;
+        engineD7vk = fs::is_regular_file(app.dir / "Engine" / "d7vk.dll", ec);
+        windowAsi = fs::is_regular_file(app.dir / "Engine" / "um-window.asi", ec);
+        checkKey = D7vkCheckKey(app.dir, FindD7vk(app.dir, &m));
+        cachedMod = m.folder; cachedAt = glfwGetTime();
+    }
+    const RendererOptions& r = app.cfg.renderer;
+    const fs::path file = m.d7vkFile ? fs::path(m.path) / "d7vk.dll" : app.dir / "Engine" / "d7vk.dll";
+    const std::string source = m.d7vkFile ? "(mod)" : "(launcher)";
+    if (r.mode == 2) lines.push_back({"D7VK disabled", kGrey, "Options > Renderer: Native. The game uses its own DirectDraw."});
+    else if (!m.d7vkFile && !engineD7vk)
+        lines.push_back({r.mode == 1 ? "D7VK missing" : "no D7VK", r.mode == 1 ? kAmber : kGrey, "No d7vk.dll in the mod folder or in Engine. The game uses its own DirectDraw."});
+    else if (!um && !windowAsi) lines.push_back({"D7VK not enabled", kAmber, "Engine\\um-window.asi is missing. The game uses its own DirectDraw."});
+    else if (r.mode == 0 && r.checkCode > 0 && r.checkKey == checkKey)
+        lines.push_back({"D7VK not compatible " + source, kAmber, "Test result: " + r.checkText + "\nAuto: the game uses its own DirectDraw."});
+    else {
+        std::string tip = "Loads " + file.string() + (um ? " (through um.dll)." : " (through um-window.asi).");
+        if (r.mode == 0 && (r.checkCode < 0 || r.checkKey != checkKey)) tip += "\nAuto: tested at the next Play.";
+        lines.push_back({"D7VK detected " + source, kGreen, tip});
+    }
+    return lines;
+}
+
+// Bottom right corner: the selected mod's components, and the state of its update.
 static void DrawCorner(App& app, ImDrawList* bg) {
     const ModInfo* m = app.CurrentMod();
     if (!m) return;
-    struct Line { std::string text; ImU32 color; std::string tip; };
-    std::vector<Line> lines;
-    const bool ok = m->umListed && m->umFile;
-    const ImU32 green = IM_COL32(110, 210, 120, 255), amber = IM_COL32(235, 180, 70, 255), grey = IM_COL32(195, 195, 195, 255);
-    lines.push_back({ok ? "um.dll detected" : m->umFile ? "um.dll not enabled" : m->umListed ? "um.dll missing" : "no um.dll",
-                     ok ? green : (m->umFile || m->umListed) ? amber : grey,
-                     ok ? "config.reg loads um.dll." : m->umFile ? "um.dll is there, but config.reg [DEV] Plugin does not name it." : m->umListed ? "config.reg names um.dll, but the file is missing." : "This mod does not use um.dll."});
+    using Line = StatusLine;
+    std::vector<Line> lines = ModStatus(app, *m);
+    const ImU32 green = kGreen, amber = kAmber;
     {
         using S = update::Updater::State;
         char buf[96];
@@ -298,6 +405,7 @@ static void DrawCorner(App& app, ImDrawList* bg) {
         }
     }
     const ImVec2 o = ImGui::GetWindowPos();
+    const bool uncovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows); // the main window itself: no Info / Options / other window over the corner
     float y = static_cast<float>(kH) - 8;
     for (size_t i = lines.size(); i-- > 0;) {
         const Line& l = lines[i];
@@ -308,7 +416,7 @@ static void DrawCorner(App& app, ImDrawList* bg) {
         bg->AddText(p, l.color, l.text.c_str());
         bg->AddCircleFilled(ImVec2(p.x - 8, top + sz.y * 0.5f + 1), 4.5f, IM_COL32(0, 0, 0, 255));
         bg->AddCircleFilled(ImVec2(p.x - 8, top + sz.y * 0.5f), 4.0f, l.color);
-        if (ImGui::IsMouseHoveringRect(ImVec2(p.x - 16, top), ImVec2(right, top + sz.y))) ImGui::SetTooltip("%s", l.tip.c_str());
+        if (uncovered && ImGui::IsMouseHoveringRect(ImVec2(p.x - 16, top), ImVec2(right, top + sz.y))) ImGui::SetTooltip("%s", l.tip.c_str());
         y -= sz.y + 5;
     }
 }
@@ -323,7 +431,7 @@ static void DrawMain(App& app, GLFWwindow* window) {
     ImGui::PopStyleVar(2);
 
     const bool idle = app.phase == App::Phase::Idle || app.phase == App::Phase::Running;
-    const bool modal = app.options.IsOpen() || app.showInfo || !app.message.empty() || app.phase == App::Phase::Starting || app.phase == App::Phase::Failed;
+    const bool modal = app.options.IsOpen() || app.showInfo || !app.message.empty() || app.offer != App::Offer::None || app.cameraAsk || app.phase == App::Phase::Starting || app.phase == App::Phase::Failed;
     ImDrawList* bg = ImGui::GetBackgroundDrawList();
     const Texture& back = app.skin.Background();
     if (back) bg->AddImage(Tid(back), ImVec2(0, 0), ImVec2(static_cast<float>(kW), static_cast<float>(kH)));
@@ -419,7 +527,7 @@ static void DrawMain(App& app, GLFWwindow* window) {
 
     if (!modal) {
         if (play && idle && !app.UpdateInstalling()) { app.Click(); app.Play(); }
-        if (opt) { app.Click(); app.options.Open(app.cfg, !app.GameFolderOk(), app.GameFolderOk() ? "" : "Choose the Evil Islands folder.", app.CurrentMod() ? (fs::path(app.CurrentMod()->path) / "um.cfg").string() : std::string()); }
+        if (opt) { app.Click(); app.options.Open(app.cfg, !app.GameFolderOk(), app.GameFolderOk() ? "" : "Choose the Evil Islands folder.", app.CurrentMod() ? (fs::path(app.CurrentMod()->path) / "um.cfg").string() : std::string()); app.options.SetD7vkKey(D7vkCheckKey(app.dir, FindD7vk(app.dir, app.CurrentMod()))); }
         if (readme) {
             app.Click();
             fs::path p = app.dir / "lang" / app.cfg.language / "readme.txt", en = app.dir / "lang" / "en" / "readme.txt";
@@ -456,10 +564,29 @@ static void DrawMain(App& app, GLFWwindow* window) {
         if (app.options.Draw(app.texts, result, ImVec2(kW, kH)) == OptionsWindow::Result::Ok) {
             const bool reloadMods = result.usingIniConfigs != app.cfg.usingIniConfigs;
             const bool reskin = result.modSkins != app.cfg.modSkins;
+            if (result.cameraRestored) { app.BackupCamera(app.cfg.game); app.WriteCameraRegistry(); result.cameraRestored = false; }
             app.cfg = result;
             if (reloadMods) app.ReloadMods();
             if (reskin || reloadMods) app.ApplySkin();
             app.Save();
+        }
+        // Utils > Pull / Push: the registry's game settings to / from EIStarter-UM-reg.cfg.
+        const OptionsWindow::Request req = app.options.TakeRequest();
+        if (req == OptionsWindow::Request::CheckD7vk) { // Renderer > Test: run now, keep the result (the edited copy gets it too)
+            const fs::path d7vk = FindD7vk(app.dir, app.CurrentMod());
+            app.Log("renderer: D7VK test of " + (d7vk.empty() ? std::string("(no d7vk.dll)") : d7vk.string()));
+            RunD7vkCheck(app.dir, d7vk, app.cfg.renderer);
+            app.Log("renderer: D7VK test result " + std::to_string(app.cfg.renderer.checkCode) + ": " + app.cfg.renderer.checkText);
+            app.options.D7vkChecked(app.cfg.renderer);
+            app.Save();
+        } else if (req != OptionsWindow::Request::None) {
+            const bool pull = req == OptionsWindow::Request::Pull;
+            const std::string file = RegBackupPath(app.dir);
+            const int n = pull ? PullGameSettings(app.cfg, file) : PushGameSettings(app.cfg, file);
+            const std::string note = n < 0 ? (pull ? "Pull failed." : "Push failed: the file is missing or empty.")
+                                           : (pull ? "Pulled " : "Pushed ") + std::to_string(n) + " values.";
+            app.Log(std::string(pull ? "pull: registry -> " : "push: registry <- ") + file + ": " + (n < 0 ? std::string("failed") : std::to_string(n) + " values"));
+            app.options.Done(app.cfg, note, n >= 0);
         }
     }
 
@@ -474,8 +601,10 @@ static void DrawMain(App& app, GLFWwindow* window) {
                 const std::string info = FormatInfo(app.texts, *m);
                 std::vector<char> buf(info.begin(), info.end());
                 buf.push_back('\0');
-                const bool ok = m->umListed && m->umFile;
-                ImGui::TextColored(ok ? ImVec4(0.43f, 0.82f, 0.47f, 1) : (m->umFile || m->umListed) ? ImVec4(0.92f, 0.7f, 0.27f, 1) : ImVec4(0.6f, 0.6f, 0.6f, 1), "%s", ok ? "um.dll detected" : m->umFile ? "um.dll in the folder, not enabled (config.reg)" : m->umListed ? "um.dll listed, but the file is missing" : "no um.dll");
+                for (const StatusLine& l : ModStatus(app, *m)) { // as in the corner
+                    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(l.color), "%s", l.text.c_str());
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", l.tip.c_str());
+                }
                 // Updates: the release and the beta live in their own folders (their saves never mix); each has its own button.
                 const bool umFamily = LowerAscii(m->folder).compare(0, 13, "universal-mod") == 0 || m->title == "Universal Mod";
                 const float below = ImGui::GetFrameHeightWithSpacing() * (umFamily ? 6 : 2) + 12;
@@ -586,6 +715,102 @@ static void DrawMain(App& app, GLFWwindow* window) {
         ImGui::PopStyleColor();
     }
 
+    // First start without Universal Mod: download it?
+    if (app.offer != App::Offer::None && !app.options.IsOpen() && app.message.empty()) {
+        using S = update::Updater::State;
+        ImGui::SetNextWindowPos(ImVec2(kW / 2.f, kH / 2.f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(470, app.offer == App::Offer::Asking ? 236 : 150));
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.02f, 0.04f, 0.07f, 0.96f));
+        if (ImGui::Begin("##offer", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
+            App::Channel& c = app.channels[app.offerChannel];
+            if (app.offer == App::Offer::Asking) {
+                ImGui::TextColored(ImVec4(0.92f, 0.7f, 0.27f, 1), "Universal Mod is not installed");
+                ImGui::Spacing();
+                ImGui::TextWrapped("Download it now from GitHub (Kyr4l/ei-universal-mod)? It is unpacked into the mods folder; later updates keep your saves. Which line?");
+                ImGui::Spacing();
+                if (ImGui::RadioButton("Release (master)", app.offerChannel == 0)) app.offerChannel = 0;
+                ImGui::SameLine(190); ImGui::TextDisabled("the newest stable build (recommended)");
+                if (ImGui::RadioButton("Pre-release (beta)", app.offerChannel == 1)) app.offerChannel = 1;
+                ImGui::SameLine(190); ImGui::TextDisabled("new features first, may have bugs");
+                ImGui::TextDisabled("Both can be installed side by side later (Info > Updates).");
+                ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 190, ImGui::GetWindowHeight() - 34));
+                if (ImGui::Button("Download", ImVec2(84, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter)) app.StartOffer();
+                ImGui::SameLine();
+                if (ImGui::Button("Not now", ImVec2(84, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape)) { app.Log("no Universal Mod: download declined"); app.offer = App::Offer::None; }
+            } else if (app.offer == App::Offer::Working) {
+                const auto snap = c.updater.Get();
+                ImGui::TextColored(ImVec4(0.7f, 0.85f, 1, 1), "%s", c.label);
+                const char* what = snap.state == S::Checking ? "Looking for the newest build..." : snap.state == S::Downloading ? "Downloading..." : snap.state == S::Extracting ? "Unpacking..." : snap.state == S::Applying ? "Putting the files in place..." : "Starting...";
+                ImGui::TextUnformatted(what);
+                char over[64] = "";
+                if (snap.state == S::Downloading) std::snprintf(over, sizeof over, "%.0f / %.0f MB", static_cast<double>(snap.done) / 1048576.0, static_cast<double>(snap.total) / 1048576.0);
+                else if (snap.state == S::Extracting) std::snprintf(over, sizeof over, "%d%%", static_cast<int>(snap.progress * 100));
+                const bool known = snap.state == S::Downloading || snap.state == S::Extracting;
+                ImGui::ProgressBar(known ? static_cast<float>(snap.progress) : -1.0f * static_cast<float>(glfwGetTime()), ImVec2(-1, 16), over);
+                ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 94, ImGui::GetWindowHeight() - 34));
+                ImGui::BeginDisabled(snap.state == S::Applying);
+                if (ImGui::Button("Cancel", ImVec2(84, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape)) { c.updater.Cancel(); app.Log("no Universal Mod: download cancelled"); app.offer = App::Offer::None; }
+                ImGui::EndDisabled();
+            } else {
+                ImGui::TextColored(ImVec4(1, 0.5f, 0.4f, 1), "The download did not work");
+                ImGui::TextWrapped("%s", app.offerError.c_str());
+                ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 190, ImGui::GetWindowHeight() - 34));
+                if (ImGui::Button("Try again", ImVec2(84, 0))) app.StartOffer();
+                ImGui::SameLine();
+                if (ImGui::Button("Close", ImVec2(84, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape)) app.offer = App::Offer::None;
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+    }
+
+    // The camera differs from the original CD release's: offer the original one (the differing values are listed).
+    if (app.cameraAsk && !app.options.IsOpen() && app.message.empty() && app.offer == App::Offer::None) {
+        ImGui::SetNextWindowPos(ImVec2(kW / 2.f, kH / 2.f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(600, 332));
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.02f, 0.04f, 0.07f, 0.97f));
+        if (ImGui::Begin("##camera", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings)) {
+            const Texts& tx = app.texts;
+            ImGui::TextColored(ImVec4(0.92f, 0.7f, 0.27f, 1), "%s", tx.Get("Options", "camTitle", "Camera settings").c_str());
+            ImGui::TextWrapped("%s", tx.Get("Options", "camQuestion", "Your camera settings differ from the original CD release of Evil Islands. Replace them with the original ones? The old values are saved in EIStarter-UM-camera-backup.txt.").c_str());
+            char n[160]; std::snprintf(n, sizeof n, tx.Get("Options", "camCount", "%d values differ.").c_str(), static_cast<int>(app.cameraDiffs.size()));
+            ImGui::TextDisabled("%s", n);
+            if (ImGui::BeginChild("##camdiffs", ImVec2(0, ImGui::GetContentRegionAvail().y - 38), ImGuiChildFlags_Borders)) {
+                if (ImGui::BeginTable("##camtable", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY)) {
+                    ImGui::TableSetupScrollFreeze(0, 1);
+                    ImGui::TableSetupColumn(tx.Get("Options", "camColName", "Value").c_str(), ImGuiTableColumnFlags_WidthFixed, 330);
+                    ImGui::TableSetupColumn(tx.Get("Options", "camColMine", "Yours").c_str(), ImGuiTableColumnFlags_WidthFixed, 110);
+                    ImGui::TableSetupColumn(tx.Get("Options", "camColOriginal", "Original").c_str(), ImGuiTableColumnFlags_WidthFixed, 110);
+                    ImGui::TableHeadersRow();
+                    for (const GameSettings::CameraDiff& d : app.cameraDiffs) {
+                        ImGui::TableNextRow();
+                        ImGui::TableNextColumn(); ImGui::TextUnformatted(d.name.c_str());
+                        ImGui::TableNextColumn(); ImGui::TextColored(ImVec4(1, 0.75f, 0.3f, 1), "%s", d.mine.c_str());
+                        ImGui::TableNextColumn(); ImGui::TextColored(ImVec4(0.5f, 0.85f, 0.5f, 1), "%s", d.original.c_str());
+                    }
+                    ImGui::EndTable();
+                }
+            }
+            ImGui::EndChild();
+            ImGui::SetCursorPos(ImVec2(12, ImGui::GetWindowHeight() - 32));
+            ImGui::Checkbox((tx.Get("Options", "camDontShow", "Don't show again") + "##camDont").c_str(), &app.cameraDontShow);
+            ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 190, ImGui::GetWindowHeight() - 32));
+            const bool replace = ImGui::Button((tx.Get("Options", "camReplace", "Replace") + "##camReplace").c_str(), ImVec2(84, 0));
+            ImGui::SameLine();
+            const bool keep = ImGui::Button((tx.Get("Options", "camKeep", "Keep mine") + "##camKeep").c_str(), ImVec2(84, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape);
+            if (replace || keep) {
+                app.Click();
+                if (replace) { app.Log("camera: replaced by the original CD release's"); app.RestoreCamera(); }
+                else app.Log("camera: kept");
+                if (app.cameraDontShow) { app.cfg.cameraCheck = false; app.Log("camera: not asked again"); }
+                app.cameraAsk = false;
+                app.Save();
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+    }
+
     // A message.
     if (!app.message.empty()) {
         ImGui::SetNextWindowPos(ImVec2(kW / 2.f, kH / 2.f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -599,31 +824,80 @@ static void DrawMain(App& app, GLFWwindow* window) {
     }
 }
 
+#ifdef _WIN32
+static App* g_crashApp = nullptr;
+static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* e) {
+    char b[160]; std::snprintf(b, sizeof b, "crash: exception 0x%08lX at 0x%p", static_cast<unsigned long>(e->ExceptionRecord->ExceptionCode), e->ExceptionRecord->ExceptionAddress);
+    if (g_crashApp) g_crashApp->Log(b);
+    platform::ShowFatal(std::string(b) + "\n\nThe launcher crashed. Please send EIStarter-UM.log (next to EIStarter-UM.exe).");
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+#endif
+
 int main(int argc, char** argv) {
     App app;
     app.dir = platform::ExeDir();
-    bool selfTest = false; std::string shot;
-    for (int i = 1; i < argc; ++i) {
-        const std::string a = argv[i];
-        if (a == "--dir" && i + 1 < argc) app.dir = argv[++i];
-        else if (a == "--screenshot" && i + 1 < argc) shot = argv[++i];
+    bool selfTest = false, software = false; std::string shot;
+    const std::vector<std::string> args = platform::Arguments(argc, argv);
+    for (size_t i = 1; i < args.size(); ++i) {
+        const std::string& a = args[i];
+        if (a == "--dir" && i + 1 < args.size()) app.dir = U8Path(args[++i]);
+        else if (a == "--screenshot" && i + 1 < args.size()) shot = args[++i];
         else if (a == "--play") selfTest = true;
+        else if (a == "--software") software = true;
     }
     app.Log(std::string("EIStarter-UM ") + kVersion + " in " + app.dir.string());
 
-    if (!glfwInit()) { std::fprintf(stderr, "cannot start GLFW\n"); return 1; }
-    glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-    GLFWwindow* window = glfwCreateWindow(kW, kH, "Evil Islands", nullptr, nullptr);
-    if (!window) { std::fprintf(stderr, "cannot open a window\n"); glfwTerminate(); return 1; }
+    // Whatever goes wrong must reach EIStarter-UM.log (and a message box): a program without a console just shows nothing otherwise (virtual machines without 3D).
+    static App* logApp = &app;
+#ifdef _WIN32
+    g_crashApp = &app;
+#endif
+    glfwSetErrorCallback([](int code, const char* text) { logApp->Log("GLFW error " + std::to_string(code) + ": " + (text ? text : "")); });
+#ifdef _WIN32
+    SetUnhandledExceptionFilter(CrashFilter);
+#endif
+    if (!glfwInit()) { app.Log("cannot start GLFW"); platform::ShowFatal("EIStarter-UM cannot start its window library (GLFW).\nSee EIStarter-UM.log."); return 1; }
+    app.Log("GLFW started");
+    // A window with an OpenGL context: first as wanted; a virtual machine or an old driver without a matching pixel format gets the plainest request (no depth / stencil buffer,
+    // which the launcher never uses), then a visible window.
+    GLFWwindow* window = nullptr;
+    for (int attempt = 0; attempt < 3 && !window && !software; ++attempt) {
+        glfwDefaultWindowHints();
+        glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        if (attempt >= 1) { glfwWindowHint(GLFW_DEPTH_BITS, 0); glfwWindowHint(GLFW_STENCIL_BITS, 0); }
+        if (attempt >= 2) { glfwWindowHint(GLFW_ALPHA_BITS, 0); glfwWindowHint(GLFW_DECORATED, GLFW_TRUE); }
+        window = glfwCreateWindow(kW, kH, "Evil Islands", nullptr, nullptr);
+        if (!window) app.Log("window attempt " + std::to_string(attempt + 1) + " failed");
+    }
+    if (!window) { // no OpenGL (a virtual machine without 3D acceleration, a broken driver) or --software: a plain window the launcher draws on with the CPU
+        app.Log(software ? "software rendering (--software)" : "no OpenGL window: software rendering");
+        glfwDefaultWindowHints();
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+        glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        window = glfwCreateWindow(kW, kH, "Evil Islands", nullptr, nullptr);
+        if (!window) { glfwWindowHint(GLFW_DECORATED, GLFW_TRUE); window = glfwCreateWindow(kW, kH, "Evil Islands", nullptr, nullptr); }
+        g_softRender = window != nullptr;
+    }
+    if (!window) {
+        app.Log("cannot open a window");
+        platform::ShowFatal("EIStarter-UM cannot open its window.\nDetails: EIStarter-UM.log.");
+        glfwTerminate();
+        return 1;
+    }
+    app.Log("window created");
     if (GLFWmonitor* mon = glfwGetPrimaryMonitor()) {
         int mx, my, mw, mh; glfwGetMonitorWorkarea(mon, &mx, &my, &mw, &mh);
         glfwSetWindowPos(window, mx + (mw - kW) / 2, my + (mh - kH) / 2);
     }
     { GLFWimage icons[3] = {{64, 64, const_cast<unsigned char*>(logo::kIcon64)}, {48, 48, const_cast<unsigned char*>(logo::kIcon48)}, {32, 32, const_cast<unsigned char*>(logo::kIcon32)}}; glfwSetWindowIcon(window, 3, icons); }
-    glfwMakeContextCurrent(window);
-    glfwSwapInterval(1);
+    if (!g_softRender) glfwMakeContextCurrent(window);
+    if (!g_softRender) glfwSwapInterval(1);
+    if (g_softRender) {} else if (const char* gl = reinterpret_cast<const char*>(glGetString(GL_RENDERER))) app.Log(std::string("OpenGL: ") + gl + " " + (glGetString(GL_VERSION) ? reinterpret_cast<const char*>(glGetString(GL_VERSION)) : ""));
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -636,10 +910,19 @@ int main(int argc, char** argv) {
     if (!app.uiFont) app.uiFont = io.Fonts->AddFontDefault();
     ImGui::StyleColorsDark();
     ImGui::GetStyle().WindowRounding = 0; ImGui::GetStyle().FrameRounding = 2;
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
-    ImGui_ImplOpenGL2_Init();
+    if (g_softRender) {
+        ImGui_ImplGlfw_InitForOther(window, true);
+        io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures; // the software renderer follows ImGui's texture protocol like the OpenGL backend does
+    } else {
+        ImGui_ImplGlfw_InitForOpenGL(window, true);
+        ImGui_ImplOpenGL2_Init();
+    }
+    soft::Target target; target.Resize(kW, kH);
 
+    app.Log("loading the settings");
     app.cfg = LoadConfig(app.dir);
+    app.options.SetBackupFile(RegBackupPath(app.dir));
+    if (!app.cfg.displayFix.empty()) app.Log("imported display settings fixed: " + app.cfg.displayFix);
     app.languages = EnumerateLanguages(app.dir);
     if (!app.languages.empty() && std::find(app.languages.begin(), app.languages.end(), app.cfg.language) == app.languages.end()) app.cfg.language = app.languages[0];
     app.ReloadMods();
@@ -658,18 +941,28 @@ int main(int argc, char** argv) {
             }
         }
     }
-    if (app.cfg.checkUpdatesAtStart) app.CheckUpdates(); // in the background; the corner shows the result
+    if (app.cfg.firstRun && !app.UmDetected()) { app.offer = App::Offer::Asking; app.Log("first start without Universal Mod: offering the download"); }
+    if (app.cfg.checkUpdatesAtStart && app.offer == App::Offer::None) app.CheckUpdates(); // in the background; the corner shows the result
     if (NormalizePaths(app.cfg.game)) { app.Log("path settings repaired"); app.Save(); }
+    if (app.cfg.cameraCheck) { // the camera of the original CD release, or the user's say that it is fine
+        app.cameraDiffs = app.cfg.game.CameraDifferenceDetails();
+        app.cameraAsk = !app.cameraDiffs.empty();
+        if (app.cameraAsk) {
+            app.Log("camera: " + std::to_string(app.cameraDiffs.size()) + " values differ from the original CD release's: asking");
+            for (const GameSettings::CameraDiff& d : app.cameraDiffs) app.Log("  " + d.name + ": " + d.mine + " (original " + d.original + ")");
+        }
+    }
     if (!app.GameFolderOk()) { // nothing found: ask for the game folder right away instead of at the first Play
         app.Log("Evil Islands folder not found: asking");
         app.options.Open(app.cfg, true, "Evil Islands not found. Choose its folder, then OK.");
     }
+    app.Log("showing the window");
     glfwShowWindow(window);
     glfwFocusWindow(window); // so that Enter reaches the launcher at once (Play is the default button)
     int frame = 0;
     while (!glfwWindowShouldClose(window) && !app.quit) {
         glfwWaitEventsTimeout(app.phase == App::Phase::Starting ? 0.016 : 0.05);
-        ImGui_ImplOpenGL2_NewFrame();
+        if (!g_softRender) ImGui_ImplOpenGL2_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
         ImGui::PushFont(app.uiFont, 14.0f);
@@ -678,27 +971,42 @@ int main(int argc, char** argv) {
         ImGui::PopFont();
         ImGui::Render();
         int w, h; glfwGetFramebufferSize(window, &w, &h);
-        glViewport(0, 0, w, h);
-        glClearColor(0.17f, 0.17f, 0.17f, 1);
-        glClear(GL_COLOR_BUFFER_BIT);
-        ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
-        glfwSwapBuffers(window);
+        if (g_softRender) {
+            if (w != target.w || h != target.h) target.Resize(w, h);
+            soft::Render(ImGui::GetDrawData(), target, 0x2B2B2B);
+#ifdef _WIN32
+            soft::Present(glfwGetWin32Window(window), target);
+#endif
+        } else {
+            glViewport(0, 0, w, h);
+            glClearColor(0.17f, 0.17f, 0.17f, 1);
+            glClear(GL_COLOR_BUFFER_BIT);
+            ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+            glfwSwapBuffers(window);
+        }
         ++frame;
         if (selfTest && frame == 5) app.Play();
         if (!shot.empty() && frame == 12) {
             std::vector<unsigned char> px(static_cast<size_t>(w) * static_cast<size_t>(h) * 3);
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
-            if (FILE* f = std::fopen(shot.c_str(), "wb")) { // PPM, flipped
-                std::fprintf(f, "P6\n%d %d\n255\n", w, h);
-                for (int y = h - 1; y >= 0; --y) std::fwrite(&px[static_cast<size_t>(y) * static_cast<size_t>(w) * 3], 1, static_cast<size_t>(w) * 3, f);
-                std::fclose(f);
+            if (g_softRender) {
+                for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+                    const uint32_t c = target.px[static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)];
+                    unsigned char* o = &px[(static_cast<size_t>(h - 1 - y) * static_cast<size_t>(w) + static_cast<size_t>(x)) * 3]; // stored bottom-up like glReadPixels
+                    o[0] = static_cast<unsigned char>(c >> 16); o[1] = static_cast<unsigned char>(c >> 8); o[2] = static_cast<unsigned char>(c);
+                }
+            } else {
+                glPixelStorei(GL_PACK_ALIGNMENT, 1);
+                glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+            }
+            if (std::ofstream f{U8Path(shot), std::ios::binary}) { // PPM, flipped
+                f << "P6\n" << w << " " << h << "\n255\n";
+                for (int y = h - 1; y >= 0; --y) f.write(reinterpret_cast<const char*>(&px[static_cast<size_t>(y) * static_cast<size_t>(w) * 3]), static_cast<std::streamsize>(w) * 3);
             }
             break;
         }
     }
     app.Save();
-    ImGui_ImplOpenGL2_Shutdown();
+    if (!g_softRender) ImGui_ImplOpenGL2_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
     glfwDestroyWindow(window);

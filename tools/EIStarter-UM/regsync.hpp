@@ -4,7 +4,8 @@
 // run "Init Starter Registry.bat" or add the `path` value by hand:
 //   EI_Starter\path            the launcher's folder (Engine\dinput.dll looks for addon.dll there)
 //   EI_Starter\settings        AddonPath (the chosen mod's folder) and the addon.dll options
-//   EI_Starter\EvilIslands     the game's settings (the clone of Nival's key that addon.dll points game.exe at)
+//   EI_Starter\EvilIslands     the game's settings (the clone of Nival's key that addon.dll points game.exe at): only what the launcher changed,
+//                              because the game writes them back at its exit; Pull / Push copy them to and from EIStarter-UM-reg.cfg
 #pragma once
 
 #include <filesystem>
@@ -12,6 +13,7 @@
 
 #include "config.hpp"
 #include "mods.hpp"
+#include "platform.hpp"
 
 namespace launcher {
 
@@ -65,19 +67,87 @@ inline bool NormalizePaths(GameSettings& g) {
     bool changed = false;
     if (!usable(g.GetString("Path Settings", "CD-ROM Path"))) { g.SetString("Path Settings", "CD-ROM Path", WithSlash(work)); changed = true; }
     if (!usable(g.GetString("Path Settings", "Resources Path"))) { g.SetString("Path Settings", "Resources Path", WithSlash(WithSlash(work) + "res")); changed = true; }
+    // The game builds its file names by appending to these paths ("<CD-ROM Path>3DfpFPU.dll", "<..>textures\\"): one without its closing backslash (typed by hand in
+    // Options, or imported from another starter) makes "D:\Evil Islands3DfpFPU.dll", the game cannot load its 3D library and crashes on its missing renderer.
+    for (const char* key : {"CD-ROM Path", "Resources Path", "Work Path"}) {
+        const std::string v = g.GetString("Path Settings", key);
+        if (!v.empty() && v != WithSlash(v)) { g.SetString("Path Settings", key, WithSlash(v)); changed = true; }
+    }
+    return changed;
+}
+
+// The folders of Path Settings in a form the game can read (platform::AnsiSafePath: the short 8.3 form of a folder whose letters the ANSI code page lacks).
+// Returns true when something changed.
+inline bool AnsiSafeGamePaths(GameSettings& g, void (*log)(const std::string&) = nullptr) {
+    bool changed = false;
+    for (const char* key : {"Work Path", "CD-ROM Path", "Resources Path"}) {
+        const std::string v = g.GetString("Path Settings", key);
+        if (v.empty()) continue;
+        bool shortened = false;
+        const fs::path safe = platform::AnsiSafePath(U8Path(v), &shortened);
+        if (!shortened) continue;
+        const std::string s = WithSlash(safe.string());
+        g.SetString("Path Settings", key, s); changed = true;
+        if (log) log(std::string("Path Settings\\") + key + " = " + s + " (the short form of " + v + ": the ANSI code page cannot write it)");
+    }
     return changed;
 }
 
 struct SyncResult { bool ok = true; std::string error; };
 
-inline SyncResult SyncRegistry(const LauncherConfig& cfg, const fs::path& launcherDir, const std::string& modFolder, void (*log)(const std::string&) = nullptr) {
+// Writes the game settings the launcher changed since it read the clone (Options, path repairs, values a fresh installation has); a missing
+// clone is made from Nival's key and gets every value. Returns how many values were written.
+inline size_t CommitGameSettings(LauncherConfig& cfg, void (*log)(const std::string&) = nullptr) {
+    if (!winreg::KeyExists(kCloneKey)) {
+        if (winreg::KeyExists(kNivalKey)) winreg::CopyTree(kNivalKey, kCloneKey);
+        cfg.gameBase = GameSettings();
+    }
+    const GameSettings changed = cfg.game.ChangedFrom(cfg.gameBase);
+    changed.ApplyToRegistry(kCloneKey, log);
+    cfg.gameBase = cfg.game;
+    return changed.Items().size();
+}
+
+// After the game exits: what it saved (its own Options menu) replaces the values in memory; changes the launcher has not written yet stay on top.
+inline bool RefreshGameSettings(LauncherConfig& cfg) {
+    GameSettings fresh;
+    if (!fresh.ImportRegistry(kCloneKey)) return false;
+    const GameSettings pending = cfg.game.ChangedFrom(cfg.gameBase);
+    cfg.game = fresh; cfg.game.Overlay(pending);
+    cfg.gameBase = fresh;
+    return true;
+}
+
+// Pull: the game settings of the registry (with the launcher's unwritten changes written first) into the backup file. Returns the count, -1 on failure.
+inline int PullGameSettings(LauncherConfig& cfg, const std::string& file) {
+    CommitGameSettings(cfg);
+    GameSettings reg;
+    if (!reg.ImportRegistry(kCloneKey) || !reg.SaveFile(file)) return -1;
+    return static_cast<int>(reg.Items().size());
+}
+// Push: the backup file's values into the registry; the settings in memory become the registry's. Returns the count, -1 when the file is missing or empty.
+inline int PushGameSettings(LauncherConfig& cfg, const std::string& file) {
+    GameSettings f;
+    if (!f.LoadFile(file)) return -1;
+    if (!winreg::KeyExists(kCloneKey) && winreg::KeyExists(kNivalKey)) winreg::CopyTree(kNivalKey, kCloneKey);
+    f.ApplyToRegistry(kCloneKey);
+    GameSettings reg; reg.ImportRegistry(kCloneKey);
+    cfg.game = reg; cfg.game.FillDefaults();
+    cfg.gameBase = reg;
+    return static_cast<int>(f.Items().size());
+}
+
+inline SyncResult SyncRegistry(LauncherConfig& cfg, const fs::path& launcherDir, const std::string& modFolder, void (*log)(const std::string&) = nullptr) {
     SyncResult r;
-    const std::string dir = WinPath(launcherDir.string());
+    // Engine\\dinput.dll and addon.dll read these in the ANSI code page: the short 8.3 forms when it lacks their letters (D:\\Игры on a Western Windows).
+    bool shortDir = false, shortMod = false;
+    const std::string dir = WinPath(platform::AnsiSafePath(launcherDir, &shortDir).string());
+    const std::string addonPath = WinPath(platform::AnsiSafePath(launcherDir / "mods" / U8Path(modFolder), &shortMod).string());
     if (!winreg::Set(kStarterKey, "path", winreg::Value::String(dir))) { r.ok = false; r.error = "cannot write the registry (HKCU\\" + std::string(kStarterKey) + ")"; return r; }
 
     // The addon options: AddonPath always, the others only when set (a missing value keeps the game's behaviour).
-    winreg::Set(kAddonKey, "AddonPath", winreg::Value::String(WinPath((launcherDir / "mods" / modFolder).string())));
-    if (log) log(std::string("HKCU\\") + kStarterKey + "\\path = " + dir + "; AddonPath = " + WinPath((launcherDir / "mods" / modFolder).string()));
+    winreg::Set(kAddonKey, "AddonPath", winreg::Value::String(addonPath));
+    if (log) log(std::string("HKCU\\") + kStarterKey + "\\path = " + dir + "; AddonPath = " + addonPath + (shortDir || shortMod ? " (short 8.3 forms: the ANSI code page cannot write the long ones)" : ""));
     const AddonOptions& a = cfg.addon;
     auto dword = [&](const char* name, int v, bool write) {
         if (!write) return;
@@ -103,9 +173,10 @@ inline SyncResult SyncRegistry(const LauncherConfig& cfg, const fs::path& launch
         if (fs::exists(launcherDir / "Engine" / "ddraw.dll", ec)) winreg::Set("Software\\Wine\\DllOverrides", "ddraw", winreg::Value::String("native,builtin"));
     }
 
-    // The game's own settings, over the clone (created from Nival's key when it does not exist yet).
-    if (!winreg::KeyExists(kCloneKey) && winreg::KeyExists(kNivalKey)) winreg::CopyTree(kNivalKey, kCloneKey);
-    cfg.game.ApplyToRegistry(kCloneKey, log);
+    // The game's own settings: what the launcher changed (the clone is created from Nival's key when it does not exist yet).
+    AnsiSafeGamePaths(cfg.game, log);
+    const size_t n = CommitGameSettings(cfg, log);
+    if (log) log("HKCU\\" + std::string(kCloneKey) + ": " + std::to_string(n) + " values written");
     return r;
 }
 

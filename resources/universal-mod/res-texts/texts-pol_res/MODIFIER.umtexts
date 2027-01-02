@@ -1,0 +1,21 @@
+# um-texts 1
+=== MODIFIER a0
+Obszar wiêkszy o po³owê
+Zwiêksza pocz¹tkowy obszar dzia³ania zaklêcia o po³owê.
+-A+
+
+=== MODIFIER d0
+Czas trwania d³u¿szy o po³owê
+Wyd³u¿a czas trwania zaklêcia o po³owê.
+-D+
+
+=== MODIFIER e0
+Efekt silniejszy o po³owê
+Zwiêksza efekt zaklêcia o po³owê.
+-E+
+
+=== MODIFIER r0
+Zasiêg wiêkszy o po³owê
+Zwiêksza zasiêg zaklêcia o po³owê.
+-R+
+

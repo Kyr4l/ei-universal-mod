@@ -1,0 +1,14 @@
+¯adnych smoków! Ale skarb wci¹¿ tam jest...
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+By³em na tej górze i nie widzia³em tam ¿adnych smoków - ani m³odych, ani starych. To wszystko tylko bajki. Wybraniec na pewno to zmyœli³, ¿eby uchodziæ za bohatera.
+#phrase Nsheriff  2
+A skarb - on te¿ okaza³ siê bajk¹?
+#phrase Hero  3
+Nie, to akurat by³a prawda, chocia¿ skarb okaza³ siê raczej skromny - tylko zardzewia³y ¿elazny miecz... Stary smok da³ taki tak¿e Wybrañcowi, ale tamten by³ zaklêty, a mój to tylko zardzewia³y kawa³ek ¿elaza... I niewiele da siê z tym zrobiæ, bo Babur nie umie obrabiaæ metalu.
+#phrase Nsheriff  4
+Czyli ryzykowa³eœ na darmo?
+#phrase Hero  5
+Ale sk¹d! Zdoby³em doœwiadczenie, a jak mówi¹, tego nie da siê przepiæ, prawda?

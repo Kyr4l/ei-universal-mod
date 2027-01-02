@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
 // The game's own settings (what the original Options dialog of EIStarter edited): graphics, shadows, terrain, camera, paths. The game reads
-// them from the registry (HKCU\Software\Gipat.Ru\EI_Starter\EvilIslands, a clone of Nival's key that addon.dll points game.exe at); the
-// launcher keeps them in its config file instead and writes them to the registry when the game starts (regsync.hpp).
-// In the config file each registry sub key is a section "[Game: <key>]" with lines `name=dword:N`, `name=float:X`, `name=string:TEXT` or
+// them from the registry (HKCU\Software\Gipat.Ru\EI_Starter\EvilIslands, a clone of Nival's key that addon.dll points game.exe at) and write
+// them back there at their exit (the game's own Options menu). The registry is where they live: the launcher reads them at start, writes
+// what it changed at Play (regsync.hpp), and keeps a backup in EIStarter-UM-reg.cfg only when asked (Options > Utils: Pull / Push).
+// In the backup file each registry sub key is a section "[Game: <key>]" with lines `name=dword:N`, `name=float:X`, `name=string:TEXT` or
 // `name=hex:aa,bb,...`.
 #pragma once
 
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -64,6 +67,64 @@ public:
     void FillDefaults() {
         for (const DefaultValue& d : kGameDefaults) if (!Has(d.key, d.name)) Set(d.key, d.name, FromDefault(d));
     }
+    // The camera of the original CD release of the game: the "Camera Settings" rows of game_defaults.hpp (read from a CD installation's registry).
+    // The GOG release writes other values, which make a bad camera.
+    static bool SameValue(const winreg::Value& a, const winreg::Value& b) {
+        return a.kind == b.kind && a.dword == b.dword && a.bytes == b.bytes && a.text == b.text;
+    }
+    static bool IsCameraRow(const DefaultValue& d) { return LowerAscii(d.key) == "camera settings"; }
+    // The names of the camera values that differ from the original release (a missing value counts as different).
+    std::vector<std::string> CameraDifferences() const {
+        std::vector<std::string> out;
+        for (const DefaultValue& d : kGameDefaults) {
+            if (!IsCameraRow(d)) continue;
+            const winreg::Value* v = Find(d.key, d.name);
+            if (!v || !SameValue(*v, FromDefault(d))) out.push_back(d.name);
+        }
+        return out;
+    }
+    // The values as text for the window that lists the differences: a dword as a number, a 4-byte binary as a float, a string as it is.
+    static std::string Describe(const winreg::Value& v) {
+        char b[48];
+        switch (v.kind) {
+        case winreg::Value::Kind::Dword: return std::to_string(v.dword);
+        case winreg::Value::Kind::String: return v.text;
+        case winreg::Value::Kind::Binary:
+            if (v.bytes.size() == 4) { float f; std::memcpy(&f, v.bytes.data(), 4); std::snprintf(b, sizeof b, "%.6g", static_cast<double>(f)); return b; }
+            { std::string t; for (size_t i = 0; i < v.bytes.size(); ++i) { std::snprintf(b, sizeof b, "%s%02x", i ? " " : "", v.bytes[i]); t += b; } return t; }
+        }
+        return {};
+    }
+    struct CameraDiff { std::string name, mine, original; };
+    // The camera values that differ from the original release, with both values as text (a missing one shows as "-").
+    std::vector<CameraDiff> CameraDifferenceDetails() const {
+        std::vector<CameraDiff> out;
+        for (const DefaultValue& d : kGameDefaults) {
+            if (!IsCameraRow(d)) continue;
+            const winreg::Value* v = Find(d.key, d.name);
+            const winreg::Value orig = FromDefault(d);
+            if (!v || !SameValue(*v, orig)) out.push_back({d.name, v ? Describe(*v) : std::string("-"), Describe(orig)});
+        }
+        return out;
+    }
+    // Puts every camera value of the original release back; the other settings are not touched.
+    void RestoreOriginalCamera() {
+        for (const DefaultValue& d : kGameDefaults) if (IsCameraRow(d)) Set(d.key, d.name, FromDefault(d));
+    }
+    // The camera values as "name=value" lines (the backup file written before they are replaced).
+    std::vector<std::string> CameraLines() const {
+        std::vector<std::string> out;
+        for (const Item& i : items_) if (LowerAscii(i.key) == "camera settings") out.push_back(i.name + "=" + Encode(i.value));
+        return out;
+    }
+    // Writes the original camera into a registry key (Nival's key, the clone): the "Camera Settings" values under `root`.
+    static void WriteOriginalCameraToRegistry(const std::string& root, void (*log)(const std::string&) = nullptr) {
+        for (const DefaultValue& d : kGameDefaults) {
+            if (!IsCameraRow(d)) continue;
+            winreg::Set(root + "\\" + d.key, d.name, FromDefault(d));
+        }
+        if (log) log("HKCU\\" + root + "\\Camera Settings: the original camera written");
+    }
     // Overlays the values of a registry key tree (the clone or Nival's key); returns false when the key does not exist.
     bool ImportRegistry(const std::string& root) {
         if (!winreg::KeyExists(root)) return false;
@@ -82,7 +143,25 @@ public:
         }
     }
 
-    // [Game: <key>] sections of the config file.
+    // The values that differ from `base` or are missing there (what the launcher changed since it read the registry).
+    GameSettings ChangedFrom(const GameSettings& base) const {
+        GameSettings out;
+        for (const Item& i : items_) { const winreg::Value* b = base.Find(i.key, i.name); if (!b || !SameValue(*b, i.value)) out.items_.push_back(i); }
+        return out;
+    }
+    void Overlay(const GameSettings& o) { for (const Item& i : o.items_) Set(i.key, i.name, i.value); }
+
+    // The backup file (EIStarter-UM-reg.cfg): only [Game: <key>] sections.
+    bool SaveFile(const std::string& path) const {
+        IniFile ini; Save(ini);
+        return ini.Save(path, {"EIStarter-UM: a backup of the game's settings (HKCU\\Software\\Gipat.Ru\\EI_Starter\\EvilIslands). Options > Utils: Pull writes it, Push reads it."});
+    }
+    bool LoadFile(const std::string& path) {
+        IniFile ini; if (!ini.Load(path)) return false;
+        Load(ini); return !Empty();
+    }
+
+    // [Game: <key>] sections of a config file.
     void Save(IniFile& ini) const {
         for (const Item& i : items_) ini.Set("Game: " + i.key, i.name, Encode(i.value));
     }

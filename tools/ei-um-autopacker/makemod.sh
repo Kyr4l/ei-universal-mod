@@ -233,6 +233,10 @@ check_dependencies() {
         if [[ -f "../um-multitool/um-multitool" ]]; then
             ln -sf "../../um-multitool/um-multitool" "bin/um-multitool"
             log_ok "Symlinked bin/um-multitool"
+        else
+            # tools/um-multitool is a git submodule (https://github.com/Kyr4l/ei-multitool)
+            log_error "../um-multitool/um-multitool not found: tools/um-multitool is the ei-multitool submodule, run: git submodule update --init"
+            exit 1
         fi
     fi
 }

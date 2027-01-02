@@ -1,0 +1,14 @@
+[Œrednie] W Ingos pojawi³y siê czarne jednoro¿ce!
+#show Hero
+#show Huber
+#CAMERA 2
+#phrase Hero  1
+Wasza Ekscelencjo, wygl¹dacie na zmartwionego. Co siê sta³o?
+#phrase Huber  2
+Nawet nie pytaj, doskonale wiesz, co siê sta³o! Ludzie Lasu z Czarnego Klanu nauczyli siê hodowaæ czarne jednoro¿ce i wszyscy o tym wiedzieli - wszyscy oprócz mnie, a¿ do dziœ!
+#phrase Hero  3
+I co w tym z³ego?
+#phrase Huber  4
+W pe³ni doros³y czarny jednoro¿ec jest znacznie silniejszy i groŸniejszy ni¿ zwyk³y! Ani wojownik, ani prosty cz³owiek nie zdo³a³by przejœæ przez lasy pe³ne takich bestii!
+#phrase Huber  5
+Ale te okropne stworzenia s¹ jeszcze m³ode, nie s¹ a¿ tak silne, wiêc proszê ciê, spróbuj je wszystkie zabiæ, zanim bêdzie za póŸno!

@@ -22,10 +22,17 @@
 
 #include "um_engine.h"
 
-static const char* const kEngineVersion = "0.8.0";
+static const char* const kEngineVersion = "0.15.2";
 
 extern "C" size_t __cdecl UmStrlen(const char* text); // crt_strings.cpp
 extern "C" double __cdecl UmHypot(double x, double y); // crt_math.cpp
+extern "C" int __attribute__((thiscall)) UmItemProtoType(unsigned itemId);   // item_proto.cpp (the weapon table lookups)
+extern "C" long double __attribute__((fastcall)) UmItemPrice(unsigned itemId);
+extern "C" long double __attribute__((fastcall)) UmItemPrice2(unsigned itemId);
+extern "C" long double __attribute__((fastcall)) UmItemWeight(unsigned itemId);
+extern "C" unsigned __attribute__((fastcall)) UmWeaponSkill(unsigned itemId);
+extern "C" int __attribute__((fastcall)) UmWeaponDamageKind(const char* weapon);
+extern "C" long double __attribute__((stdcall)) UmWeaponSkillGroupByte(unsigned itemId);
 extern "C" void __attribute__((thiscall)) UmCameraTick(void*, float);  // camera_smooth.cpp
 extern "C" void __attribute__((thiscall)) UmCameraFrame(void*, float);
 extern "C" void __attribute__((thiscall)) UmFpLight(void*, const char*, const char*, unsigned*, const unsigned short*, int, void* const*, int, const float*); // fp_light.cpp
@@ -40,6 +47,15 @@ extern "C" bool __attribute__((thiscall)) UmNetAcceptSeq(NetConnection* self, un
 extern "C" void __attribute__((thiscall)) UmNetDrainChunks(NetConnection* self);
 extern "C" bool __attribute__((thiscall)) UmNetParseUpdate(NetConnection* self, unsigned char** cursor);
 extern "C" bool UmShadowResolution(unsigned size); // shadow_res.cpp
+extern "C" void UmWorldEarlyInit(int shadowsInstalled); // world_shadow.cpp: the hooks of CWorldClient::Render (guard band, rig commands)
+static bool g_sunShadowsInstalled = false;
+extern "C" void __attribute__((thiscall)) UmWorldBeginStub(); // world_shadow.cpp (sun shadows: the call sites bracketing the world pass)
+extern "C" void __attribute__((thiscall)) UmWorldEndStub();
+extern "C" void __attribute__((thiscall)) UmMpGhostChatLine(void* ui, const char* text, unsigned number);   // mp_ghost.cpp (the other players in the base)
+extern "C" void UmMpGhostFrame();
+extern "C" int UmMpSpeedLobbyAlive();                                              // mp_speed.cpp (x2 speed in multiplayer)
+extern "C" void UmMpSpeedNetTick();
+extern "C" void __attribute__((thiscall)) UmMpSpeedNamedValue(void* map, const char* name, float value);
 struct NetReader;
 extern "C" bool __attribute__((thiscall)) UmNetReadMessage(NetConnection* self, NetReader* reader, unsigned packetSeq);  // net_message.cpp
 
@@ -50,6 +66,14 @@ static const UmEngineFunction kFunctions[] = {
     { "NetSocket::ReceiveFrom", 0x00440BE0, reinterpret_cast<void*>(&UmNetReceiveFrom), 0, {0x53, 0x56, 0x8B, 0x74, 0x24, 0x10, 0x57, 0x8B} },
     // The CRT's math (crt_math.cpp): the distance function, 22 % of the main thread's CPU time in the lobby
     { "_hypot", 0x006FD026, reinterpret_cast<void*>(&UmHypot), 0, {0xDD, 0x44, 0x24, 0x0C, 0x6A, 0x18, 0x51, 0x51} },
+    // The item prototype lookup (item_proto.cpp): an item id past the end of the table returns 0 instead of crashing (closing the multiplayer menu with a mod-row weapon equipped)
+    { "ItemId_GetProtoType", 0x006A2B80, reinterpret_cast<void*>(&UmItemProtoType), 0, {0xC1, 0xE9, 0x10, 0x56, 0x57, 0x8B, 0x3D, 0xF8} },
+    { "ItemId_GetPrice", 0x006A2A50, reinterpret_cast<void*>(&UmItemPrice), 0, {0x53, 0x8B, 0x1D, 0xF8, 0x86, 0x7C, 0x00, 0x56} },
+    { "ItemId_GetPrice2", 0x006A2AE0, reinterpret_cast<void*>(&UmItemPrice2), 0, {0x53, 0x8B, 0x1D, 0xF8, 0x86, 0x7C, 0x00, 0x56} },
+    { "ItemId_GetWeight", 0x006A2BD0, reinterpret_cast<void*>(&UmItemWeight), 0, {0x53, 0x8B, 0x1D, 0xF8, 0x86, 0x7C, 0x00, 0x56} },
+    { "CItemWeapon::GetSkill", 0x006A2C60, reinterpret_cast<void*>(&UmWeaponSkill), 0, {0xC1, 0xE9, 0x10, 0x56, 0x57, 0x8B, 0x3D, 0xF8} },
+    { "CItemWeapon::GetDamageKind", 0x006A07F0, reinterpret_cast<void*>(&UmWeaponDamageKind), 0, {0x56, 0x8B, 0x35, 0xFC, 0x86, 0x7C, 0x00, 0x57} },
+    { "Weapon_SkillGroupByte", 0x00526860, reinterpret_cast<void*>(&UmWeaponSkillGroupByte), 0, {0x56, 0x8B, 0x35, 0xFC, 0x86, 0x7C, 0x00, 0x57} },
     // The update packet codec (net_update.cpp): sequence window, acks, stream chunks, the update parser
     { "NetConnection::WriteAcks", 0x00434C20, reinterpret_cast<void*>(&UmNetWriteAcks), -1, {0x51, 0x8B, 0xD1, 0x53, 0x55, 0x56, 0x66, 0x8B} },
     { "NetConnection::AckOne", 0x00434CE0, reinterpret_cast<void*>(&UmNetAckOne), -1, {0x8B, 0x81, 0xF8, 0x10, 0x00, 0x00, 0x56, 0x57} },
@@ -91,6 +115,21 @@ static const UmCallSite kCallSites[] = {
     { "CCamera::SmoothUpdate", 0x004573A9, reinterpret_cast<void*>(&UmCameraTick),  0, {0xE8, 0x82, 0x87, 0xFB, 0xFF} },
     { "CCamera::SmoothUpdate", 0x0045756D, reinterpret_cast<void*>(&UmCameraFrame), 0, {0xE8, 0xBE, 0x85, 0xFB, 0xFF} },
     { "CCamera::SmoothUpdate", 0x00457595, reinterpret_cast<void*>(&UmCameraFrame), 0, {0xE8, 0x96, 0x85, 0xFB, 0xFF} },
+    // mp_speed.cpp: game speed x2 in multiplayer (the host's buttons work, the players follow the host's speed)
+    { "MpSpeed::HostButtons", 0x006490B6, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0x85, 0x63, 0xF3, 0xFF} },
+    { "MpSpeed::HostButtons", 0x00649116, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0x25, 0x63, 0xF3, 0xFF} },
+    { "MpSpeed::HostButtons", 0x00648DF7, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0x44, 0x66, 0xF3, 0xFF} },
+    { "MpSpeed::HostButtons", 0x00648E5E, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0xDD, 0x65, 0xF3, 0xFF} },
+    { "MpSpeed::HostButtons", 0x0063A6CD, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0x6E, 0x4D, 0xF4, 0xFF} },
+    { "MpSpeed::HostButtons", 0x0063A733, reinterpret_cast<void*>(&UmMpSpeedLobbyAlive), 0, {0xE8, 0x08, 0x4D, 0xF4, 0xFF} },
+    { "MpSpeed::Sync", 0x00457252, reinterpret_cast<void*>(&UmMpSpeedNetTick), 0, {0xE8, 0x79, 0xB0, 0xFB, 0xFF} },
+    { "MpSpeed::Sync", 0x006698DF, reinterpret_cast<void*>(&UmMpSpeedNamedValue), 0, {0xE8, 0xDC, 0x72, 0xDF, 0xFF} },
+    // mp_ghost.cpp: the other players shown in the base (their state travels as a hidden chat line)
+    { "MpGhost", 0x0041E656, reinterpret_cast<void*>(&UmMpGhostChatLine), -1, {0xE8, 0x95, 0x9C, 0x1D, 0x00} },
+    { "MpGhost", 0x004573AE, reinterpret_cast<void*>(&UmMpGhostFrame), -1, {0xE8, 0x1D, 0xAF, 0xFB, 0xFF} },
+    // world_shadow.cpp: real sun shadows with D7VK (shadow map + screen-space resolve); the game's own projected-bitmap shadows are switched off while it works
+    { "SunShadows", 0x0056A06B, reinterpret_cast<void*>(&UmWorldBeginStub), -1, {0xE8, 0xC0, 0xC1, 0x15, 0x00} },
+    { "SunShadows", 0x0056A080, reinterpret_cast<void*>(&UmWorldEndStub),   -1, {0xE8, 0x5B, 0x0F, 0x00, 0x00} },
     { nullptr, 0, nullptr, 0, {} }
 };
 
@@ -107,15 +146,73 @@ static void InstallCallSites(const std::map<std::string, bool>& config) {
         if (!match) { UmEngineLog("um-engine: %s skipped, game.exe has other code at its call sites (another build)", site.name); continue; }
         for (const UmCallSite& other : kCallSites) {
             if (!other.name || std::string(other.name) != site.name) continue;
-            unsigned char* at = reinterpret_cast<unsigned char*>(other.address);
-            DWORD old = 0;
-            if (!VirtualProtect(at, 5, PAGE_EXECUTE_READWRITE, &old)) continue;
-            const long rel = reinterpret_cast<long>(other.replacement) - reinterpret_cast<long>(at + 5);
-            memcpy(at + 1, &rel, 4);
-            VirtualProtect(at, 5, old, &old);
-            FlushInstructionCache(GetCurrentProcess(), at, 5);
+            UmPatchJump(other.address, 0xE8, other.replacement);
         }
+        if (std::string(site.name) == "SunShadows") g_sunShadowsInstalled = true;
         UmEngineLog("um-engine: %s installed (call sites in game.exe)", site.name);
+    }
+}
+
+// Inlined copies of a function inside other game.exe functions: the instruction is replaced by NOPs / a shorter one (len bytes, all sites of one name together or none).
+struct UmBytePatch {
+    const char* name;        // the key in um-engine.cfg
+    unsigned long address;
+    int length;              // 3
+    unsigned char expect[4]; // the original bytes
+    unsigned char replace[4];
+    int required;            // as in UmEngineFunction
+};
+static const UmBytePatch kBytePatches[] = {
+    // item_proto.cpp: three inlined copies of the weapon prototype lookup that read the kind (+0xC) of a NULL record when the index is outside the table;
+    // the register holding the null pointer is zero already (xor), so no instruction is the same as "kind 0".
+    { "ItemTable::InlineLookups", 0x005354FB, 3, {0x8B, 0x49, 0x0C, 0}, {0x90, 0x90, 0x90, 0}, 0 },   // ApplyWeaponAnimMask: mov ecx, [ecx+0xC]
+    // Hero_BuildEquipmentEntries (0x5683D0), the null record of the WEAPON table: after `xor eax, eax` at 0x5685A6 only this path reaches the load (the valid path returns at 0x5685A1),
+    // so the load goes and eax stays 0, the field stored is 0. (The armour lookups at 0x56849C / 0x568529 are shared with their valid paths: not patched; an earlier version broke them.)
+    { "ItemTable::InlineLookups", 0x005685A8, 3, {0x8B, 0x40, 0x0C, 0}, {0x90, 0x90, 0x90, 0}, 0 },
+    // GSWorld::Tick (0x4BF000), the script sound-source respawn loop: it skipped the records of CreateRandomizedFXSource (flag 1) and re-created the
+    // CreateFXSource ones (flag 0) with uninitialised delay / scatter fields. jne -> je: only the randomized sources are respawned
+    // (docs/game-exe/gs-functions.md section 5; confirmed by an outside reverse engineer 2026-11-03).
+    { "GSWorld::RandomizedSoundSources", 0x004BF161, 4, {0x0F, 0x85, 0x65, 0x01}, {0x0F, 0x84, 0x65, 0x01}, 0 },
+    { nullptr, 0, 0, {0}, {0}, 0 }
+};
+
+static void InstallBytePatches(const std::map<std::string, bool>& config) {
+    std::map<std::string, bool> done;
+    for (const UmBytePatch& patch : kBytePatches) {
+        if (!patch.name || done.count(patch.name)) continue;
+        done[patch.name] = true;
+        const auto it = config.find(patch.name);
+        if (!(patch.required > 0 || (it != config.end() ? it->second : patch.required >= 0))) continue;
+        bool match = true;
+        for (const UmBytePatch& other : kBytePatches)
+            if (other.name && std::string(other.name) == patch.name && memcmp(reinterpret_cast<void*>(other.address), other.expect, static_cast<size_t>(other.length)) != 0) match = false;
+        if (!match) { UmEngineLog("um-engine: %s skipped, game.exe has other code at its patch sites (another build)", patch.name); continue; }
+        for (const UmBytePatch& other : kBytePatches) {
+            if (!other.name || std::string(other.name) != patch.name) continue;
+            UmPatchCode(reinterpret_cast<void*>(other.address), other.replace, static_cast<size_t>(other.length));
+        }
+        UmEngineLog("um-engine: %s installed (patched in game.exe)", patch.name);
+    }
+}
+
+// Patches with their own installer (code computed at run time, e.g. a jump into this DLL): on / off by name like the others.
+extern "C" bool UmTrilinearInstall(); // texture_filter.cpp
+struct UmInstaller {
+    const char* name;        // the key in um-engine.cfg
+    bool (*install)();
+    int required;            // as in UmEngineFunction
+};
+static const UmInstaller kInstallers[] = {
+    // texture_filter.cpp: the options' "Trilinear" filtering really blends the mip levels (the game set the nearest-level filter for it, like "Bilinear")
+    { "Renderer::Trilinear", &UmTrilinearInstall, 0 },
+    { nullptr, nullptr, 0 }
+};
+
+static void InstallInstallers(const std::map<std::string, bool>& config) {
+    for (const UmInstaller& in : kInstallers) {
+        if (!in.name) continue;
+        const auto it = config.find(in.name);
+        if (in.required > 0 || (it != config.end() ? it->second : in.required >= 0)) in.install();
     }
 }
 
@@ -137,12 +234,7 @@ static DWORD WINAPI ModulePatchThread(LPVOID) {
             unsigned char* at = reinterpret_cast<unsigned char*>(lib) + fn.rva;
             done[i] = true; --remaining;
             if (memcmp(at, fn.expect, 8) != 0) { UmEngineLog("um-engine: %s skipped, %s has other code at +0x%lX (another build)", fn.name, fn.module, fn.rva); continue; }
-            DWORD old = 0;
-            if (!VirtualProtect(at, 5, PAGE_EXECUTE_READWRITE, &old)) { UmEngineLog("um-engine: cannot patch %s", fn.name); continue; }
-            const long rel = reinterpret_cast<long>(fn.replacement) - reinterpret_cast<long>(at + 5);
-            at[0] = 0xE9; memcpy(at + 1, &rel, 4);
-            VirtualProtect(at, 5, old, &old);
-            FlushInstructionCache(GetCurrentProcess(), at, 5);
+            if (!UmPatchJump(reinterpret_cast<unsigned long>(at), 0xE9, fn.replacement)) { UmEngineLog("um-engine: cannot patch %s", fn.name); continue; }
             UmEngineLog("um-engine: %s replaced (%s +0x%lX)", fn.name, fn.module, fn.rva);
         }
         if (remaining > 0) Sleep(2);
@@ -152,8 +244,25 @@ static DWORD WINAPI ModulePatchThread(LPVOID) {
 
 static std::vector<UmEngineFunction> g_enabled;
 
-// um-engine.log beside the DLL: research logging for the functions under test (cheap when nothing calls it).
+// um-engine's log lines go to um.log through the function um.dll hands over (UmEngineSetLogger, before anything is installed): one log file for the mod. Without it (an um.dll that
+// does not know the function) they go to um-engine.log beside the DLL as before.
+static void (*g_logger)(const char* level, const char* text) = nullptr;
+
+extern "C" __declspec(dllexport) void UmEngineSetLogger(void (*log)(const char* level, const char* text)) { g_logger = log; }
+
 extern "C" void UmEngineLog(const char* format, ...) {
+    char text[1024];
+    va_list args;
+    va_start(args, format);
+    std::vsnprintf(text, sizeof(text), format, args);
+    va_end(args);
+    if (g_logger) {
+        // problems are warnings (the counts um.log keeps), the research counters ("dbg") are debug lines, the rest information
+        const char* level = std::strstr(text, " skipped") || std::strstr(text, "other code") || std::strstr(text, ": off") || std::strstr(text, "not applied") || std::strstr(text, "not as expected")
+            ? "WARN" : std::strstr(text, "dbg ") ? "DEBUG" : "INFO";
+        g_logger(level, text);
+        return;
+    }
     static std::string path;
     if (path.empty()) {
         char buffer[MAX_PATH] = {0};
@@ -162,17 +271,32 @@ extern "C" void UmEngineLog(const char* format, ...) {
         const size_t slash = path.find_last_of("\\/");
         path = (slash == std::string::npos ? std::string() : path.substr(0, slash + 1)) + "um-engine.log";
     }
-    FILE* f = std::fopen(path.c_str(), "a");
-    if (!f) return;
-    va_list args;
-    va_start(args, format);
-    std::vfprintf(f, format, args);
-    va_end(args);
-    std::fputc('\n', f);
-    std::fclose(f);
+    if (FILE* f = std::fopen(path.c_str(), "a")) {
+        std::fputs(text, f);
+        std::fputc('\n', f);
+        std::fclose(f);
+    }
 }
 
 static const char* const kShadowResolutionKey = "UnitShadow::Resolution"; // a number (64 = the game's own), not on / off
+
+// Numeric keys of um-engine.cfg ("Name=1.5"): default values, written to the file when missing.
+static const struct { const char* key; const char* value; const char* comment; } kNumberKeys[] = {
+    { "SunShadows::Enabled",   "1",      "SunShadows: 0 switches the sun shadows off while playing (the game's own come back); checked once a second" },
+    { "SunShadows::MapSize",   "4096",   "SunShadows: the largest shadow map, in texels (1024 / 2048 / 4096; the map follows the visible area at about 0.04 world units a texel)" },
+    { "SunShadows::Strength",  "1",      "SunShadows: 0..1, how much of the sun's light a shadow takes (1 = all of it: as dark as the ambient light)" },
+    { "SunShadows::Bias",      "0.0015", "SunShadows: depth bias against shadow acne (light depth units)" },
+    { "SunShadows::SlopeBias", "0.004",  "SunShadows: extra bias on surfaces edge-on to the sun" },
+    { "SunShadows::Margin",    "8",      "SunShadows: world units added around the visible ground (casters just off screen)" },
+    { "SunShadows::Height",    "50",     "SunShadows: half of the casters' height range along the light (world units)" },
+    { "SunShadows::Extra",     "0.3",    "SunShadows: 0..1, extra darkness inside shadows on top of the game's own sun / ambient ratio (0 = none, 0.3 reads clearly)" },
+    { "SunShadows::Indoor",    "0",      "SunShadows: 1 also shadows caves (the game gives them a fixed direction instead of a sun), 0 keeps the game's own shadows there" },
+    { "SunShadows::Guard",     "0.3",   "SunShadows: 0..0.6, share of the screen also drawn beyond the edges the sun's shadows come from, so casters just off screen shadow too; zoomed in it grows with the shadows (0 = off; needs a restart)" },
+    { "SunShadows::GuardLog",  "0",      "SunShadows: 1 logs the guard band's problems, 2 also every change of its pads / the shadowed area and a frame count every 5 s (research)" },
+    { "SunShadows::Debug",     "0",      "SunShadows: research views (1 shadow term only, 2 lit fraction / sun angle, 4 normals, 5 world position)" },
+};
+
+extern "C" double UmEngineConfigNumber(const char* key, double fallback);
 
 static std::string ConfigPath() {
     char path[MAX_PATH] = "";
@@ -182,6 +306,26 @@ static std::string ConfigPath() {
     return (slash == std::string::npos ? std::string() : p.substr(0, slash + 1)) + "um-engine.cfg";
 }
 
+// One line of um-engine.cfg: "key = value ; comment". Spaces / tabs around the key and the value, a BOM, CR LF and an inline ';' / '#' comment are all accepted.
+static bool ParseCfgLine(const char* line, std::string& key, std::string& value) {
+    std::string s = line;
+    if (s.size() >= 3 && static_cast<unsigned char>(s[0]) == 0xEF && static_cast<unsigned char>(s[1]) == 0xBB && static_cast<unsigned char>(s[2]) == 0xBF) s.erase(0, 3);
+    auto trim = [](std::string& t) {
+        size_t b = 0; while (b < t.size() && (t[b] == ' ' || t[b] == '\t' || t[b] == '\r' || t[b] == '\n')) ++b;
+        size_t e = t.size(); while (e > b && (t[e - 1] == ' ' || t[e - 1] == '\t' || t[e - 1] == '\r' || t[e - 1] == '\n')) --e;
+        t = t.substr(b, e - b);
+    };
+    trim(s);
+    if (s.empty() || s[0] == ';' || s[0] == '#') return false;
+    const size_t eq = s.find('=');
+    if (eq == std::string::npos) return false;
+    key = s.substr(0, eq); value = s.substr(eq + 1);
+    const size_t comment = value.find_first_of(";#");
+    if (comment != std::string::npos) value.erase(comment);
+    trim(key); trim(value);
+    return !key.empty();
+}
+
 // Reads um-engine.cfg (name -> on/off) and appends a "=true" line for every function it does not list yet.
 static std::map<std::string, bool> ReadConfig() {
     std::map<std::string, bool> values;
@@ -189,14 +333,10 @@ static std::map<std::string, bool> ReadConfig() {
     if (FILE* f = std::fopen(path.c_str(), "r")) {
         char line[512];
         while (std::fgets(line, sizeof(line), f)) {
-            std::string s = line;
-            while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
-            if (s.empty() || s[0] == ';' || s[0] == '#') continue;
-            const size_t eq = s.find('=');
-            if (eq == std::string::npos) continue;
-            std::string value = s.substr(eq + 1);
+            std::string key, value;
+            if (!ParseCfgLine(line, key, value)) continue;
             for (char& c : value) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
-            values[s.substr(0, eq)] = !(value == "false" || value == "0" || value == "off");
+            values[key] = !(value == "false" || value == "0" || value == "off" || value == "no");
         }
         std::fclose(f);
     }
@@ -213,6 +353,18 @@ static std::map<std::string, bool> ReadConfig() {
             missing += std::string(fn.name) + (on ? "=true\n" : "=false\n");
             values[fn.name] = on;
         }
+    for (const UmBytePatch& fn : kBytePatches)
+        if (fn.name && !values.count(fn.name)) {
+            const bool on = fn.required >= 0;
+            missing += std::string(fn.name) + (on ? "=true\n" : "=false\n");
+            values[fn.name] = on;
+        }
+    for (const UmInstaller& fn : kInstallers)
+        if (fn.name && !values.count(fn.name)) {
+            const bool on = fn.required >= 0;
+            missing += std::string(fn.name) + (on ? "=true\n" : "=false\n");
+            values[fn.name] = on;
+        }
     for (const UmModuleFunction& fn : kModuleFunctions)
         if (fn.name && !values.count(fn.name)) {
             const bool on = fn.required >= 0;
@@ -220,9 +372,14 @@ static std::map<std::string, bool> ReadConfig() {
             values[fn.name] = on;
         }
     if (!values.count(kShadowResolutionKey)) missing += std::string(kShadowResolutionKey) + "=64\n";
+    for (const auto& number : kNumberKeys)
+        if (!values.count(number.key)) missing += std::string("; ") + number.comment + "\n" + number.key + "=" + number.value + "\n";
     const bool exists = GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
     if (!exists || !missing.empty()) {
+        bool endsInNewline = true;   // the appended lines must start on a line of their own
+        if (exists) if (FILE* r = std::fopen(path.c_str(), "rb")) { if (std::fseek(r, -1, SEEK_END) == 0) endsInNewline = std::fgetc(r) == '\n'; std::fclose(r); }
         if (FILE* f = std::fopen(path.c_str(), "a")) {
+            if (!endsInNewline) std::fputc('\n', f);
             if (!exists)
                 std::fputs("; um-engine.cfg: re-implemented game.exe functions, named after the game function.\n"
                            "; <FunctionName>=true uses the new code, false keeps the game's own. Missing = true.\n"
@@ -233,6 +390,36 @@ static std::map<std::string, bool> ReadConfig() {
     }
     return values;
 }
+
+extern "C" double UmEngineConfigNumber(const char* key, double fallback) {
+    double result = fallback;
+    if (FILE* f = std::fopen(ConfigPath().c_str(), "r")) {
+        char line[512];
+        while (std::fgets(line, sizeof(line), f)) {
+            std::string k, v;
+            if (ParseCfgLine(line, k, v) && k == key) result = std::atof(v.c_str());
+        }
+        std::fclose(f);
+    }
+    return result;
+}
+
+// Several numbers with one pass over the file; false (the values stay as they are) when the file cannot be read
+extern "C" bool UmEngineConfigNumbers(const char* const* keys, double* values, int count) {
+    FILE* f = std::fopen(ConfigPath().c_str(), "r");
+    if (!f) return false;
+    char line[512];
+    while (std::fgets(line, sizeof(line), f)) {
+        std::string k, v;
+        if (!ParseCfgLine(line, k, v)) continue;
+        for (int i = 0; i < count; ++i) if (k == keys[i]) values[i] = std::atof(v.c_str());
+    }
+    std::fclose(f);
+    return true;
+}
+
+
+extern "C" __declspec(dllexport) unsigned UmEngineAbi() { return UM_ENGINE_ABI; }
 
 extern "C" __declspec(dllexport) const char* UmEngineVersion() { return kEngineVersion; }
 
@@ -252,13 +439,17 @@ extern "C" __declspec(dllexport) const UmEngineFunction* UmEngineFunctions(int* 
         if (fn.required > 0 || (it != config.end() ? it->second : fn.required >= 0)) g_enabledModule.push_back(fn);
     }
     InstallCallSites(config);
+    UmWorldEarlyInit(g_sunShadowsInstalled ? 1 : 0);
+    InstallBytePatches(config);
+    InstallInstallers(config);
     { // the unit shadow size: a number
         double resolution = 64;
         if (FILE* f = std::fopen(ConfigPath().c_str(), "r")) {
             char line[512];
-            const size_t resLength = std::strlen(kShadowResolutionKey);
-            while (std::fgets(line, sizeof(line), f))
-                if (std::strncmp(line, kShadowResolutionKey, resLength) == 0 && line[resLength] == '=') resolution = std::atof(line + resLength + 1);
+            while (std::fgets(line, sizeof(line), f)) {
+                std::string k, v;
+                if (ParseCfgLine(line, k, v) && k == kShadowResolutionKey) resolution = std::atof(v.c_str());
+            }
             std::fclose(f);
         }
         if (resolution > 64) UmShadowResolution(static_cast<unsigned>(resolution));

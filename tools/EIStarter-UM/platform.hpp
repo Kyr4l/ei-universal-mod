@@ -4,6 +4,8 @@
 // looked at on Linux: starting the game needs the registry setup of Windows / Wine, so there it only reports that).
 #pragma once
 
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -33,13 +35,83 @@ inline fs::path ExeDir() {
 #endif
 }
 
+#ifdef _WIN32
+// UTF-8 (the launcher's strings) to and from UTF-16 (Windows' W functions). Never throws: the crash message goes through it too.
+inline std::wstring Wide(const std::string& utf8) {
+    if (utf8.empty()) return {};
+    const int n = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+    std::wstring w(static_cast<size_t>(n > 0 ? n : 0), L'\0');
+    if (n > 0) MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), &w[0], n);
+    return w;
+}
+inline std::string Utf8(const std::wstring& w) {
+    if (w.empty()) return {};
+    const int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), nullptr, 0, nullptr, nullptr);
+    std::string s(static_cast<size_t>(n > 0 ? n : 0), '\0');
+    if (n > 0) WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), &s[0], n, nullptr, nullptr);
+    return s;
+}
+
+// Whether the ANSI code page can write `w` (what the game, addon.dll and um.dll read their folders in).
+inline bool FitsAnsiCodePage(const std::wstring& w) {
+    const UINT cp = GetACP();
+    if (w.empty() || cp == CP_UTF8) return true;
+    BOOL lost = FALSE;
+    const int n = WideCharToMultiByte(cp, WC_NO_BEST_FIT_CHARS, w.c_str(), static_cast<int>(w.size()), nullptr, 0, nullptr, &lost);
+    return n > 0 && !lost;
+}
+#endif
+
+// A path the game can use. game.exe, addon.dll, Engine\dinput.dll and um.dll take their folders in the ANSI code page (the registry's strings, their working
+// folder and program file, UM_D7VK), which lacks the letters of D:\Игры on a Western Windows: such a path becomes its short 8.3 form (issue #93). A path the
+// code page can write stays as it is; so does one without a usable short form (8.3 names switched off on its drive), and `shortened` stays false then.
+inline fs::path AnsiSafePath(const fs::path& p, bool* shortened = nullptr) {
+    if (shortened) *shortened = false;
+#ifdef _WIN32
+    const std::wstring w = p.wstring();
+    if (FitsAnsiCodePage(w)) return p;
+    DWORD n = GetShortPathNameW(w.c_str(), nullptr, 0);
+    if (n == 0) return p;
+    std::wstring s(n, L'\0');
+    n = GetShortPathNameW(w.c_str(), &s[0], n);
+    if (n == 0 || n >= s.size()) return p;
+    s.resize(n);
+    if (!FitsAnsiCodePage(s)) return p;
+    if (shortened) *shortened = true;
+    return fs::path(s);
+#else
+    return p;
+#endif
+}
+
+// The command line as UTF-8 (main's argv is in the ANSI code page on Windows).
+inline std::vector<std::string> Arguments(int argc, char** argv) {
+    std::vector<std::string> out;
+#ifdef _WIN32
+    int n = 0;
+    if (LPWSTR* w = CommandLineToArgvW(GetCommandLineW(), &n)) {
+        for (int i = 0; i < n; ++i) out.push_back(Utf8(w[i]));
+        LocalFree(w);
+        return out;
+    }
+#endif
+    for (int i = 0; i < argc; ++i) out.push_back(argv[i]);
+    return out;
+}
+
 // Opens a file or a web address with the default program.
+// A message the user sees when the launcher cannot even open its window (a GUI program has no console, so stderr is lost). Windows only; elsewhere stderr.
+inline void ShowFatal(const std::string& text) {
+#ifdef _WIN32
+    MessageBoxW(nullptr, Wide(text).c_str(), L"EIStarter-UM", MB_OK | MB_ICONERROR);
+#else
+    std::fprintf(stderr, "%s\n", text.c_str());
+#endif
+}
+
 inline void OpenWithDefault(const std::string& target) {
 #ifdef _WIN32
-    int n = MultiByteToWideChar(CP_UTF8, 0, target.c_str(), -1, nullptr, 0);
-    std::wstring w(static_cast<size_t>(n > 0 ? n : 1), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, target.c_str(), -1, &w[0], n);
-    ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    ShellExecuteW(nullptr, L"open", Wide(target).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #else
     std::string cmd = "xdg-open '" + target + "' >/dev/null 2>&1 &";
     if (std::system(cmd.c_str())) {}
@@ -48,7 +120,7 @@ inline void OpenWithDefault(const std::string& target) {
 
 inline void PlayWav(const std::string& path) {
 #ifdef _WIN32
-    PlaySoundA(path.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+    PlaySoundW(Wide(path).c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
 #else
     (void)path;
 #endif
@@ -58,22 +130,22 @@ inline void PlayWav(const std::string& path) {
 inline bool PickFolder(std::string& path) {
 #ifdef _WIN32
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED); // the new-style dialog needs COM
-    struct Cb { static int CALLBACK Init(HWND h, UINT msg, LPARAM, LPARAM data) { if (msg == BFFM_INITIALIZED && data) SendMessageA(h, BFFM_SETSELECTIONA, TRUE, data); return 0; } };
-    std::string start = path;
-    while (start.size() > 3 && (start.back() == '\\' || start.back() == '/')) start.pop_back(); // the dialog wants no trailing slash
-    BROWSEINFOA bi = {};
+    struct Cb { static int CALLBACK Init(HWND h, UINT msg, LPARAM, LPARAM data) { if (msg == BFFM_INITIALIZED && data) SendMessageW(h, BFFM_SETSELECTIONW, TRUE, data); return 0; } };
+    std::wstring start = Wide(path);
+    while (start.size() > 3 && (start.back() == L'\\' || start.back() == L'/')) start.pop_back(); // the dialog wants no trailing slash
+    BROWSEINFOW bi = {};
     bi.lpfn = Cb::Init;
     bi.lParam = reinterpret_cast<LPARAM>(start.c_str());
-    char name[MAX_PATH] = {};
+    wchar_t name[MAX_PATH] = {};
     bi.pszDisplayName = name;
-    bi.lpszTitle = "Evil Islands folder";
+    bi.lpszTitle = L"Evil Islands folder";
     bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
-    LPITEMIDLIST id = SHBrowseForFolderA(&bi);
+    LPITEMIDLIST id = SHBrowseForFolderW(&bi); // W: the A functions give the path in the ANSI code page, the launcher's strings are UTF-8
     if (!id) return false;
-    char out[MAX_PATH] = {};
-    const bool ok = SHGetPathFromIDListA(id, out) != 0;
+    wchar_t out[MAX_PATH] = {};
+    const bool ok = SHGetPathFromIDListW(id, out) != 0;
     CoTaskMemFree(id);
-    if (ok) path = out;
+    if (ok) path = Utf8(out);
     return ok;
 #else
     FILE* p = popen("zenity --file-selection --directory 2>/dev/null || kdialog --getexistingdirectory 2>/dev/null", "r");
@@ -104,21 +176,49 @@ inline std::vector<std::string> Adapters() {
 #endif
     return out;
 }
+// Only the 32-bit modes (the game's colour depth; native DirectDraw and D7VK both set the screen's own modes, so a size the screen does
+// not offer fails with either: the tester's 2560x1440 imported from an old Nival key); all modes if the driver reports no 32-bit one.
 inline std::vector<std::string> Resolutions() {
-    std::vector<std::string> out;
+    std::vector<std::string> out, any;
 #ifdef _WIN32
     DEVMODEA dm = {};
     dm.dmSize = sizeof dm;
     for (DWORD i = 0; EnumDisplaySettingsA(nullptr, i, &dm); ++i) {
         const std::string s = std::to_string(dm.dmPelsWidth) + "x" + std::to_string(dm.dmPelsHeight);
-        bool have = false;
-        for (const std::string& o : out) have = have || o == s;
-        if (!have) out.push_back(s);
+        auto add = [&](std::vector<std::string>& v) { for (const std::string& o : v) if (o == s) return; v.push_back(s); };
+        add(any);
+        if (dm.dmBitsPerPel == 32) add(out);
     }
+    if (out.empty()) out = any;
 #else
     out = {"800x600", "1024x768", "1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440"};
 #endif
     return out;
+}
+// The desktop's current resolution ("1920x1080"), empty when unknown.
+inline std::string DesktopResolution() {
+#ifdef _WIN32
+    DEVMODEA dm = {};
+    dm.dmSize = sizeof dm;
+    if (EnumDisplaySettingsA(nullptr, ENUM_CURRENT_SETTINGS, &dm)) return std::to_string(dm.dmPelsWidth) + "x" + std::to_string(dm.dmPelsHeight);
+    return {};
+#else
+    return "1920x1080";
+#endif
+}
+// A resolution the screen offers, for a stored one it does not: the desktop's, else the largest offered.
+inline std::string SupportedResolution(const std::string& want, const std::vector<std::string>& offered) {
+    for (const std::string& r : offered) if (r == want) return want;
+    if (offered.empty()) return want;
+    const std::string desk = DesktopResolution();
+    for (const std::string& r : offered) if (r == desk) return desk;
+    std::string best = offered[0]; long bestPx = 0;
+    for (const std::string& r : offered) {
+        const size_t x = r.find('x'); if (x == std::string::npos) continue;
+        const long px = std::atol(r.c_str()) * std::atol(r.c_str() + x + 1);
+        if (px > bestPx) { bestPx = px; best = r; }
+    }
+    return best;
 }
 
 // The game process.
@@ -135,8 +235,9 @@ inline bool Start(const fs::path& exe, const fs::path& workDir, Process& p, std:
     STARTUPINFOW si = {};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi = {};
-    std::wstring cmd = L"\"" + exe.wstring() + L"\"";
-    std::wstring dir = workDir.wstring();
+    // The game reads its program file and working folder in the ANSI code page: short 8.3 forms when the code page lacks their letters.
+    std::wstring cmd = L"\"" + AnsiSafePath(exe).wstring() + L"\"";
+    std::wstring dir = AnsiSafePath(workDir).wstring();
     if (!CreateProcessW(nullptr, &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
         error = "CreateProcess failed, error " + std::to_string(GetLastError());
         return false;
@@ -180,6 +281,55 @@ inline bool HasWindow(const Process& p) {
     return ctx.found;
 #else
     (void)p; return false;
+#endif
+}
+
+// Runs a helper program (the D7VK check) and waits for it: its exit code, or -1 when it could not start or ran longer than `timeoutMs` (it is then ended).
+inline int RunWait(const fs::path& exe, const std::vector<fs::path>& args, const fs::path& workDir, unsigned timeoutMs, std::string& error) {
+#ifdef _WIN32
+    STARTUPINFOW si = {};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi = {};
+    std::wstring cmd = L"\"" + exe.wstring() + L"\"";
+    for (const fs::path& a : args) cmd += L" \"" + a.wstring() + L"\"";
+    std::wstring dir = workDir.wstring();
+    if (!CreateProcessW(nullptr, &cmd[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, dir.c_str(), &si, &pi)) {
+        error = "CreateProcess failed, error " + std::to_string(GetLastError());
+        return -1;
+    }
+    CloseHandle(pi.hThread);
+    int result = -1;
+    if (WaitForSingleObject(pi.hProcess, timeoutMs) == WAIT_OBJECT_0) { DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code); result = static_cast<int>(code); }
+    else { TerminateProcess(pi.hProcess, 1); error = "no answer within " + std::to_string(timeoutMs / 1000) + " s"; }
+    CloseHandle(pi.hProcess);
+    return result;
+#else
+    (void)exe; (void)args; (void)workDir; (void)timeoutMs;
+    error = "needs Windows or Wine";
+    return -1;
+#endif
+}
+
+// Sets an environment variable of the launcher, which the game inherits (an empty value removes it).
+inline void SetEnv(const char* name, const std::string& value) {
+#ifdef _WIN32
+    SetEnvironmentVariableW(Wide(name).c_str(), value.empty() ? nullptr : Wide(value).c_str());
+#else
+    if (value.empty()) unsetenv(name); else setenv(name, value.c_str(), 1);
+#endif
+}
+inline std::string GetEnv(const char* name) {
+#ifdef _WIN32
+    const std::wstring wn = Wide(name);
+    const DWORD n = GetEnvironmentVariableW(wn.c_str(), nullptr, 0);
+    if (n == 0) return {};
+    std::wstring v(n, L'\0');
+    const DWORD got = GetEnvironmentVariableW(wn.c_str(), &v[0], n);
+    v.resize(got < n ? got : 0);
+    return Utf8(v);
+#else
+    const char* v = std::getenv(name);
+    return v ? v : std::string();
 #endif
 }
 

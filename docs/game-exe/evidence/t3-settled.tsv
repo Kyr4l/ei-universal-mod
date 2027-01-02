@@ -1,0 +1,84 @@
+page	item	answer	evidence
+combat	CItemWeapon +0x4C / UnitStats +0x48 / +0x8C never read	+0x48 (peripheral) IS read by StimulusMap::SeeUnits as the peripheral range; +0x4C and +0x8C: no reader [I]	dec2 0x005ca5a0 (iVar3 + 0x228 = server +0x1e0 + 0x48); offset grep for +0x8c / 0x26c on CUnitServer
+combat	placement max HP min(1.0) cap a fraction?	it is max(1.0, x): a floor of 1 HP [V]	dec2 0x00524560 line 209-210 branchless select; same in 0x5239B0 / 0x5243D0
+combat	exact pow in MaxHP	1.1^(log(exp/50)/log 1.61); 0x6E81A0 is _CIpow(ST1, ST0); constants = AiInfo HP_Val/MP_Val (aiinfo.res) [V]	objdump 0x5248DA..0x524900 (fld 0x7C5460 = 1.1 before the call); AiInfo_StaticInit 0x5CDFB0
+combat	player +0x108 levels	GodMode: 0 / non-zero no damage + run without stamina / > 1 one-hit kills [V]	0x553F40 TakeHit (== 0), 0x54F630 BuildHitRecord (> 1 -> Hit_Init), 0x548520 UpdateStance, script 0x97 in 0x4B6760
+combat	SendMsg0B unit event codes	full code -> acks.db list map (Selected..ShopNo, Cryes 0x2A-0x2D, Others 0x2E-0x32) [V]	CAcksDb::Load 0x6D7620 id map; TaggedRecordSet_SerializeC 0x6E3780 tag -> offset; acks.db wav folders parsed from Universal-Mod/res/database.res; 0x6D8430
+combat	UnitStats_TickExperienceAndMaxima callers	only GiveExperience -> UpdateStatsFromPlacement: experience gain xp * 1.04^(int-25), renamed UnitStats_GainExperience [V]	0x5911C0, 0x553380, objdump 0x5239D7 (fld 1.04, int - 25.0, _CIpow)
+combat	armor second value set +0x68 unread	it is the armor of the 2nd/3rd covered part; ApplyDamage reads all part tiers [V]	0x5230C0 (param_1 + 0x4c + (k != 0) * 0x1c), 0x525070 part tier reads
+combat	order kind 10 caller / SpawnDebugUnit	QueueOrderUseQuickItem 0x5557E0 and UseConsumable 0x54ED10 have no reference (no call, no pointer): dead; SpawnConsumableUnit already renamed [V]	full-exe scan for rel32 calls and absolute dwords
+unit-ai	readers of brain +0x44/+0x48/+0x4c, AiSpellInfos maxLevel	write / save / load only (+0x4c decayed in Brain::Tick) [I]	typed-field grep (nearRange, farRange, idleSpeedFactor, maxLevel) over dec2; raw +0x9c4..+0x9cc on CUnitServer
+unit-ai	FollowLimit reader	none: no instruction references 0x7C5418; AiInfo only addressed via base 0x7C53F8 (static init, main -> AiInfo_Load) [V]	absolute-dword scan of game.exe; objdump 0x5CDFB0
+unit-ai	normal.dat g_0x7C43C4 reader	none: the only reference is the rep movs in StimulusMap::Load 0x5C94E6 [V]	absolute-dword scan of game.exe
+unit-ai	AiMemory +0x20 beyond the countdown	only RefreshNearbyUnits countdown, Clear, Read, Write [V]	typed refreshCountdown grep; 0x5CA1D0
+unit-ai	activation rule for sleeping units	already answered in world-server.md 4.3	page cross-reference
+unit-ai	MobLogicSlot +0x30 / which chunk fills +0x44 Wait	+0x30 = the .mob Wait float (0xBBBC000A, default -1), unused; +0x44 = 75 from UnitLogic::ctor, never filled by a chunk -> alarm wait always 75 ticks [V]	0x46CBC0 case 0xbbbc000a -> +0x30; 0x45D5B0 ctor +0x44 = 0x4b; 0x5D6D20 straight copy; 0x5D6630 wait = max(1, slot[0x11])
+unit-ai	HeardSounds_AppendAlarm uninitialised position	observation, no behaviour depends on it [untestable]	unit-ai.md text
+unit-ai	UMAg presets vs .mob AggrMode	two separate numberings, both as written [V]	SSCScript::Run 0x4B6760 case 200; BuildFromLogicSlot 0x5D6630 purpose
+pathfinding	Vec2Q64 range / base	absolute: (v+32)*60.234375 -> u16 covers [-32, 1056) tile units = -16..528 m, step 1/60.23 [V]	DeltaWriter_WriteVec2Q64 0x47EBF0; 65535/60.234375 = 1088
+pathfinding	RotateSpeedMult shipped value	100 (static default): AiInfo_Load reads config\ai.reg, which has no RotateSpeedMult in Universal-Mod or XP-Mates [V]	main 0x456440 (s_config_ai_reg 0x784898); parsed Universal-Mod/config/ai.reg
+pathfinding	NavPortalTables meaning	[untestable] deterministic static-init tables; effect described in 4.5	0x5C42B0 NavPortalTables_Build
+pathfinding	CUnit +0x274 meaning; bridge heights	+0x274 = dead flag (SetDead, vt[55] Get274), corpses not stamped [V]; bridge heights = client world slots 29/30 via CBridgeManager::GetHeightAt (world-client-players.md 8) [V]	0x546720, 0x446880, 0x5B6A80; world-client-players.md
+pathfinding	PathCells +0xE effect on the client	no reader: written by RateFootprintPath, sent/received by MoveRequest WriteNet/ReadNet only [I]	grep of 0x5C6000-0x5C7FFF, 0x5BA400, client unit decompiles
+pathfinding	does a wait shift the request start tick	yes: paused flag -> TickAnimation calls MoveRequest::ShiftTimes(+1) each tick; step 6 corrected [V]	0x547890 (paused = 1 on level 2), 0x546F30, 0x5499F0 clears
+pathfinding	FindUnitsNear radius classes	gap-distance sector table, prefix gap <= int(r/32) with 16 m sectors: coverage only 16*(int(r/32)+1) m, radii 16-32 m can miss corner units [V arithmetic / I effect]	0x5C0BD0, CellOffsets_Build 0x5BF8F0, CollisionMap::Resize 0x5C06F0 (w >> 5), RefreshNearbyUnits 0x5CA1D0 uses r*2/32
+pathfinding	stamp rule dead / hidden units; editors BeginPaint/EndPaint	dead not stamped [V]; Begin/EndAIMapBatch unreferenced [V], editor use [untestable]	0x5B6A80; exe-wide xref scan of 0x595A70 / 0x595A90
+world-client-players	senders of 0x0C / 0x19 / 0x12	0x0C: 0x66EAC0 SendMsg0C_ItemValues, unreferenced dead code [V]; 0x19: SendMsg19_Dialog 0x66F840 from DialogScreen only, player 0 [V]; 0x12: script SendEvent, payload = 1 uninitialised byte + u32 round(b), a dropped [V]	disassembly 0x66EAC0 + exe-wide rel32/abs ref scan; ghidra_funcs callers of 0x66F840; disassembly 0x66D730 / 0x66C340 / 0x4B6EB6
+world-client-players	CWorldClient +0x7c0 / +0x6dc / +0x228 / vt[37] vt[38]	+0x7c0 and +0x6dc write-only (exe-wide scan) [V]; +0x228 = 10, no other access in the client range [I]; vt[37]/[38] null slots (+0x194/+0x198 only 0 from the ctor; server versions Ret0) [I]	disassembly grep 0x7c0( / 0x6dc( / 0x194( / 0x198( / 0x228(; classes.tsv vt 0x73F41C / 0x73F928
+world-client-players	type ids 0x54 / 0x5d; msg 0x73 records	0x54 CBuilding (0x529820), 0x5d CLeverObject (0x52B2F0) [V]; 0x73 = WaterLevels {material, stepsLeft, level, step} [V]	byte pattern b8 54/5d 00 00 00 c3; dec2 0x0066f240 / 0x0066a400
+world-client-players	client 0x38	dead at both ends: writer 0x66AF90 unreferenced, handler reads 2 words and does nothing [V]	disassembly 0x66AF90 + ref scan; 0x670A40
+world-client-players	0x40 tail and 0x0E words	0x40: units only: display name vt[7] + u32 protoIndex +0x23c, others "" + 0; then FlushByte + raw full net state [V]; 0x0E = {kind, flag, f32 x, f32 y, unit id, f32} (words 3..4 = target point) [V]	disassembly 0x66D971-0x66DA01, 0x66D490-0x66D560 and the caller pushes at 0x54EB8B / 0x54EC56 / 0x54E6EA
+world-client-players	CPlayerServer +0x44, CPlayer +0x108	+0x44 write-only (-1) [V]; +0x108 = GodMode (combat.md) [V]	disassembly 0x66C540-0x671280 grep 0x44(
+net-transport	master TcpStream request / reply	request = u32 NetClient +0x25b8 (address-book dword) to g_0x79BED8:28004 [V]; the reply beyond {rawLength, LZ(records)} [untestable] (no master, empty name)	disassembly 0x61D0D0 (FromString(g_0x79BED8, 0x6D64)), dec2 0x0061e2f0 (send buffer write of param_7), 0x61CD7F
+net-transport	SentPacket chunk copy length	260 bytes (0x41 dwords) at +0x18..+0x11b, lost flag at +0x11c [V]	disassembly 0x435B28-0x435B33; PacketLost 0x433F28 / 0x433F8A uses record = node + 8
+net-transport	Game_MapDirExists file or folder	the specific file maps\<name> (FindFile(World_MapPath() + transfer name +0x14)) [V]; renamed Game_MapFileExists	dec2 0x005812f0; disassembly 0x41EB0C-0x41EB1D
+net-transport	delta codec base A / B semantics	kept [I], sent to the live checklist [live]	-
+net-transport	NetPeer +0x1108 / +0x1114	the empty less<> comparator bytes of the STLport maps +0x1100 / +0x110c; never read [V]	disassembly 0x432EB9-0x432EFA; exe-wide grep of 0x1108( / 0x1114( finds nothing
+net-transport	ServerInfo gameKind source	= CLobbyScreen +0x19c allod tab (0..3, 0 after Build) via Lobby_StartServerOrClient arg 3 -> LobbyServer::ctor arg -> +0x25e4 [V]; zero in captures = tab 0	disassembly 0x61CD73-0x61CDA4, 0x57E78B, 0x4131EA-0x4131F4
+world-server	zone kind 3 zones	record kind from the #zone type word (game 0, edge 1, brief 2); zone kind 3 = the 20 "brief" bz* zones, kind 4 = the 43 "edge" travel zones, kind 1 = the 21 gz* zones [V]	dec2 0x0045ea20 lines 257-270 + strings 0x785748/50/58; _cpr/ru-texts map.txt / map-lmp.txt; sav-format.md +124
+world-server	hour formula; save dwords +120 / +124	hour = fmod(tick * +0x20 + +0x1c, 24) [V]; +120 = +0x13c lastThunderTick (version > 0x73), +124 = zone kind +0x12d64 [V]	disassembly 0x5786E0, 0x55FB30, 0x597DA5-0x597DCA, 0x597142-0x597179
+world-server	+0x12e00 staticObjectStream reader	read by CWorldClient::LoadZone via Game_GetGlobal7C2D60 0x578750 (abs 0x7C2D60) and appended to the local player stream [V]; remote client builds its own [I]	disassembly 0x578750; dec2 0x00567ab0 line 280
+world-server	CWorld +0x5c / +0x60	+0x5c = empty RefHolder (vt 0x73F240), never filled, slot 5 empty: dead placeholder [I]; +0x60 = RefListPair of game streams (net-transport 4.9) [V]	dec2 0x0055ee40, classes.tsv 0x73F240, 0x0058dff0
+world-server	CObjectDesc +0x3c / +0x4c / +0x5c; ZoneRecord +0x30; CUnitDesc items	+0x3c = B004 editor name, +0x4c = B016 script name (278 non-empty of 56805), +0x5c = B012 copied only [V/I]; ZoneRecord +0x30 = cave flag [V]; item lists 0xBBBB0005..09 [V]	dec2 0x0046ab20, 0x005927c0; parse of Universal-Mod/maps/*.mob
+world-server	progress video special zones	g_0x78B0EC = gz1g, g_0x7905CC = bz7g -> progres1.bik [V]	string read 0x78B0EC / 0x7905CC
+world-server	MpFile Read/WriteContainer args	Write(ecx out, edx head 0x102, version, CMemStream*) ret 8; Read(ecx out, edx head 0x102, newest 0x74, oldest 0x42, src) ret 0xc [V]; previous-image shortcut [?]	disassembly 0x57A01D-0x57A028, 0x579EC2-0x579EDD, 0x579B76 / 0x579E5B
+# STOPPED: spells.md (first item of its section 9); world-server.md done; PROGRESS small list not started
+spells	spell sequence numbers	no generator in CSpellManager: maxima tracked only; copies carry the source id	0x688EC0, 0x68B410, ctor/Done/ClearRegistry
+spells	CEffectArrow vtable size	one 25-slot vtable 0x7436F0 split by the table builder at 0x743738	classes.tsv, slot targets 0x67B690 / 0x67B4E0
+spells	SpellProto +0x48/+0x54/+0x60	serialize/copy only; +0x54 also camp constructor preview; +0x48 / +0x60 table data	0x683B80 0x686BF0 0x6875D0 0x612290
+spells	buff +0x10 flag	only copied (0x5ED710) and replicated, never tested	grep of the typed field
+spells	shapechange / comprehend readers	no script, no GetBuffValue reader: sent to the live checklist	GetBuffValue call sites
+items	ShopStock +8/+0x14	settled (see page)	page section 8
+items	CInventory	settled (see page)	page section 8
+items	model name args	settled (see page)	page section 8
+items	item update list	settled (see page)	page section 8
+items	UnitProto +0x50	settled (see page)	page section 8
+items	CItemWeapon +0x4c	settled (see page)	page section 8
+script-vm	GSWorld +0x6C	auto id of script sound sources without an id (counts down from -2)	0x4BD310 / 0x4BE6E0
+script-vm	Decompile / Compiler_* entries	editor leftovers, no callers: untestable	call graph
+data-sound	3D pan	not zeroed: machine code pans +-100 (decompiler artefact)	page section 9
+data-sound	particle world block	CWorld wind dir + strength	page section 9
+data-sound	reverb params	set per zone by CWorldClient::LoadZone	page section 9
+data-sound	DescRecordA/B, Scene3ds	editor leftovers	page section 9
+renderer	3DfpFPU slots 5 / 35	outside game.exe: untestable here	-
+renderer	CStateBlockSet slot 6	getters (guess sweep)	0x4FDBC0 / 0x4FDD80
+renderer	LoadFigFile2 / BuildFigureMeshB/C	live path from GetOrCreateFigure; bodies left for T5	0x4F7721, 0x4F9F90, 0x4F9FB3
+renderer	alternate node tracks	SetTrackAnimationC from CFigureManager::LoadNodeTrack; which objects = live	0x5ACA60
+terrain-lighting	sky dome figure	nask0sky.fig, Sky00/Sky01 per zone	0x562F70, 0x567AB0
+terrain-lighting	sun +0x24, TraceSunRay, water stripes, water blend	sent to the live checklist	-
+ui-framework	static initialiser globals	per-TU math constants (generic sweep)	-
+ui-framework	CamCtlClassic / CamCtlSimple	dead code, no creator	vtable refs
+ui-framework	console handlers / fall-through stores / InitQuadUV	pending: Ghidra define + narrow asm checks when memory allows	-
+ui-screens	CCampScreen2 +0x1A0..+0x220	mapped by T2d (33 fields)	structs.tsv
+ui-screens	GetMagicTotals second output	rename to ManaCostFactor; product = asm check pending	0x610020
+ui-screens	GetMagicTotals second output	quotient MaxMana / ManaCostFactor (asm fdivrs), not a product	0x610020 asm
+ui-framework	GetGroundPoint / ShowPart / ItemLink::Clone	clean: re-exported decompiles have the returns; two matched against asm	0x40E810, 0x5FC4C0, 0x5ED710
+ui-framework	InitQuadUV argument order	origin + two edge corners, three uv pairs in order, 4th uv = (0,0) before the inset	0x5E99D0 lines 137-206
+ui-framework	console handlers	21 handlers defined in Ghidra and named Console_*	0x5DD920..0x5E0A10
+ui-screens	tooltip id -> "tip %d" text key; CTooltipControl 0x184, CEditWin 0x17C sizes confirmed by operator new	V
+renderer	CMapObject +0x178 = animRate (walk cycle matches ground speed), +0x1A8 = protoName CString	V
+renderer	CI3DFigure +0x27C = CMaterial for DrawFigure (V); CFigureClientSpecific +0x30 colorScale dead (I)	V
+data-sound	briefing tag 10 = specials text; LeverRecord places = interaction points, sound played client-side, material / text no reader	V
+data-sound	XMIDI sequence player dead: trampoline 0x6B6A20 and SequenceStart have no reference (byte search)	V
+pathfinding	SmoothPathStart = whole-path 3-cell corridor re-plan; portal table [inDir][outDir] meaning	I
+ui-framework	MapZoneRecord full layout from MapInfo_Load + real map.txt; allod +0x18 = CDWordArray of zone indices	V

@@ -4,7 +4,7 @@ Back to the [README](README.md).
 
 ## License
 
-__um-multitool__ (`tools/um-multitool`), __um-bot__ (`tools/um-bot`), __EIStarter-UM__ (`tools/EIStarter-UM`, with its `um-window.asi`) and __um.dll__ with __um-engine.dll__ (`resources/universal-mod/um-dll`, `resources/universal-mod/um-engine`) are free software: you can redistribute them and/or modify them under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (`GPL-3.0-or-later`; the full text is in [LICENSE](LICENSE)). They are distributed in the hope that they will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. Their source files say so in their first lines (`SPDX-License-Identifier: GPL-3.0-or-later`).
+__um-multitool__ (`tools/um-multitool`, the [ei-multitool](https://github.com/Kyr4l/ei-multitool) submodule), __um-bot__ (`tools/um-bot`), __EIStarter-UM__ (`tools/EIStarter-UM`, with its `um-window.asi`) and __um.dll__ with __um-engine.dll__ (`resources/universal-mod/um-dll`, `resources/universal-mod/um-engine`) are free software: you can redistribute them and/or modify them under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (`GPL-3.0-or-later`; the full text is in [LICENSE](LICENSE)). They are distributed in the hope that they will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. Their source files say so in their first lines (`SPDX-License-Identifier: GPL-3.0-or-later`).
 
 Copyright (C) 2026 Kyr4l.
 

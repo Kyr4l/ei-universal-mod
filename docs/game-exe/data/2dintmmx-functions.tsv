@@ -1,0 +1,15 @@
+addr	name	purpose
+0x100036e0	GetGraphicsProcessor	the only export: returns the static object g_0x10012FA0 (vtable 0x10012140, 13 slots; 0x10012100 = the base class vtable set on destruction)
+0x10003700	Blitter::ScalarDtor	slot 0: destructor
+0x10001000	Blitter::SetPixelFormat	slot 1 (mode, aMask, rMask, gMask, bMask): mode 0 = the 16-bit opaque format (+4..+0x18 masks / shifts), 1 = 555 (+0x20..+0x34), 2 = 1555 (+0x3C..+0x58); each sets its "standard masks" fast-path flag (+0x1C / +0x38 / +0x5C) and clears it again on the next line, so the fast paths of slot 2 are never used (only speed)
+0x10001220	Blitter::ConvertRow32To16	slot 2 (dst u16*, src ARGB u32*, mode, count): mode 0 / 1 / 2 through the masks and shifts of slot 1 (generic path), mode 3 = 4444 (fixed shifts)
+0x10001490	Blitter::PaletteBlend	slot 3 (dst ARGB*, triples {w1, w2, index}, palette ARGB[256], count): dst = sat((dst * w2 + palette[index] * w1) >> 8) per channel, 4 pixels per loop (MMX) [I]
+0x100015f0	Blitter::PaletteBlendPlanes	slot 4 (dst ARGB*, w1 bytes, w2 bytes, index bytes, palette): slot 3 with the three streams in separate planes, 0x4000 pixels (128 x 128) [I]
+0x10001780	Blitter::AlphaOver	slot 5 (dst ARGB*, src ARGB*, count, flag): dst = sat(src + dst * (255 - src alpha) >> 8) (premultiplied over); the flag selects a second variant (ComposeLayers 0x693010: isPNT3) [I]
+0x100019d0	Blitter::PremultiplyAlpha	slot 6 (ARGB*, count): rgb = rgb * a >> 8, alpha kept
+0x10001ab0	Blitter::DownsampleBox2x2	slot 7 (dst ARGB*, src ARGB*, dst width): every dst pixel = the mean of a 2 x 2 source block per channel (the mip chain of terrain-lighting.md ComposeAndSaveLayers)
+0x10001b50	Blitter::FillTriangleFlat	slot 8 (triangle record: 3 x {x, y, .., ..} ints, [0xF] colour): vertices sorted by y, flat fill into a 16-bit target (the unit shadow bitmap, docs/shadows.md)
+0x10001eb0	Blitter::FillTriangleTextured	slot 9 (triangle record): the textured variant (the shadow caster's first texture, docs/shadows.md)
+0x10002930	Blitter::DecodeDXT1	slot 10 (dst u16*, src blocks, mode, width, height): S3TC DXT1 4 x 4 blocks: two 565 colours, c0 > c1 -> 4 colours (1/3, 2/3 by * 0x5555), else 3 colours + transparent (MMX)
+0x10003300	Blitter::BlurVertical3	slot 11 (u64*, w, h): 3-tap vertical box blur, * 0x5556 >> 16 = / 3 (shadow quality 2)
+0x10003400	Blitter::BlurHorizontal3	slot 12 (u16*, w, h): 3-tap horizontal box blur (shadow quality 2)

@@ -1,0 +1,12 @@
+Królowa paj¹ków nie ¿yje!
+#show Hero
+#show Glav
+#CAMERA 9
+#phrase Glav  1
+Dobra robota, mój przyjacielu! To powinno daæ nam przewagê w kolejnych bitwach.
+#phrase Hero  1
+Jednak to ju¿ wiêcej nie zadzia³a, paj¹k by³ pilnie strze¿ony. Nastêpnym razem na pewno podwoj¹ stra¿e.
+#phrase Glav  2
+Na razie królowa nie ¿yje. Nie s¹dzê, by Khadaganianie szybko znaleŸli now¹. Musisz wiedzieæ, ¿e samice s¹ u tego gatunku bardzo rzadkie.
+#phrase Hero  2
+Mam nadziejê, ¿e masz racjê...

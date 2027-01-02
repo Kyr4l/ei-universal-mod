@@ -1,0 +1,14 @@
+[Œrednie] Prosiaczek Piêciak zagin¹³!
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Czemu jesteœ taki nieszczêœliwy? Jeœli masz jakiœ problem, po prostu mi powiedz - mo¿e bêdê móg³ pomóc!
+#phrase Nsheriff  2
+Zdecydowanie nie jestem szczêœliwy... Jaszczury mieszkaj¹ce na pó³nocy Œrodkowych Szczytów ukrad³y prosiaczka Piêciaka! Pamiêtam, jak Wybraniec zwyk³ go kopaæ, tak naprawdê bez powodu, a Piêciak bardzo tego nie lubi³! Ach, widzisz, on jest taki bystry i uroczy... A teraz ju¿ go nie ma!
+#phrase Hero  3
+Chwileczkê, chwileczkê... Jakiego prosiaczka? Pamiêtam Piêciaka - to przecie¿ wielgachna œwinia!
+#phrase Nsheriff  4
+No có¿, dla nas wci¹¿ jest maleñkim, s³odkim stworzonkiem... Ale po co o tym gadaæ! Jaszczury zabra³y go do w¹wozów przy jeziorze i obawiam siê, ¿e to ostatni raz, kiedy go widzieliœmy!
+#phrase Hero  5
+Dobrze, nie martw siê. Mo¿e jeszcze zobaczysz swoje cenne zwierz¹tko!

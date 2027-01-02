@@ -114,8 +114,12 @@ Checked on z3xq1 with the game paused through its flags (below):
 | 0x007C2CC8 | the base map's file name ("zone3xobr-lmp.mob") |
 | 0x007AFE90 (also 0x007C7DFC) | the quest's name ("z3xq1"); the empty string outside a quest |
 
+(Static view 2026-10-27, [game-exe/world-server.md](game-exe/world-server.md): 0x7C2CC8 / 0x7C2CCC are `CWorldServer +0x12d68` (.mob name) / `+0x12d6c` (.mpr name) of the global world `g_0x7AFF60`, 0x7C2CC4 just before them is the zone kind (1 playable, 2 main menu, 3 scripted, 4 camp, 7 editor, 8 end), 0x7AFE90 is the `SessionRequest` party zone.)
+
 The strings are rewritten in place when the map changes. um.dll's file-open tracking got this wrong after
 going back to a map the game already had in memory (it does not open the files again).
+
+> 2026-10-31: the camera addresses below are `CCamera +0x1C / +0x34 / +0xE0 / +0xF4..+0x100` and the console +0x2C is the selection anchor, not the input length: see [game-exe/ui-framework.md](game-exe/ui-framework.md).
 
 ## Camera
 
@@ -143,7 +147,9 @@ paused (Space), resumed, then set to ×2:
 | 0x007AF61C (copies at 0x007AFFC4, 0x007B279C) | game tick counter: +18.4 a second at normal speed, stopped while paused, +37 a second at ×2 (u32) |
 
 The counter's rate (55 ms a tick, about 18 a second) differs from the 15 ticks a second measured with
-spell durations (Fireworks: 75 ticks = 5 s): the spells may count another clock.
+spell durations (Fireworks: 75 ticks = 5 s). Static read 2026-10-27 (world-server.md): there is one clock, `CWorldServer +0x64`
+(0x7AFFC4) advanced in 55 ms slices (at most 5 per frame); 0x7AF624 is `CWorldClient +0x6c paused`; the game hour is 900 ticks
+at rate 60 (a day = 19.8 min). The 15/s figure came from the duration conversion, not from a second clock.
 
 Two floats at 0x007AFC68 (copy 0x007AFC78) and 0x007AFC88 rise slowly (0.0017 and 0.0047 a second)
 and stop while paused, but grow only about 1.8 times faster at ×2: perhaps the day cycle (not confirmed).
@@ -195,14 +201,14 @@ the cheats switch, which the console command `thingamabob` turns on ("Activated!
 sub_57F440 on the object at 0x7AFE20 to return 0 (not known yet; it passed in single player).
 
 Checked live (basecamp, cheats on), by typing into the game window (WM_CHAR, then Enter):
-- `#Sin(0)` prints 0; `#GetWorldTime()` 6.21778 (hours); `#IsNight()` 0.439722; `#GetMoney(0)`
+- `#Sin(0)` printed 0 only as an error (there is no `Sin` in the command table: script-vm.md); `#GetWorldTime()` 6.21778 (hours); `#IsNight()` 0.439722; `#GetMoney(0)`
   1.1992e+008; `#GetDiplomacy(0,2)` and `(2,0)` 0; `#GetMercsNumber(0)` 0.
 - `#HP(GetObject(927062))` 22 and `#GetX(GetObject(927062))` 56.7006: the same as the unit's record.
   `GetObject(id)` takes the .mob ID; a player's character's ID is too large for a script number, but
   `GetLeader()` and `GetUnitOfPlayer(0,0)` return it.
 - `@MoveToPoint(GetLeader(),59,60)`: the character walked to (59, 60). The same order to a villager
   (AI class 3) did nothing.
-- `@SetCameraPosition(57,65,20)` did nothing. Writing the camera's aim point (0x0079B388, x and y)
+- `@SetCameraPosition(57,65,20)` did nothing (expected: SetCameraPosition is one of ten table commands with no Run case, a no-op: game-exe/script-vm.md). Writing the camera's aim point (0x0079B388, x and y)
   moves the camera: its position follows, keeping its distance and angle.
 - `help` is answered "Unknown command".
 With them, the console can call the script functions: `SetCameraPosition`, `SetCameraOrientation`,

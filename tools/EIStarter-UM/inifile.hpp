@@ -10,12 +10,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
 
 namespace launcher {
+
+// The launcher keeps its paths as UTF-8 strings (std::filesystem's string() gives UTF-8 under MinGW). A std::fstream or fopen given such a string reads
+// it in the ANSI code page on Windows and cannot name a folder like D:\\Игры (issue #93): every file is opened through this path instead.
+inline std::filesystem::path U8Path(const std::string& utf8) { return std::filesystem::u8path(utf8); }
 
 inline std::string LowerAscii(std::string s) {
     for (char& c : s) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
@@ -70,7 +75,7 @@ inline bool IsValidUtf8(const std::string& s) {
 
 // The text of a file as UTF-8 ("" when it cannot be read). UTF-16 (BOM) is converted, a UTF-8 BOM is dropped.
 inline std::string ReadTextFile(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(U8Path(path), std::ios::binary);
     if (!in) return {};
     std::string raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     auto u8 = [&](size_t i) { return static_cast<uint8_t>(raw[i]); };
@@ -100,7 +105,7 @@ public:
     bool Load(const std::string& path) {
         sections_.clear();
         const std::string text = ReadTextFile(path);
-        if (text.empty()) { std::ifstream probe(path); loaded_ = probe.good(); return loaded_; }
+        if (text.empty()) { std::ifstream probe(U8Path(path)); loaded_ = probe.good(); return loaded_; }
         loaded_ = true;
         Section* cur = nullptr;
         std::istringstream in(text);
@@ -173,7 +178,7 @@ public:
 
     // Writes UTF-8. `header` lines (without ';') go on top as comments.
     bool Save(const std::string& path, const std::vector<std::string>& header = {}) const {
-        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        std::ofstream out(U8Path(path), std::ios::binary | std::ios::trunc);
         if (!out) return false;
         for (const std::string& h : header) out << "; " << h << "\r\n";
         if (!header.empty()) out << "\r\n";
@@ -205,7 +210,7 @@ private:
 
 // Sets `KEY=value` in a mod's plain cfg file (um.cfg ...) in place, keeping its comments and order; false when the key is not there.
 inline bool SetCfgLine(const std::string& path, const std::string& key, const std::string& value) {
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(U8Path(path), std::ios::binary);
     if (!in) return false;
     std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     in.close();
@@ -225,7 +230,7 @@ inline bool SetCfgLine(const std::string& path, const std::string& key, const st
                     size_t end = eol;
                     if (end > eq && text[end - 1] == '\r') --end;
                     text.replace(eq + 1, end - eq - 1, value);
-                    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+                    std::ofstream out(U8Path(path), std::ios::binary | std::ios::trunc);
                     out << text;
                     return out.good();
                 }
@@ -234,6 +239,55 @@ inline bool SetCfgLine(const std::string& path, const std::string& key, const st
         pos = eol + 1;
     }
     return false;
+}
+
+// Like SetCfgLine, but a missing key is added on its own line right after the line of `afterKey` (the DLLs never add missing keys to an existing cfg); false when
+// neither the key nor `afterKey` is there.
+inline bool SetCfgLineAfter(const std::string& path, const std::string& key, const std::string& value, const std::string& afterKey) {
+    if (SetCfgLine(path, key, value)) return true;
+    std::ifstream in(U8Path(path), std::ios::binary);
+    if (!in) return false;
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    const std::string la = LowerAscii(afterKey);
+    size_t pos = 0;
+    while (pos < text.size()) {
+        size_t eol = text.find('\n', pos);
+        const size_t next = eol == std::string::npos ? text.size() : eol + 1;
+        size_t b = pos;
+        while (b < text.size() && (text[b] == ' ' || text[b] == '\t')) ++b;
+        const size_t eq = text.find('=', b);
+        if (b < text.size() && text[b] != ';' && text[b] != '#' && eq != std::string::npos && (eol == std::string::npos || eq < eol)) {
+            std::string k = text.substr(b, eq - b);
+            while (!k.empty() && (k.back() == ' ' || k.back() == '\t')) k.pop_back();
+            if (LowerAscii(k) == la) {
+                std::string line = key + "=" + value + (eol != std::string::npos && eol > pos && text[eol - 1] == '\r' ? "\r\n" : "\n");
+                if (eol == std::string::npos) text += (text.empty() || text.back() == '\n' ? "" : "\n"), text += line;
+                else text.insert(next, line);
+                std::ofstream out(U8Path(path), std::ios::binary | std::ios::trunc);
+                out << text;
+                return out.good();
+            }
+        }
+        pos = next;
+    }
+    return false;
+}
+
+// Sets `KEY=value` in a mod's plain cfg file: in place when the key is there, else on its own line after `afterKey`'s, else at the end. A cfg older than a
+// setting lacks its key (the DLLs write the whole template only when the file is missing, and never add a key to it). False when the file is missing.
+inline bool PutCfgLine(const std::string& path, const std::string& key, const std::string& value, const std::string& afterKey = "") {
+    if (afterKey.empty() ? SetCfgLine(path, key, value) : SetCfgLineAfter(path, key, value, afterKey)) return true;
+    std::ifstream in(U8Path(path), std::ios::binary);
+    if (!in) return false;
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    const std::string eol = text.find("\r\n") != std::string::npos || text.empty() ? "\r\n" : "\n";
+    if (!text.empty() && text.back() != '\n') text += eol;
+    text += key + "=" + value + eol;
+    std::ofstream out(U8Path(path), std::ios::binary | std::ios::trunc);
+    out << text;
+    return out.good();
 }
 
 // The value of `KEY=value` in a mod's plain cfg file ("" when the file or the key is missing).

@@ -1,0 +1,10 @@
+Zdrajca umar³ œmierci¹ naturaln¹
+#show Hero
+#show Glav
+#CAMERA 3 20 3 1.5
+#phrase Glav  1
+Mo¿esz o tym zapomnieæ. Ten zdradziecki niewolnik umar³ œmierci¹ naturaln¹.
+#phrase Hero  2
+Naturaln¹?
+#phrase Glav  3
+Ale¿ oczywiœcie! Có¿ mo¿e byæ bardziej naturalnego ni¿ œmieræ od trucizny dodanej do jego misy przez niewolnika-kucharza? Jak ju¿ mówi³em, nasza Kryjówka jest ostatni¹ nadziej¹ dla tych, którzy pracuj¹ na plantacjach, a oni nie chc¹ tej nadziei straciæ!

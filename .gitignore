@@ -1,6 +1,9 @@
 # libreoffice lock files
 .~lock*
 
+# claude env
+.claude
+
 # vscode env
 .vscode
 
@@ -9,60 +12,28 @@ Universal-Mod/um.cfg
 Universal-Mod/um.log
 Universal-Mod/um-engine.cfg
 Universal-Mod/um-engine.log
+Universal-Mod/*.dmp
+Universal-Mod/um-profile.txt
 
 # UM saves
 Universal-Mod/mp/*
 Universal-Mod/saves/*
 
-# EI_Plugin.asi GraphGen .BAK files
-Universal-Mod/maps/*.bak
-
-# VGG editor .BAK files
-resources/universal-mod/mob/*.bak
-
-# ei_maper generated files
-tools/third-party-tools/ei_maper/options.json
-tools/third-party-tools/ei_maper/workflow.log
-
-# ZoneView generated files
-tools/third-party-tools/ZoneView_1.4.3/zoneview.ini
-tools/third-party-tools/ZoneView_1.4.3/ZoneView.log
-
-# DMP files
-Universal-Mod/*.dmp
-
-# um.dll profiler dump
-Universal-Mod/um-profile.txt
-
-# Vendored/built GLFW for Windows cross-compilation (fetched by build-glfw-mingw.sh)
-# Native Linux builds use the distro's libglfw-devel package instead.
-tools/um-multitool/vendor/glfw-mingw/
-tools/um-multitool/vendor/glfw-src/
-tools/um-multitool/vendor/glfw-src-xp/
-tools/um-multitool/vendor/glfw-src-xp33/
-tools/um-multitool/vendor/glfw-mingw-xp32/
-tools/um-multitool/vendor/glfw-mingw-xp64/
-# appimagetool, fetched by tools/um-multitool/build-appimage.sh (make appimage)
-tools/um-multitool/vendor/appimagetool
-tools/um-multitool/vendor/appimage-runtime-x86_64
+# um-multitool (tools/um-multitool) is the ei-multitool submodule: its own .gitignore covers its builds and settings
 
 # CoPilot Resources
 _cpr
 
-# um-multitool 3D Viewer settings (local machine-specific)
-tools/um-multitool/um-multitool-viewer.cfg
-tools/um-multitool/um-multitool.cfg
-tools/um-multitool/um-multitool-res.o
-tools/um-multitool/um-multitool-res32.o
+# um-bot build files, log and test binary
 tools/um-bot/um-bot-res.o
 tools/um-bot/um-bot.log*
-tools/um-multitool/imgui.ini
-tools/um-multitool/build/
-tools/um-multitool/um-multitool.log
 tools/um-bot/tests/um_bot_tests
 
 # EIStarter-UM test binary and its run files
 tools/EIStarter-UM/tests/launcher_tests
+tools/EIStarter-UM/tests/softrender_test
+tools/EIStarter-UM/tests/unicode_paths_test.exe
+tools/EIStarter-UM/tests/asi_probe.exe
 tools/EIStarter-UM/EIStarter-UM.cfg
 tools/EIStarter-UM/EIStarter-UM.log
 tools/EIStarter-UM/dist/

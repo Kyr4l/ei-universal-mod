@@ -1,0 +1,14 @@
+[Œrednie] Armadillo w kopalni Babura
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Armadillo opanowa³y kopalniê Babura. Ten stary sk¹piec jest wœciek³y i oferuje niez³¹ nagrodê temu, kto je wytêpi.
+#phrase Hero  2
+Armadillo? Od kiedy te stworzenia atakuj¹ kopalnie?
+#phrase Merc1  3
+NajwyraŸniej odk¹d znalaz³y bogat¹ ¿y³ê z³ota. Babur chce, ¿eby wszystkie zginê³y. Zostawi³ te¿ du¿y worek z³ota w zachodniej czêœci kopalni.
+#phrase Merc1  4
+G³êbiej, na dalekim pó³nocnym wschodzie, jest jeszcze jedna skrzynia z samorodkiem z³ota. Przynieœ wszystko.
+#phrase Hero  5
+Dobrze, zajmê siê tym.

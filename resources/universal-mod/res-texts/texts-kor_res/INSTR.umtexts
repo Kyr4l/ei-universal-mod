@@ -16,7 +16,7 @@
 가능한 최고의 창.
 === INSTR Komposite_Bow
 합성 활
-롱보우보다 관통력과 피해가 더 크다.
+장궁보다 관통력과 피해가 더 크다.
 === INSTR Light_Crystal_Axe
 경량 크리스탈 도끼
 최고의 크리스탈 도끼 중 하나.
@@ -33,8 +33,9 @@
 경량 크리스탈 철퇴
 최고의 크리스탈 철퇴 중 하나.
 === INSTR Light_Crystal_Short_Bow
-경량 크리스탈 활
-최고의 크리스탈 활 중 하나.
+경량 크리스탈 단궁
+최고의 크리스탈 단궁 중 하나.
+
 === INSTR Light_Crystal_Spear
 경량 크리스탈 창
 최고의 크리스탈 창 중 하나.
@@ -42,8 +43,8 @@
 경량 크리스탈 검
 최고의 크리스탈 검 중 하나.
 === INSTR Stone_Battle_Sword
-Combat stone sword
-This is a fearsome weapon in the hands of an experienced warrior.
+석기 전투검
+노련한 전사의 손에서는 무시무시한 무기다.
 
 === INSTR Wand_10
 크리스탈 마법 지팡이
@@ -57,3 +58,21 @@ This is a fearsome weapon in the hands of an experienced warrior.
 === INSTR Wand_9
 크리스탈 마법 반지
 단순한 마법을 담을 수 있다 ("오브젝트 룬" 불필요).
+=== INSTR Sickle
+낫
+짧은 나무 자루에 달린 굽은 칼날. 방패를 돌아 들어가는 빠른 일격.
+=== INSTR Guard_Dagger
+가드 단검
+손을 감싸는 가드 뒤의 물결 모양 칼날. 찌르는 만큼 잘 막아낸다.
+=== INSTR Royal_Sword
+왕실 검
+화려하게 장식된 긴 칼날. 왕에게 어울리는 검.
+=== INSTR Crown
+왕관
+자수정이 박힌 왕관. 보호는 약하지만 누가 주인인지 모두가 안다.
+=== INSTR Hunter_Crossbow
+사냥꾼 쇠뇌
+사냥의 긴 매복을 위해 만든, 다듬은 나무 개머리의 가벼운 쇠뇌.
+=== INSTR Barbed_Spear
+미늘 창
+미늘 달린 머리의 긴 창. 한 번 박히면 쉽게 빠지지 않는다.
