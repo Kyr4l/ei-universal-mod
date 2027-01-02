@@ -1,0 +1,10 @@
+Hermit bêdzie zadowolony!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Z tego, co wiem, Hermit zawsze dotrzymuje s³owa. Uwolni³eœ jaszczury, wiêc teraz jego plemiê zostawi wioskê w spokoju.
+#phrase Hero  2
+Hej, to brzmi dobrze. Gdyby na Gipath by³o tylko jedno plemiê Jaszczurów i gdyby Hermit je kontrolowa³, by³oby po prostu wspaniale!
+#phrase Elder  3
+Zgadzam siê! Ale niestety, musimy zadowoliæ siê tym, co mamy.

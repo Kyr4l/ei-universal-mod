@@ -1,0 +1,14 @@
+[Œrednie] Oczyœæ drogê do jaskini
+#show Hero
+#show KMage
+#CAMERA 2
+#phrase Hero  1
+Nie wygl¹dasz najlepiej. Co siê sta³o?
+#phrase KMage  2
+Có¿, zwiadowcy donieœli, ¿e ogry strzeg¹ teraz drogi do jaskini!
+#phrase Hero  3
+A co w tym z³ego?
+#phrase KMage  4
+W tej jaskini znajduje siê pradawny portal... Nie mo¿emy pozwoliæ, ¿eby te potwory zagradza³y drogê. W pobli¿u œrodka jeziora jest te¿ kilka ¿ywio³aków lodu...
+#phrase KMage  5
+Oczywiœcie za oczyszczenie drogi otrzymasz niewielk¹ nagrodê. Komuœ takiemu jak ty nie powinno to zaj¹æ wiele czasu!

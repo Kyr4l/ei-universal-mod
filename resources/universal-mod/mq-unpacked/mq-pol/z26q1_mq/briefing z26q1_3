@@ -1,0 +1,10 @@
+Droga jest ju¿ bezpieczna!
+#show Hero
+#show KMage
+#CAMERA 10
+#phrase KMage  1
+Bardzo ci dziêkujê! Wyœlê robotników, ¿eby jak najszybciej usunêli ska³y!
+#phrase Hero  2
+A co z potworami?
+#phrase KMage  3
+Poradz¹ sobie z nimi. Miejmy nadziejê...

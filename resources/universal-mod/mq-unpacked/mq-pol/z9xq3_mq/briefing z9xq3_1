@@ -1,0 +1,10 @@
+[Trudne] Królowa b³êdnych ogników
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Gdybyœ tylko wiedzia³, Rivarze, jak bardzo mam ju¿ doœæ tych b³êdnych ogników! Moje oparzenia siê goj¹, ale za ka¿dym razem muszê p³aciæ za naprawê pancerza, a szczerze mówi¹c, to wcale nie kosztuje ma³o!
+#phrase Nsheriff  2
+W takim razie musisz odnaleŸæ Królow¹ b³êdnych ogników - tê, która je rozmna¿a. Jeœli j¹ zabijesz, przez jakiœ czas tych stworzeñ bêdzie znacznie mniej.
+#phrase Nsheriff  3
+Spróbuj poszukaæ Królowej w górskim w¹wozie na pó³noc od g³ównej bramy Martwego Miasta. Jest tam miejsce z kryszta³ami, a Królowa mieszka gdzieœ w pobli¿u. Powodzenia!

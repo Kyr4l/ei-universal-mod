@@ -1,0 +1,12 @@
+Ogry na Piaskach
+Ogry z Piasków po³¹czy³y si³y z naszymi wrogami! Pomó¿ Klanowi Sheivar, zabijaj¹c trzy ogry. Rivar chce te¿, ¿ebyœ przeszuka³ ich skarby i znalaz³ przydatne przedmioty!
+#subobj  1
+ZnajdŸ pierwszego z trzech ogrów, zabij go i spl¹druj jego skrzyniê!
+ZnajdŸ i wykoñcz pierwszego z trzech ogrów. Mo¿e mieæ tak¿e jakiœ skarb.
+#subobj  2
+ZnajdŸ drugiego z trzech ogrów, zabij go i spl¹druj jego skrzyniê!
+ZnajdŸ te¿ i zabij drugiego z trzech ogrów. Zabierz jego skarb.
+#subobj  3
+ZnajdŸ trzeciego z trzech ogrów, zabij go i spl¹druj jego skrzyniê!
+Wytrop trzeciego z trzech ogrów i pozb¹dŸ siê go. Zobacz, co ogr ukry³ w swojej skrzyni.
+

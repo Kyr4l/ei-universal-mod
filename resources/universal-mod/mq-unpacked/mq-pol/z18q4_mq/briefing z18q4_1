@@ -1,0 +1,12 @@
+Nowe zagro¿enie
+#show Hero
+#show Glav
+#CAMERA 3 0 3.5 1.5
+#phrase Glav  1
+Nigdy nie ufa³em ludziom, którzy nazywaj¹ siebie uczonymi, a jednoczeœnie s³u¿¹ rz¹dowi.
+#phrase Glav  2
+A teraz s³yszê, ¿e w zrujnowanej posiad³oœci na pó³noc od miasta pojawi³a siê grupa uczonych. Próbuj¹ zbadaæ i odtworzyæ potê¿n¹ magiê, która obróci³a tê posiad³oœæ w ruiny!
+#phrase Glav  3
+Jeœli im siê uda, rz¹d zdobêdzie now¹, potê¿n¹ broñ, a przecie¿ rozumiesz, co by to oznacza³o dla Ostatniej Kryjówki.
+#phrase Glav  4
+Trzeba zg³adziæ tych morderczych uczonych razem z Wojowniczymi Magami, którzy pomagaj¹ im w badaniach!

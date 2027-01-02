@@ -1,0 +1,12 @@
+Nie wróc¹!
+#show Hero
+#show Marshal
+#CAMERA 11
+#phrase Hero  1
+Pozby³em siê tych oddzia³ów! Portal jest zamkniêty i mam nadziejê, ¿e przez jakiœ czas nie wróc¹.
+#phrase Marshal  2
+Wiesz, co przygotowywali?
+#phrase Hero  3
+Szykowali wyprawê badawcz¹, a mo¿e inwazjê. Wygl¹dali na mocno wystraszonych tym miejscem i atakowali wszystko, co zobaczyli!
+#phrase Marshal  4
+To ma sens. Ci zwiadowcy zapewne boj¹ siê wszystkiego, czego nie znaj¹. Typowi Khadaganianie...

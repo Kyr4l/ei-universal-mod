@@ -1,0 +1,12 @@
+[£atwe] Orkowy artefakt
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+S³yszeliœmy, ¿e orkowie w kopalni strzeg¹ starego artefaktu.
+#phrase Hero  2
+Czemu interesuj¹ siê takim antycznym gratem?
+#phrase Nsheriff  3
+Powinniœmy go zdobyæ, na wypadek gdyby zachowa³ jeszcze jakieœ magiczne w³aœciwoœci.
+#phrase Nsheriff  4
+Mo¿e pomóc nam os³abiæ orków, jeœli kiedykolwiek postanowi¹ zaatakowaæ wioskê.

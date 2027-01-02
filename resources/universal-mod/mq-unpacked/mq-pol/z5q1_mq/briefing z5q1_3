@@ -1,0 +1,10 @@
+Matka armadillo nie ¿yje!
+#show Hero
+#show NSheriff
+#CAMERA 9
+#phrase NSheriff  1
+A wiêc plotki by³y prawdziwe?
+#phrase Hero  2
+Ca³a jaskinia jest pe³na orków i potworów. Powinniœmy oczyœciæ ca³y tunel.
+#phrase NSheriff  3
+Na razie bezpoœrednie zagro¿enie zosta³o za¿egnane. S¹ inne zagro¿enia, którymi trzeba siê zaj¹æ pilniej.

@@ -1,0 +1,16 @@
+Jeden z niewolników jest zdrajc¹...
+#show Hero
+#show Glav
+#CAMERA 3 0 3.5 1.5
+#phrase Glav  1
+Moje serce przepe³nia smutek, smutek i gniew! Nasza Kryjówka zawsze by³a ostatnim schronieniem dla nieszczêsnych niewolników, którzy nie byli w stanie dalej znosiæ bezlitosnej pracy na plantacjach. A teraz okazuje siê, ¿e jeden z nich gotów jest zdradziæ to schronienie!
+#phrase Glav  2
+Ten cz³owiek jest niewolnikiem nie tylko z racji swego po³o¿enia, ale i z ducha! Za miskê zupy gotów jest sprzedaæ wszystko, co wie o Ostatniej Kryjówce!
+#phrase Hero  3
+Czy mamy wiêc walczyæ ze stra¿¹?
+#phrase Glav  4
+Na szczêœcie jeszcze nie. Ten nikczemny zdrajca ma o sobie bardzo wysokie mniemanie i odmawia rozmowy z kimkolwiek poza wy¿szymi oficerami!
+#phrase Glav  5
+Jeœli zginie, zanim przybêd¹ dowódcy, nasze sekrety umr¹ razem z nim.
+#phrase Glav  6
+W tej chwili ta brudna hiena napycha sobie brzuch w kwaterach ¿o³nierzy na po³udnie od plantacji. W budynku zwykle roi siê od nadzorców niewolników i stra¿ników, ale jeœli zdo³asz zakraœæ siê tam niezauwa¿ony, pozbêdziesz siê zdrajcy bez wiêkszych k³opotów.

@@ -1,0 +1,20 @@
+[Trudne] Nieumarli s¹ blisko Martwego Miasta!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Chyba w z³¹ godzinê zgodzi³em siê zostaæ starszym naszej wioski! Od tamtej pory nie mamy spokoju: Gobliny, Orkowie, Jaszczury, a teraz jeszcze ci nieumarli ko³o Martwego Miasta!
+#show Hero
+#show Nsheriff
+#phrase Hero  2
+No i co z tego? Jasne, szkielety nie s¹ niczym przyjemnym, ale przecie¿ trzyma³y siê blisko ruin, prawda?
+#phrase Nsheriff  3
+To prawda, szkielety nie odchodz¹ daleko od swoich grobów. Ale nie mówiê o nich: jeœli nie ma grobu, nieumarli mog¹ pójœæ wszêdzie! Na przyk³ad tutaj, do wioski, rozumiesz?
+#phrase Hero  4
+Hm... A sk¹d wziê³o siê to cudo?
+#phrase Nsheriff  5
+Stamt¹d co zawsze - to wszystko przez przygody Wybrañca! Opowiada³, ¿e na ziemiach Martwego Miasta, na pó³nocny zachód od miasta, szkielety zaatakowa³y obóz wyprawy Khadaganu. I oczywiœcie nikomu nie chcia³o siê pogrzebaæ zabitych.
+#phrase Nsheriff  6
+I wygl¹da na to, ¿e jeden z zabitych by³ Nekromant¹, wiêc jego magia nadal dzia³a, choæ jego samego ju¿ nie ma! Krótko mówi¹c, nieumarli w³ócz¹ siê teraz wokó³ obozu i w ka¿dej chwili mog¹ przyjœæ tutaj.
+#phrase Hero  7
+To musimy ich zniszczyæ, i to jak najszybciej! Myœlê, ¿e móg³bym siê tym zaj¹æ.

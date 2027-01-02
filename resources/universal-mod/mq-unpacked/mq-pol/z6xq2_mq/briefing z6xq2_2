@@ -1,0 +1,8 @@
+Amulet nie jest teraz niebezpieczny
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Przepraszam. Wygl¹da na to, ¿e niepotrzebnie spanikowa³em. Smoczy amulet dzia³a tylko w niektóre dni roku i jeszcze d³ugo bêdziemy musieli czekaæ.
+#phrase Nsheriff  2
+Na razie nie musimy siê spieszyæ, wiêc mo¿esz zaj¹æ siê innymi sprawami.

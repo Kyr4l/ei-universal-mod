@@ -1,0 +1,10 @@
+Skarb to tylko bajka...
+#show Hero
+#show Huber
+#CAMERA 3 -10 3 1
+#phrase Huber  1
+I uda³o ci siê znaleŸæ skarb?
+#phrase Hero  1
+Wygl¹da na to, ¿e ca³a ta historia by³a tylko opowiastk¹. Nie uda³o mi siê odnaleŸæ skarbu.
+#phrase Huber  3
+Jaka szkoda! Có¿, bêdziemy musieli poszukaæ z³ota gdzie indziej.

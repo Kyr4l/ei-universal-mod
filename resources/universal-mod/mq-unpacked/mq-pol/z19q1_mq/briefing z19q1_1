@@ -1,0 +1,12 @@
+W³adca Cieni
+#show Hero
+#show Rick
+#CAMERA 3 30 3 1
+#phrase Rick  1
+Armia, która ma najechaæ Gipath, sk³ada siê nie tylko z ludzi, lecz tak¿e z zombie, ghouli i najgroŸniejszych ze wszystkich nieumar³ych - cieni.
+#phrase Rick  2
+Czarnoksiê¿nik, który potrafi przyzywaæ je z nicoœci, mieszka w mieœcie Suslanger; jeœli zginie, armia najeŸdŸców os³abnie.
+#phrase Hero  3
+Hmm... Gdyby ten czarnoksiê¿nik by³ gdzieœ w pobli¿u portalu, móg³bym spróbowaæ go dopaœæ. Ale jeœli mam iœæ a¿ od portalu do miasta, po prostu mnie zabij¹!
+#phrase Rick  4
+Oczywiœcie, ¿e nie wyœlê ciê tam przez portal! Zostaniesz teleportowany prosto do Suslanger. Musisz tylko wejœæ do miasta i odnaleŸæ bramê, po której bokach stoj¹ dwie rzeŸby or³ów. To posiad³oœæ W³adcy Cieni - jego w³aœnie musisz zabiæ!

@@ -1,0 +1,18 @@
+[Œrednie] Oszala³e zwierzêta
+#show Hero
+#show Marshal
+#CAMERA 3 0 3.5 1.5
+#phrase Marshal  1
+Widzê, ¿e nie masz nic lepszego do roboty. ChodŸ no tutaj!
+#phrase Hero  2
+Co?
+#phrase Marshal  3
+Nasi ludzie odpieraj¹ tam ataki oszala³ych bestii, a ty sobie spacerujesz. Widzê, ¿e bêdzie z ciebie dobry wojownik. Zapiszê ciê. Jeœli ¿aden z naszych ludzi nie polegnie, zarobisz trochê z³ota.
+#phrase Hero  4
+Gdyby tylko lord Firez nie prowadzi³ tych swoich zgubnych eksperymentów...
+#phrase Marshal  5
+To nie twoja sprawa.
+#phrase Hero  6
+Dopilnujê, ¿eby nasi ¿o³nierze nie ponieœli strat podczas odpierania ataków, panie.
+#phrase Marshal  7
+Spocznij!

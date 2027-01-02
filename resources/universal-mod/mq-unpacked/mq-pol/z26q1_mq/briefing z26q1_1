@@ -1,0 +1,18 @@
+[Œrednie] Otwórz portal
+#show Hero
+#show KMage
+#CAMERA 2
+#phrase Hero  1
+Opowiedz mi wiêc o tej tajemnej jaskini!
+#phrase KMage  2
+W tej jaskini jest pradawny portal, którego u¿ywamy do podró¿y miêdzy wyspami. Niedawno jednak g³ówn¹ drogê zablokowa³y spadaj¹ce ska³y, a drug¹ zamkniêto, ¿eby nikt nie przedosta³ siê do nas przez portal...
+#phrase Hero  3
+Ale dlaczego zablokowaliœcie drogê?
+#phrase KMage  4
+Zauwa¿yliœmy, ¿e niektóre potwory zaczê³y interesowaæ siê t¹ jaskini¹ i nie jest ju¿ dla nas bezpieczna. Nie mo¿emy wysy³aæ ludzi w podró¿ przez portal ani nawet do pilnowania jaskini. Niektóre potwory urz¹dzi³y sobie w niej kryjówkê!
+#phrase KMage  5
+Musisz otworzyæ bramy i uruchomiæ portal. Potrzebujesz dwóch kluczy: jednego do otwarcia bram, drugiego do uruchomienia portalu. Zanim moi stra¿nicy stamt¹d uciekli, schowali ka¿dy klucz w skrzyni.
+#phrase Hero  6
+Brzmi doœæ ³atwo! Coœ jeszcze?
+#phrase KMage 7
+Có¿... Jeœli masz doœæ zrêczne rêce, bramy mo¿na otworzyæ i bez klucza. Mechanizm jest stary. Powodzenia!

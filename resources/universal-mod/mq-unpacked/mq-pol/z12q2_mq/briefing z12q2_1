@@ -1,0 +1,14 @@
+[Trudne] £ysoñ znów wróci³ do swoich starych sztuczek!
+#show Hero
+#show Huber
+#CAMERA 3 -10 3 1
+#phrase Huber  1
+Co za bezczelnoœæ! Ten nêdzny z³odziej £ysoñ znów oœmieli³ siê obrabowaæ mój dom!!! Ci rozbójnicy wiedz¹, ¿e nie ma ju¿ z nami mojego wiernego kapitana Tilvara, wiêc wyprawiaj¹ troll wie co! Jaka szkoda, ¿e nie rozkaza³em mu zniszczyæ ich gniazda na zachodnim brzegu jeziora, kiedy mia³em okazjê...
+#phrase Huber  2
+I oto owoce mojej pob³a¿liwoœci: zagin¹³ klucz do arsena³u gubernatora, a jeœli go nie odzyskamy, rozbójnicy dostan¹ w swoje rêce najnowoczeœniejsz¹ broñ!
+#phrase Hero  3
+Co? Chcecie powiedzieæ, ¿e macie tam coœ, czego nie da siê kupiæ u Karansula?
+#phrase Huber  4
+Gdybym tylko wiedzia³! Szczerze mówi¹c, nigdy nie chcia³o mi siê zajrzeæ do tego arsena³u. To nale¿a³o do obowi¹zków kapitana Tilvara...
+#phrase Huber  5
+Tak czy inaczej, musimy odzyskaæ ten klucz!

@@ -1,0 +1,12 @@
+[£atwe] Podziemne stworzenia
+#show Hero
+#show NSheriff
+#CAMERA 9
+#phrase NSheriff  1
+Proszê, pomó¿ nam, rozchodz¹ siê plotki, ¿e w pobli¿u starej kopalni widziano armadillo. Ale to niemo¿liwe! Te potwory wyginê³y ca³e pokolenia temu.
+#phrase Hero  2
+Hmm... Czy jest jakiœ sposób, ¿ebym móg³ wam pomóc?
+#phrase NSheriff  3
+Jeœli te plotki s¹ prawdziwe, naszej wiosce mo¿e groziæ niebezpieczeñstwo. Proszê, idŸ zbadaæ star¹ kopalniê.
+#phrase NSheriff  4
+Uwa¿aj, w tunelach, w których osiedlili siê orkowie, podobno krêc¹ siê dziwne stworzenia. SprawdŸ, czy te plotki s¹ prawdziwe, i od razu rozpraw siê z problemem!

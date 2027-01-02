@@ -1,0 +1,12 @@
+Skarb zosta³ odnaleziony!
+#show Hero
+#show Huber
+#CAMERA 10
+#phrase Hero  1
+Wasza Ekscelencjo, mo¿ecie poinformowaæ ksiêcia, ¿e w miejskim skarbcu jest teraz pod dostatkiem z³ota! Widzia³em te¿ nieumar³ego.
+#phrase Huber  1
+¯ywy trup?! Nie opowiadaj takich historii!
+#phrase Hero  2
+Wierzcie albo nie, ale skarbu strzeg³ nieumar³y mag! Mo¿e to z³oto te¿ jest przeklête...
+#phrase Huber  2
+Nie ma czegoœ takiego jak kl¹twy. Masz tu obiecany udzia³ i œwiêtuj swój sukces!

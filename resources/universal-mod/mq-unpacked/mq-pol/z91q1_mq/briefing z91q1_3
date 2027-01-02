@@ -1,0 +1,8 @@
+Gotowe!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Dobrze! To znaczy, ¿e w razie nag³ej potrzeby nadal mo¿emy dotrzeæ do Wielkiego Maga.
+#phrase Hero  2
+Niedobrze! Ledwo uszed³em z ¿yciem! Nastêpnym razem poproœ kogoœ innego.

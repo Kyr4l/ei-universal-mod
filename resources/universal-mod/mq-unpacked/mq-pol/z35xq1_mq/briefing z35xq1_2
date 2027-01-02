@@ -1,0 +1,10 @@
+Obrona zawiod³a!
+#show Hero
+#show Marshal
+#CAMERA 3 20 3 1.5
+#phrase Marshal  1
+Co siê sta³o?!
+#phrase Hero  2
+To zadanie mnie przerasta, te dzikie zwierzêta s¹ takie...
+#phrase Marshal  3
+Wszyscy jesteœcie równie bezu¿yteczni! Bêdê musia³ znowu chwyciæ za topór!

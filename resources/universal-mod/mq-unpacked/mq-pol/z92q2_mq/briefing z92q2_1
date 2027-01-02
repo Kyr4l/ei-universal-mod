@@ -1,0 +1,12 @@
+[Trudne] Na Gipath zauwa¿ono smoki!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Jaszczury ¿yj¹ce w Odleg³ych Szczytach pochodz¹ z dalekiej krainy. Mówi siê, ¿e by³a ona kiedyœ rajem, ale dziœ jest ja³owa i opustosza³a. Ostatnio widziano m³ode smoki. Jaszczury musia³y sprowadziæ je ze swojej ojczyzny, bo na Gipath smoki wyginê³y bardzo dawno temu.
+#phrase Hero  2
+Smoki?!... Masz na myœli te wielkie, lataj¹ce jaszczury, które zabijaj¹ i po¿eraj¹ ka¿dego, kto stanie im na drodze?!
+#phrase Merc1  3
+Tak, zgadza siê. Ale nie martw siê, to jeszcze m³ode osobniki i nie osi¹gnê³y pe³ni swoich mo¿liwoœci.
+#phrase Merc1  4
+Ale kiedy w pe³ni dorosn¹, nikt nie bêdzie w stanie im siê przeciwstawiæ! Musisz zabiæ je wszystkie: jaszczury z Odleg³ych Szczytów s¹ z nimi w sojuszu, a do nas, niestety, nie s¹ tak przyjaŸnie nastawione.

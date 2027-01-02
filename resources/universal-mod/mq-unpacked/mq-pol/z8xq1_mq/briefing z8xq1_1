@@ -1,0 +1,12 @@
+[Trudne] Ogry na Piaskach
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Nasz sojusznik, orkowy Klan Sheivar, poprosi³ nas o pomoc. Donosz¹, ¿e trzy ogry ¿yj¹ce na Piaskach po³¹czy³y si³y z ich wrogami!
+#phrase Hero  2
+Niech zgadnê... Pewnie chcesz mnie poprosiæ, ¿ebym siê tym zaj¹³?
+#phrase Merc1  3
+Zgadza siê! Musimy wspieraæ naszych sojuszników. To oni w naszym imieniu pilnuj¹ Piasków.
+#phrase Merc1  4
+Uwa¿aj, te ogry to powa¿ni przeciwnicy! S¹ naprawdê twarde i bardzo silne. A skoro ju¿ tam bêdziesz, mo¿esz te¿ zagarn¹æ skarby ogrów!

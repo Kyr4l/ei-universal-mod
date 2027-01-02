@@ -1,0 +1,16 @@
+Khadaganianie zwerbowali W³adcê Smoków!
+#show Hero
+#show Rick
+#CAMERA 3 0 3.5 1
+#phrase Rick  1
+Zdolnoœæ widzenia na ogromne odleg³oœci nie zawsze przynosi mi radoœæ! Dziœ na przyk³ad przynios³a nowy problem...
+#phrase Rick  2
+Dowódcy si³ inwazyjnych, genera³owi Iriskellowi, uda³o siê pozyskaæ W³adcê Smoków jako sprzymierzeñca swojej armii!
+#phrase Hero  3
+Jeden smok to tylko jeden smok, choæby by³ nawet trzy razy w³adc¹!
+#phrase Rick  4
+Nie powiedzia³em, ¿e bêdzie sam! W³adca Smoków nigdzie nie rusza siê bez swojej eskorty, a pokonanie ich wszystkich nie bêdzie ³atwe...
+#phrase Hero  5
+Ale czy to w ogóle mo¿liwe?
+#phrase Rick  6
+Tak, bo inaczej nie posy³a³bym ciê przeciw nim. Spróbuj szukaæ W³adcy Smoków na pustyni na wschodzie.

@@ -1,0 +1,10 @@
+Piêciak wróci³!
+#show Hero
+#show NSheriff
+#show Pig
+#phrase Nsheriff  1
+Och, mój ma³y ró¿owy przyjacielu! Popatrz, jaki jest chudy! Biedactwo, musia³eœ wiele wycierpieæ!
+#phrase Hero  2
+Ekhm!... Przepraszam, a mnie te¿ nie zamierzasz nic powiedzieæ?
+#phrase Nsheriff  3
+Och! Przepraszam. Bardzo siê cieszê, ¿e Piêciak wróci³, i oczywiœcie jestem ogromnie wdziêczny!

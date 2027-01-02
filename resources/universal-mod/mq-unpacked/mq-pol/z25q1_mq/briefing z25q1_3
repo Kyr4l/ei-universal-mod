@@ -1,0 +1,10 @@
+Droga jest ju¿ bezpieczna!
+#show Hero
+#show KMage
+#CAMERA 10
+#phrase KMage  1
+Bardzo ci dziêkujê. Miejmy nadziejê, ¿e nied³ugo bêdziemy mogli handlowaæ z innymi wyspami!
+#phrase Hero  2
+Ale co, jeœli postanowi¹ walczyæ z Imperium Canii?
+#phrase KMage  3
+Có¿, s³uszna uwaga. Mo¿e wiêc bêdziemy musieli z tym poczekaæ...

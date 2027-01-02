@@ -1,0 +1,16 @@
+[Œrednie] Uratuj GoGo!
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Wydaje mi siê, ¿e gobliny znacznie czêœciej ni¿ dawniej krêc¹ siê w pobli¿u wioski. Pamiêtasz, ile razy wybiliœmy ich stra¿e na moœcie, a one za ka¿dym razem wysy³aj¹ tam now¹ grupê!
+#phrase Nsheriff  2
+Nic dziwnego! Kiedy stary GoGo by³ wodzem, gobliny nie naprzykrza³y siê zbytnio ludziom. Szczerze mówi¹c, w³aœnie dlatego orkowie nienawidzili GoGo. Zmusili wiêc gobliny, ¿eby wziê³y sobie nowego wodza, znacznie bardziej zajad³ego. A teraz postanowili zg³adziæ biednego GoGo.
+#phrase Nsheriff  3
+By³oby znacznie lepiej, gdyby GoGo ¿y³: gobliny nigdy nie pos³uchaj¹ rozkazów nowego wodza, dopóki stary wódz wci¹¿ ¿yje.
+#phrase Hero  4
+Rozumiem! Ale jak mamy to osi¹gn¹æ?
+#phrase Nsheriff  5
+Egzekucja GoGo ma siê odbyæ w delcie rzeki, na œrodkowej wyspie. Jeœli zabijesz orków i zaprowadzisz GoGo na £ys¹ Wyspê, bêdzie tam bezpieczny!
+#phrase Nsheriff  6
+I jeszcze jedna rada: spróbuj dostaæ siê na terytorium orków od strony zerwanego mostu. S³ysza³em, ¿e da siê go bardzo ³atwo naprawiæ, wystarczy³aby jedna deska! Jeœli jak¹œ zobaczysz, po prostu j¹ zabierz, mo¿e siê przydaæ.

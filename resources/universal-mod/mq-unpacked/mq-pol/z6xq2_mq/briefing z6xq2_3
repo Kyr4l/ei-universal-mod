@@ -1,0 +1,10 @@
+Smoki nie zaatakuj¹!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Teraz jaszczury nie bêd¹ mog³y kazaæ smokom atakowaæ naszej wioski!
+#phrase Hero  2
+To ca³kiem mi³o... Ale co, jeœli smoki same postanowi¹ zaatakowaæ wioskê, bez ¿adnych rozkazów?
+#phrase Nsheriff  3
+Och, nie martw siê tym. Smoki maj¹ tam, gdzie s¹, doœæ po¿ywienia, wiêc nie musz¹ nigdzie lataæ!

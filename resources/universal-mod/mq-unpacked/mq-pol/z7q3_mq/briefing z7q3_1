@@ -1,0 +1,18 @@
+[Œrednie] Mam sprytny plan!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Szczerze mówi¹c, nie lubiê za du¿o myœleæ, ale skoro teraz jestem kapitanem, to chyba bêdê musia³. No wiêc oto, co wymyœli³em...
+#phrase Nsheriff  2
+Orkowie s¹ naszymi wrogami. I Gobliny s¹ naszymi wrogami. Wiêc jeœli siê pok³óc¹, wyjdzie nam to tylko na dobre!
+#phrase Hero  3
+Oho, Rivarze, ale z ciebie myœliciel! Prawdziwy mêdrzec! Nigdy bym na to nie wpad³... taki b³yskotliwy pomys³!
+#phrase Hero  4
+To skoñcz z tymi bzdurami i powiedz, co ci chodzi po g³owie, nie owijaj w bawe³nê.
+#phrase Nsheriff  5
+Sprowadza siê to do tego: ukradnijmy gobliñski totem i postawmy go na Górze Rady Orków. Gdy tylko Orkowie zobacz¹ tê zgni³¹ czaszkê w swoim œwiêtym miejscu, wpadn¹ w sza³ i dorzuc¹ do niej co najmniej trzy tuziny innych gobliñskich g³ów. Œwie¿szych, he-he...
+#phrase Nsheriff  6
+Powiedziano mi, ¿e gobliñski totem jest teraz na najbardziej wysuniêtej na wschód wyspie w delcie rzeki. A Góra Rady jest tam, gdzie zawsze - na pó³nocnym brzegu rzeki.
+#phrase Hero  7
+To nie jest z³y pomys³. ChodŸ, zobaczmy, co da siê zrobiæ!

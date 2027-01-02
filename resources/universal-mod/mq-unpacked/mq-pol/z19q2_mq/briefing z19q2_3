@@ -1,0 +1,10 @@
+W³adca Smoków nie ¿yje
+#show Hero
+#show Rick
+#CAMERA 2
+#phrase Hero  1
+Z W³adc¹ Smoków ju¿ koniec! A¿ mi go ¿al: z pewnoœci¹ mogliœmy dojœæ do jakiegoœ porozumienia...
+#phrase Rick  2
+Tak, mo¿esz litowaæ siê nad W³adc¹ Smoków. Ale pomyœl - czy ¿a³owaliby go ci, którzy maj¹ nieszczêœcie mieszkaæ w pobli¿u jego legowiska?
+#phrase Hero  3
+Hmmm... Masz racjê, chyba nie powinienem siê zbytnio przejmowaæ przedwczesnym zgonem W³adcy Smoków!

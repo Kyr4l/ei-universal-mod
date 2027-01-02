@@ -1,0 +1,14 @@
+[Œrednie] Wódz jasnowidzów
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Szkoda, ¿e nie ma z nami Wybrañca! On dogada³by siê z orkami, a teraz zamierzaj¹ zaatakowaæ nasz¹ wioskê!
+#phrase Nsheriff  2
+Zajêli star¹ osadê goblinów w Œrodkowych Szczytach i niedawno wybrali sobie nowego Jasnowidza, który poprowadzi ich na wyprawy! Nie wiem, co zrobimy...
+#phrase Hero  3
+To takie trudne? Wystarczy pos³aæ paru zdolnych ludzi, ¿eby poder¿nêli temu Jasnowidzowi gard³o... Orkom trochê zajmie wybranie nastêpnego!
+#phrase Nsheriff  4
+Myœlisz, ¿e mi to nie przysz³o do g³owy? Ale bardzo trudno dostaæ siê do ich osady, a Jasnowidz na pewno jest dobrze chroniony! Nie mogê posy³aæ ludzi na pewn¹ œmieræ, a jak dot¹d nikt siê nie zg³osi³...
+#phrase Hero  5
+No có¿, w³aœnie siê zg³osi³. Ja to zrobiê.
