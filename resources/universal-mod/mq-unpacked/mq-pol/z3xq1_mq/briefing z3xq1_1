@@ -1,0 +1,12 @@
+[£atwe] £up rozbójników
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Wygl¹da na to, ¿e nasza wioska nigdy nie pozbêdzie siê tych rozbójniczych s¹siadów! Wszystkie moje plany na nic siê nie zdaj¹. Nigdy nie zdo³amy zniszczyæ ich do koñca! Ale teraz mam znakomity nowy pomys³...
+#phrase Hero  2
+Hmm... W³aœciwie, kiedy s³yszê s³owa „znakomity nowy pomys³”, zawsze spodziewam siê jakiegoœ haczyka!
+#phrase Nsheriff  3
+Ale¿ sk¹d, nie ma ¿adnego haczyka! Chcê tylko, ¿ebyœ odebra³ rozbójnikom ³up. Nie musisz siê nawet z nimi biæ. Najwa¿niejsze to zdobyæ worek, który trzymaj¹ w swoim obozie.
+#phrase Nsheriff  4
+Oczywiœcie dojœcia do obozu s¹ dobrze strze¿one, ale móg³byœ przechytrzyæ stra¿ników...

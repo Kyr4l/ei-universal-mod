@@ -1,0 +1,8 @@
+Nie ma mowy, ¿ebym pokona³ Orków!
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Orkowie s¹ zbyt groŸni. Potrzebujê wiêcej doœwiadczenia, ¿eby z nimi walczyæ!
+#phrase Nsheriff  2
+Rozumiem... W koñcu na razie Orkowie s¹ wystarczaj¹co zajêci na wschodzie. Mo¿e zd¹¿ysz wy³¹czyæ piramidê, zanim postanowi¹ zaj¹æ siê nami na powa¿nie!

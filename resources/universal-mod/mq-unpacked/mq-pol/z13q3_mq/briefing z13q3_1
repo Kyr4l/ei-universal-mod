@@ -1,0 +1,20 @@
+[Œrednie] Gubernator czeka na prezent
+#show Hero
+#show Huber
+#CAMERA 3 0 3.5 1
+#phrase Huber  1
+Mo¿e s³ysza³eœ, ¿e kolekcjonujê egzotyczn¹ broñ i inne rzadkoœci?
+#phrase Hero  2
+Oczywiœcie, Wasza Ekscelencjo. Wszyscy znaj¹ wasz¹ wspania³¹ kolekcjê!
+#phrase Huber  3
+Dobrze, dobrze... A czy wiesz, ¿e ludzi, do których mówi siê "Wasza Ekscelencjo", nale¿y od czasu do czasu obdarowywaæ mi³ymi prezentami? Mo¿e o tym nie wiedzia³eœ, ale teraz ciê oœwieci³em, ¿e tak powiem, prawda?
+#NOLIPS
+#CAMERA 10
+#phrase Hero  4
+Mmm... Chyba wiem, co macie na myœli!
+#phrase Hero  5
+Mmmm... Wasza Ekscelencjo! Chcia³bym sprawiæ wam prezent; czy moglibyœcie powiedzieæ, co szczególnie sprawi³oby wam przyjemnoœæ?
+#phrase Huber  6
+Oczywiœcie, ¿e móg³bym! Chcia³bym mieæ ten z³oty samorodek, który zdobi szyjê Jelenia królewskiego. Bestiê bardzo ³atwo znaleŸæ - pasie siê w szerokiej dolinie na pó³noc od rzeki, razem z reszt¹ stada.
+#phrase Huber  7
+Ale proszê, zachowaj ostro¿noœæ. Jeleñ królewski, w przeciwieñstwie do zwyk³ych jeleni, potrafi siê broniæ, wiêc jeœli zginiesz, moja kolekcja nie zyska nowego eksponatu! To by³oby bardzo, bardzo smutne, nie s¹dzisz?

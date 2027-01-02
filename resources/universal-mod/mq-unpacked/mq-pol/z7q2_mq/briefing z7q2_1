@@ -1,0 +1,12 @@
+[Œrednie] Proœba Hermita
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Mamy szansê poprawiæ nasze stosunki z jaszczurami i mam nadziejê, ¿e odegrasz w tym g³ówn¹ rolê!
+#phrase Hero  2
+Czyli mam powtórzyæ wyprawê Wybrañca po Wielk¹ Muszlê?
+#phrase Nsheriff  3
+Nie, nie, nie o to chodzi. Niedawno do wioski przyszed³ Jaszczur Hermit i poprosi³, by uwolniæ jego pobratymców z pu³apki.
+#phrase Nsheriff  4
+M³ode i g³upie Jaszczury zapuœci³y siê na ziemie Orków na zachód od pó³nocnego brzegu rzeki i da³y siê wtr¹ciæ do wiêzienia. Hermit obieca³, ¿e jeœli Jaszczury zostan¹ uwolnione, zabroni swemu plemieniu naprzykrzaæ siê ludziom przez ca³y miesi¹c!

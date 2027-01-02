@@ -1,0 +1,10 @@
+Teren wokó³ kopalñ jest oczyszczony
+#show Hero
+#show Huber
+#CAMERA 2
+#phrase Hero  1
+Wasza Ekscelencjo, przynoszê dwie wiadomoœci. Jedna jest z³a: kapitan Tilvar zgin¹³ przy bramie do kopalñ. Druga jest o wiele lepsza - Robalog³owi zostali zabici!
+#phrase Huber  2
+Tak, oczywiœcie uczczê Tilvara minut¹ ciszy. Ale najpierw muszê napisaæ do stolicy i zameldowaæ, ¿e pod moimi œwiat³ymi rz¹dami zagro¿enie dla Ingos zosta³o usuniête!
+#phrase Huber  3
+W³aœciwie to chyba wspomnê o twoich zas³ugach w moim raporcie, wiêc byæ mo¿e za jakieœ trzy miesi¹ce otrzymasz oficjalne wyró¿nienie!

@@ -1,0 +1,10 @@
+Gotowe!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Dobra robota! Cieszê siê, ¿e wyszed³eœ z tego ca³o!
+#phrase Hero  2
+Có¿... to zadanie wcale nie by³o ³atwe. Mam nadziejê, ¿e nagroda jest wysoka.
+#phrase Merc1  3
+Oczywiœcie! Masz, weŸ tê kupê z³ota jako nagrodê!

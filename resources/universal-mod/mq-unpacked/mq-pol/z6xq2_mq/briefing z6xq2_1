@@ -1,0 +1,14 @@
+[Œrednie] Smoki zagra¿aj¹ wiosce!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Przez te Œrodkowe Szczyty ci¹gle mamy k³opoty! Orkowie, gobliny, a teraz jeszcze jaszczury...
+#phrase Hero  2
+A co z tymi Jaszczurami? Czy nie ¿yjemy z nimi w pokoju od czasu, gdy Wybraniec odniós³ Wielk¹ Muszlê na w³aœciwe miejsce? I z Hermitem te¿ jesteœmy w ca³kiem dobrych stosunkach...
+#phrase Nsheriff  3
+Mówi³em o innym plemieniu, które nie uznaje ani Muszli, ani Hermita. Mieszkaj¹ w dolinie na pó³nocy Œrodkowych Szczytów i kradn¹ nam byd³o, ale to nie jest g³ówny problem...
+#phrase Nsheriff  4
+Zdo³ali zrobiæ nowy smoczy amulet, wiêc mog¹ teraz nakazaæ smokom atakowaæ ludzi! Na razie trzymaj¹ amulet w skrytce, w ruinach obserwatorium, ale w ka¿dej chwili mog¹ go zabraæ i u¿yæ.
+#phrase Hero  5
+Rozumiem. Czyli amulet musi znikn¹æ? Dobrze, zobaczê, co da siê zrobiæ...

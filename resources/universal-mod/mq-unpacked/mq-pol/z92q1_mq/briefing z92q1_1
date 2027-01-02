@@ -1,0 +1,12 @@
+[Trudne] Skarb harpii
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Naszej wiosce brakuje kosztownoœci, bo na Piaskach wci¹¿ trwa wojna z orkami. S³ysza³em, ¿e w Odleg³ych Szczytach ¿yj¹ harpie, które maj¹ wielki skarb.
+#phrase Hero  2
+Hmmm... Szczerze mówi¹c, spodziewam siê mnóstwa k³opotów! Harpie to groŸni przeciwnicy i raczej nie oddadz¹ swojego skarbu dobrowolnie.
+#phrase Merc1  3
+Nie bêdzie ¿adnych trudnoœci! Chcê tylko, ¿ebyœ zabra³ skarb harpii. Nawet nie musisz z nimi walczyæ... teoretycznie.
+#phrase Hero  4
+Oczywiœcie to wci¹¿ niebezpieczne przedsiêwziêcie. Dobrze, zrobiê to! Ale chcê czêœæ skarbu jako nagrodê!

@@ -1,0 +1,10 @@
+Wyjœcie z Kryjówki jest niebezpieczne!
+#show Hero
+#show Glav
+#CAMERA 3 20 3 1.5
+#phrase Glav  1
+Ostrzeg³em ju¿ wszystkich innych i teraz muszê ostrzec tak¿e ciebie. Nie opuszczaj Ostatniej Kryjówki wyjœciem prowadz¹cym na pustyniê Nekromantów!
+#phrase Glav  2
+Coœ wydarzy³o siê na pó³nocy Suslanger i rodzina cyklopów, która tam mieszka³a, opuœci³a swoje siedlisko. Teraz wa³êsa siê przy wyjœciu z naszych katakumb!
+#phrase Hero  3
+Tak, to rzeczywiœcie niebezpieczni s¹siedzi... trzeba siê ich pozbyæ. Zajmê siê tym!

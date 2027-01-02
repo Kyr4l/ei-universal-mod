@@ -1,0 +1,10 @@
+Kopalnia jest oczyszczona!
+#show Hero
+#show Merc1
+#CAMERA 9
+#phrase Merc1  1
+Dobra robota! Naprawdê oczyœci³eœ kopalniê Babura. Stary sknera bêdzie zadowolony.
+#phrase Hero  2
+Odzyska³em worek z³ota z zachodniej czêœci i ³adny samorodek z³ota z pó³nocnego wschodu.
+#phrase Merc1  3
+Doskonale. Oto twoja nagroda!

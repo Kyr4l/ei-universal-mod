@@ -1,0 +1,10 @@
+Kolekcjoner jest w domu!
+#show Hero
+#show Glav
+#CAMERA 3 20 3 1.5
+#phrase Glav  1
+A wiêc kolekcjoner bezpiecznie wróci³ do domu. Ale dobrze siê zastanów: czy wszyscy stra¿nicy nie ¿yj¹? Czy ktoœ przypadkiem zdo³a³ uciec?
+#phrase Hero  2
+Nikt, przysiêgam!
+#phrase Glav  3
+Dobra robota, jestem bardzo zadowolony. Teraz nikt nie bêdzie wiedzia³, o co oskar¿ono Baluddina i jakie dowody przeciw niemu istnia³y!

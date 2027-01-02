@@ -1,0 +1,20 @@
+Mag zombie
+#show Hero
+#show Glav
+#CAMERA 3 0 3.5 1.5
+#phrase Glav  1
+Czêsto wspominam brata Blondyna, który odszed³ od nas równie dziwnie, jak siê wœród nas pojawi³. Ten m³odzieniec wygl¹da³ ca³kiem zwyczajnie, ale by³ bardzo sprytny i przebieg³y. Nawet teraz, gdy Blondyna nie ma ju¿ z nami, jego czyny ¿yj¹ w naszej pamiêci.
+#phrase Glav  2
+Na przyk³ad niedawno otrzyma³em wiadomoœæ od Nekromanty Kholaia, który popad³ w nie³askê. Blondyn prowadzi³ z nim jakieœ bardzo tajemnicze interesy. Tym razem jednak sprawa Kholaia jest ca³kiem prosta i zbie¿na z nasz¹.
+#phrase Glav  3
+Jego wróg, m³ody mag Taivo, zdo³a³ wykorzystaæ cia³o martwego Nekromanty i stworzy³ z niego maga zombie. To stworzenie nigdy nie œpi ani nie odpoczywa, jest silniejsze od zwyk³ego zombie, a do tego pos³uguje siê magi¹ bojow¹!
+#phrase Glav  4
+Kholai chce nauczyæ nas, jak szybko i bezpiecznie zabijaæ takich przeciwników - uwa¿a, ¿e by³by to cios w autorytet Taiva. ¯eby jednak to osi¹gn¹æ, potrzebuje g³owy maga zombie.
+#phrase Hero  5
+Masz zamiar rozkazaæ mi, ¿ebym j¹ zdoby³?
+#phrase Glav  6
+Ale¿ sk¹d! Wszyscy jesteœmy tu braæmi, nikt nikomu niczego nie rozkazuje. Wszystko odbywa siê ca³kowicie dobrowolnie, bo ludzie rozumiej¹, ¿e trzeba dzia³aæ!
+#phrase Glav  7
+Kiedy wiêc sam dojdziesz do wniosku, ¿e to musi zostaæ zrobione, pamiêtaj, ¿e mag zombie przebywa teraz w mieœcie Nekromantów.
+#phrase Glav  8
+A wie¿a starego Kholaia stoi na pó³noc od miasta. Tylko b¹dŸ ostro¿ny! Dom Nekromanty, który popad³ w nie³askê, jest strze¿ony równie pilnie jak samo miasto!

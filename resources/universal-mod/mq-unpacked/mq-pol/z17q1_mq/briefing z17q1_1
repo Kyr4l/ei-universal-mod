@@ -1,0 +1,12 @@
+Zaginê³a pos³anka z miasta!
+#show Hero
+#show Glav
+#CAMERA 2
+#phrase Hero  1
+Powiedziano mi, ¿e chcia³eœ siê ze mn¹ widzieæ, bracie Khatulu?
+#phrase Glav  2
+Chcia³em w³aœciwie czegoœ innego, ale zaraz o tym us³yszysz. Kilka dni temu pewien szlachetny cz³owiek, nasz stronnik, zdo³a³ zdobyæ w mieœcie bardzo wa¿ny dokument. Dokument ten opisuje ruchy stra¿y.
+#phrase Glav  3
+Wys³a³ do mnie pos³ankê, ale ta nigdy nie dotar³a. Podejrzewam, ¿e teraz ju¿ nie ¿yje, i op³akujê tê dzieln¹ kobietê... Choæby po to, by okazaæ szacunek jej pamiêci, chcia³bym mieæ ten dokument tutaj, w Ostatniej Kryjówce.
+#phrase Glav  4
+Pos³anka mia³a przybyæ z po³udnia, wiêc mo¿e powinieneœ najpierw sprawdziæ tamt¹ drogê. To nie jest rozkaz, rozumiesz, ale jeœli dokument siê nie znajdzie, mimo wszystko bêdê bardzo niezadowolony!

@@ -1,0 +1,83 @@
+# um-texts 1
+=== briefing intro_4k
+Poznaj rzemieœlnika
+#show Hero
+#show Stark
+#ANIMATION 5
+#CAMERA 11
+#phrase Stark 1
+To wy jesteœcie tymi obcymi, którzy przeszli przez stary portal?
+#ANIMATION 15
+#CAMERA 10
+#phrase Hero 2
+Nie, po prostu zrespiliœmy siê tutaj, bo to lobby multiplayera.
+#phrase Stark 3
+Stary, co do cholery...
+
+=== briefing intro_c
+Przywitaj kupczyniê
+#show Hero
+#show Shemale
+#ANIMATION 39
+#CAMERA 0
+#phrase Hero 1
+Witaj, wspania³a pani!
+#CAMERA 11
+#phrase Shemale 2
+Witaj.
+
+=== briefing intro_f
+Z³ó¿ ho³d lordowi Firezowi
+#show Hero
+#show Firez
+#ANIMATION 26
+#CAMERA 0
+#phrase Hero 1
+Witajcie, Wasza Ekscelencjo! Jak mogê zdobyæ wasze zaufanie?
+#ANIMATION 57
+#CAMERA 11
+#phrase Firez 2
+Prze¿yj pierwszy tydzieñ.
+#ANIMATION 32
+#CAMERA 10
+#phrase Hero 3
+Chcê pomóc Khadaganowi odzyskaæ wielkoœæ na Jigranie i mieæ w tym swój udzia³.
+#ANIMATION 11
+#CAMERA 11
+#phrase Firez 4
+Doskonale. Potrzebujê ¿ywych. Umar³ych ju¿ mi nie brakuje.
+
+=== briefing intro_m
+Oddaj honory marsza³kowi
+#show Hero
+#show Marshal
+#ANIMATION 24
+#CAMERA 2
+#phrase Hero 1
+Witaj, szlachetny panie!
+#ANIMATION 15
+#CAMERA 3
+#phrase Marshal 2
+Imperium potrzebuje ludzi gotowych dzia³aæ, a nie tylko mówiæ. Jeœli szukasz zajêcia, znajdziesz je.
+#CAMERA 2
+#phrase Hero 3
+Spróbujê okazaæ siê godny twojej goœcinnoœci, ale teraz muszê siê przygotowaæ...
+#CAMERA 3
+#phrase Marshal 4
+Spocznij!
+
+=== briefing intro_s
+Poznaj mistrza Sukro
+#show Hero
+#show Sukro
+#ANIMATION 5
+#CAMERA 11
+#phrase Sukro 1
+Witaj. Jestem mistrz Sukro, znakomity kowal. Zawsze mi³o zobaczyæ w naszym mieœcie nowe twarze, zw³aszcza ludzi gotowych pomóc w tych trudnych czasach.
+#ANIMATION 15
+#CAMERA 10
+#phrase Hero 2
+I ja ciê witam, szlachetny kowalu. Mam nadziejê, ¿e i dla mnie coœ zrobisz?
+#phrase Sukro 3
+Oczywiœcie. Ale skoro nie s³u¿ysz Khadaganowi pod rozkazami lorda Fireza, za moje wyroby trzeba bêdzie zap³aciæ. Zapewniam jednak, ¿e ciê nie rozczaruj¹!
+

@@ -1,0 +1,10 @@
+Cyklopy zabite!
+#show Hero
+#show Glav
+#CAMERA 2
+#phrase Hero  1
+Stare powiedzenie mówi jednak prawdê: nie ka¿dy, kto wygl¹da groŸnie, jest niebezpieczny! Cyklopy okaza³y siê doœæ mizernymi przeciwnikami!
+#phrase Glav  2
+Doskonale! Rozumiem twoj¹ dumê i radoœæ i podzielam je...
+#phrase Glav  3
+Ale pamiêtaj: jeszcze mog¹ wróciæ...

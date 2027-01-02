@@ -1,0 +1,10 @@
+Nie da siê podejœæ do Aiset-Beka...
+#show Hero
+#show Glav
+#CAMERA 3 20 3 1.5
+#phrase Glav  1
+Aiset-Bek nadal ¿yje?! Hm... Pamiêtasz nasz¹ ma³¹ rozmowê o zaufaniu i podejrzeniach? Nie s¹dzisz, ¿e teraz powinienem przyjrzeæ siê tobie i twojej przesz³oœci?
+#phrase Hero  2
+Przysiêgam, ¿e zabijê Aiset-Beka! Mo¿e nie od razu, ale zabijê go na pewno... choæby nie wiem co!
+#phrase Glav  3
+Dobrze, wierzê ci... Na razie.

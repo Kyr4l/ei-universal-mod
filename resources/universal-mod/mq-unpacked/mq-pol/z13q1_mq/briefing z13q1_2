@@ -1,0 +1,12 @@
+Karansul poradzi³ sobie sam
+#show Hero
+#show Huber
+#CAMERA 3 -10 3 1
+#phrase Huber  1
+Wygl¹da na to, ¿e nie masz tyle szczêœcia, ile s¹dzi³em?
+#phrase Hero  2
+Niestety nie. We W³oœciach Karansula by³o naprawdê niebezpiecznie!
+#phrase Huber  3
+Tak, wiem. Có¿, dobrze, mo¿esz o tym zapomnieæ. Karansul wynaj¹³ grupê powa¿nych ludzi, którzy ju¿ uporali siê z tym problemem.
+#phrase Huber  4
+Mo¿esz wiêc rozejrzeæ siê za innym zajêciem, bardziej odpowiednim do twoich zdolnoœci!

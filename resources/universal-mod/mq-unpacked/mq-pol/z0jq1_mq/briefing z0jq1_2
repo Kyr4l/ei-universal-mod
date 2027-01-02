@@ -1,0 +1,8 @@
+Gdzie oni s¹?
+#show Hero
+#show Marshal
+#CAMERA 11
+#phrase Hero  1
+Nie widzia³em ¿adnego z tych khadagañskich zwiadowców, o których wczeœniej wspomina³eœ. Twoje informacje mog¹ byæ nieaktualne!
+#phrase Marshal  2
+Wyœlê kilku stra¿ników, tak na wszelki wypadek...

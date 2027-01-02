@@ -1,0 +1,20 @@
+K³opoty kolekcjonera
+Baluddin, kolekcjoner staroci, zosta³ aresztowany przez oddzia³ stra¿y. Musisz zabiæ stra¿ników i odprowadziæ kolekcjonera do domu.
+#subobj  1
+Dotarcie do domu kolekcjonera
+Dom kolekcjonera znajduje siê w mieœcie. Poznasz go po dwóch ma³ych pos¹gach przy wejœciu.
+#subobj  2
+Zniszczenie zasadzki
+Czêœæ stra¿ników czeka w zasadzce w domu po drugiej stronie ulicy, by aresztowaæ ka¿dego, kto spróbuje skontaktowaæ siê z kolekcjonerem.
+#subobj  3
+Wejœcie do koszar stra¿y
+Koszary s¹ w mieœcie, na po³udniowy zachód od bram. ¯eby do nich wejœæ, musisz najpierw postaraæ siê o otwarcie drzwi.
+#subobj  4
+Zabicie stra¿ników
+Stra¿nicy, którzy przetrzymuj¹ Baluddina, musz¹ zgin¹æ.
+#subobj  5
+Podejœcie do Baluddina
+Po prostu podejdŸ do Baluddina i powiedz mu, ¿eby poszed³ z tob¹.
+#subobj  6
+Odprowadzenie Baluddina do domu
+ZaprowadŸ Baluddina do wejœcia do jego domu.

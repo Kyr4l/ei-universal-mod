@@ -1,0 +1,14 @@
+[£atwe] Miejski skarbiec œwieci pustkami!
+#show Hero
+#show Huber
+#CAMERA 3 30 3 1
+#phrase Huber  1
+Mój drogi przyjacielu, miastu brakuje pieniêdzy, a jeœli nie zdobêdziemy wiêcej z³ota, nie bêdziemy ju¿ mogli p³aciæ ludziom takim jak ty.
+#phrase Huber  2
+S³ysza³em, ¿e daleko na po³udniu znajduje siê skarb. Nie wierzê jednak w bajki i dot¹d nie by³o powodu, by ryzykowaæ ¿ycie moich ludzi.
+#phrase Huber  3
+Wygl¹dasz mi na ¿¹dnego przygód. Mo¿e chcia³byœ sprawdziæ, czy w tych opowieœciach jest choæ ziarno prawdy? W nagrodê obiecujê ci porz¹dny udzia³ w skarbie, jeœli naprawdê istnieje.
+#phrase Hero  1
+No piêknie... Czyli mam siê w³óczyæ po okolicy, licz¹c, ¿e mo¿e trafiê na bajkowy skarb, a potem mo¿e dostanê nagrodê?
+#phrase Huber  4
+Wybacz, mój przyjacielu, w tej chwili nie mogê zaproponowaæ ci innego zadania! A teraz idŸ, wkrótce mam wa¿ne spotkanie ze stra¿¹ miejsk¹.

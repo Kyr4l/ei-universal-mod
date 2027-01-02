@@ -1,0 +1,10 @@
+Odzyska³em niebezpieczny magiczny artefakt!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Dobra robota! Znacznie os³abiliœmy orków.
+#phrase Hero  2
+Oby, bo mam ju¿ doœæ tego ca³ego napiêcia miêdzy mieszkañcami wioski a orkami.
+#phrase Nsheriff  3
+Na razie sytuacja jest spokojna i mo¿esz odpocz¹æ. Dziêkujê!

@@ -1,0 +1,18 @@
+Porz¹dny cz³owiek ma k³opoty!
+#show Hero
+#show Glav
+#CAMERA 3 20 3.5 1.5
+#phrase Glav  1
+W bractwie Ostatniej Kryjówki obowi¹zuje zasada: jeœli porz¹dny cz³owiek ma k³opoty, a my mo¿emy mu pomóc, to pomagamy. Teraz k³opoty ma kolekcjoner staroci imieniem Baluddin i chcia³bym mu pomóc.
+#phrase Hero  2
+Hmm... Na pewno jest porz¹dnym cz³owiekiem?
+#phrase Glav  3
+W¹tpisz w moje s³owa? I bardzo dobrze: tylko w¹tpliwoœci mog¹ doprowadziæ ciê do prawdy. Opowiem ci o Baluddinie!
+#phrase Glav  4
+Brat Blondyn powiedzia³ mi, ¿e Baluddin da³ schronienie nieznanemu cz³owiekowi o bardzo dziwnym wygl¹dzie i bardzo siê zmartwi³, gdy stra¿ go pojma³a.
+#phrase Glav  5
+Doszed³em do wniosku, ¿e Baluddin jest szlachetnym cz³owiekiem, choæ znalaz³ siê w trudnym po³o¿eniu, wiêc wys³a³em mu wiadomoœæ. Teraz Baluddin donosi nam o najnowszych wydarzeniach w mieœcie, a my od czasu do czasu pomagamy mu powiêkszaæ kolekcjê.
+#phrase Glav  6
+Dowódca jednego z oddzia³ów stra¿y dowiedzia³ siê o tym, aresztowa³ Baluddina i urz¹dzi³ zasadzkê w pobli¿u jego domu.
+#phrase Glav  7
+Musimy zabiæ stra¿ników, którzy wiedz¹, za co kolekcjoner zosta³ aresztowany, i odprowadziæ go do domu; wtedy nikt nie dowie siê, co naprawdê siê sta³o!

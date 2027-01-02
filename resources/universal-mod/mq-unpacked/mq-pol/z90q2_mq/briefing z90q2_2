@@ -1,0 +1,10 @@
+Nieumarli zniknêli sami z siebie
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Wybacz, jeœli nastraszy³em ciê swoj¹ opowieœci¹ i narazi³em na niebezpieczeñstwo! S³ysza³em, ¿e ci nieumarli po prostu zniknêli, sami z siebie.
+#phrase Hero  2
+Na zawsze?
+#phrase Nsheriff  3
+Nie s¹dzê... Ale tymczasem móg³byœ zrobiæ coœ innego. Niestety, mamy wiele innych problemów!

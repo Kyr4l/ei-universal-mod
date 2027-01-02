@@ -1,0 +1,10 @@
+Gotowe!
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+Dobrze! Nawet trochê ¿al mi tych rozbójników - stracili prawie ca³y swój ³up!
+#phrase Hero  2
+A co, jeœli przez to postanowi¹ zdobyæ wiêcej ³upu - z naszej wioski?
+#phrase Nsheriff  3
+W takim razie znowu bym do ciebie przyszed³, wykona³byœ kolejne zadanie i wszyscy bylibyœmy bardzo szczêœliwi... Z wyj¹tkiem rozbójników, he-he...

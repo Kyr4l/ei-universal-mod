@@ -1,0 +1,10 @@
+K³usownicy sami zniknêli
+#show Hero
+#show Huber
+#CAMERA 3 -10 3 1
+#phrase Huber  1
+Ju¿ wróci³eœ?
+#phrase Hero  1
+Wygl¹da na to, ¿e k³usownicy sami siê wynieœli. Nie uda³o mi siê ich odnaleŸæ.
+#phrase Huber  3
+Có¿, niech tak bêdzie. A teraz zmykaj!

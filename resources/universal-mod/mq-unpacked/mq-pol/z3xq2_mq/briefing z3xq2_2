@@ -1,0 +1,8 @@
+Nie ma mowy, ¿ebym pokona³ tê jadowit¹ ¿abê!
+#show Hero
+#show Nsheriff
+#CAMERA 5
+#phrase Hero  1
+Nie dam rady z tym potworem! Samo dotarcie do jaskini te¿ nie nale¿y do przyjemnych...
+#phrase Nsheriff  2
+Co za szkoda! Có¿, w takim razie ktoœ inny bêdzie musia³ rozprawiæ siê z olbrzymi¹ jadowit¹ ¿ab¹.

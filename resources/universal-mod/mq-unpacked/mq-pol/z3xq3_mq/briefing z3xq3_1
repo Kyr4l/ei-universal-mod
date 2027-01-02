@@ -1,0 +1,14 @@
+[£atwe] Magiczna piramida
+#show Hero
+#show Nsheriff
+#CAMERA 9
+#phrase Nsheriff  1
+S³uchaj, mamy wielki problem! Na pewno wiesz, jak Wybraniec rozbroi³ magiczn¹ piramidê i wypêdzi³ Orków ze wschodniej czêœci Podgórza?
+#phrase Hero  2
+Daj spokój, przecie¿ wszyscy o tym wiedz¹!
+#phrase Nsheriff  3
+No w³aœnie, a Orkom uda³o siê znowu uruchomiæ piramidê! Te œwinie! Teraz nie mo¿emy walczyæ z nimi jak równy z równym i bojê siê, ¿e wkrótce podbij¹ ca³e Podgórze! Chcia³bym, ¿ebyœ dokona³ podobnego wyczynu jak kiedyœ Wybraniec: czy móg³byœ znów wy³¹czyæ piramidê?
+#phrase Nsheriff  4
+Tym razem bêdzie jeszcze trudniej: nie mo¿esz po prostu u¿yæ magicznego obelisku tak jak on, najpierw potrzebujesz specjalnego klucza. Moi szpiedzy donosz¹, ¿e Jasnowidz, który ma ten klucz, mieszka w wiosce Orków. Znajdziesz go na p³askowy¿u na wschodzie Podgórza, za rzek¹.
+#phrase Nsheriff  5
+Zrób to, a twoja chwa³a dorówna chwale Wybrañca!
